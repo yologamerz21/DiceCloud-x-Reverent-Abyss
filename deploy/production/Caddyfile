@@ -1,0 +1,11 @@
+# HTTPS in front of the app. Caddy gets and renews the certificate for DOMAIN
+# from Let's Encrypt on its own; ports 80 and 443 must be open (README.md).
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode gzip
+	# Also carries Meteor's WebSocket connection; no extra settings needed
+	reverse_proxy dicecloud:3000
+}

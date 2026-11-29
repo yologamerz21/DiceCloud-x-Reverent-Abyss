@@ -1,6 +1,7 @@
 
 import { incrementFileStorageUsed } from '/imports/api/users/methods/updateFileStorageUsed';
 import assertUserHasFileSpace from '/imports/api/files/assertUserHasFileSpace';
+import { fileStoragePath } from '/imports/constants/RA_FILE_STORAGE';
 let createS3FilesCollection;
 if (Meteor.isServer) {
   createS3FilesCollection = require('/imports/api/files/server/s3FileStorage').createS3FilesCollection
@@ -10,7 +11,8 @@ if (Meteor.isServer) {
 
 const UserImages = createS3FilesCollection({
   collectionName: 'userImages',
-  storagePath: Meteor.isDevelopment ? '../../../../../fileStorage/userImages' : 'assets/app/userImages',
+  // RA: production path can be moved onto a volume with the fileStoragePath setting
+  storagePath: fileStoragePath('userImages'),
   onBeforeUpload(file) {
     // Allow upload files under 30MB
     if (file.size > 30_000_000) {

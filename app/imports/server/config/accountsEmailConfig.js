@@ -1,6 +1,8 @@
 import emailTemplate from './emailTemplate';
 
-Accounts.emailTemplates.from = 'no-reply@dicecloud.com';
+// RA: send from this deployment's own domain, not dicecloud.com
+Accounts.emailTemplates.from = process.env.MAIL_FROM
+  || `no-reply@${new URL(Meteor.absoluteUrl()).hostname}`;
 Accounts.emailTemplates.siteName = 'DiceCloud';
 
 Accounts.emailTemplates.enrollAccount = {
