@@ -1,6 +1,13 @@
 <template>
   <div class="d-flex flex-wrap">
     <div class="d-flex flex-column justify-center align-center ma-2">
+      <!-- RA: a roll started from a stat shows that stat instead of asking again -->
+      <div
+        v-if="fixedStat"
+        class="text-subtitle-1 font-weight-medium text-center px-2"
+      >
+        {{ statName }}
+      </div>
       <advantage-stepper
         :value="value.advantage"
         @input="changeAdvantage"
@@ -27,7 +34,10 @@
         </vertical-hex>
       </div>
     </div>
-    <div class="d-flex flex-column mt-4 mr-4">
+    <div
+      v-if="!fixedStat"
+      class="d-flex flex-column mt-4 mr-4"
+    >
       <smart-select
         label="Ability"
         :items="abilityOptions"
@@ -48,6 +58,7 @@
 import VerticalHex from '/imports/client/ui/components/VerticalHex.vue';
 import AdvantageStepper from '/imports/client/ui/creature/actions/input/AdvantageStepper.vue';
 import createListOfProperties from '/imports/client/ui/properties/forms/shared/lists/createListOfProperties';
+import CreatureProperties from '/imports/api/creature/creatureProperties/CreatureProperties';
 
 export default {
   components: {
@@ -73,7 +84,16 @@ export default {
     // Checks started from a skill or ability tile have no prop, only the
     // creature making the check as their target
     const creatureId = this.value.prop?.root?.id ?? this.value.targetIds?.[0];
+    // RA: if the check already names its stat, keep it fixed and show its name
+    const fixedVariableName = this.value.skillVariableName || this.value.abilityVariableName;
+    const fixedProp = fixedVariableName && CreatureProperties.findOne({
+      'root.id': creatureId,
+      variableName: fixedVariableName,
+      removed: { $ne: true },
+    }, { fields: { name: 1 } });
     return {
+      fixedStat: !!fixedVariableName,
+      statName: fixedProp?.name || fixedVariableName,
       abilityOptions: createListOfProperties({
         attributeType: 'ability',
         'root.id': creatureId,
