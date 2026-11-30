@@ -131,7 +131,7 @@
           centered
           grow
           max="100px"
-          :color="$vuetify.theme.themes.dark.primary"
+          :color="isDark ? $vuetify.theme.themes.dark.primary : $vuetify.theme.themes.light.primary"
           :value="$store.getters.tabById($route.params.id)"
           :background-color="toolbarColor"
           @change="e => $store.commit(
