@@ -1,37 +1,35 @@
 <template>
+  <!-- RA: TAC has no paid tiers; this route stays only so old links still land somewhere -->
   <div>
     <v-layout
       column
       align-center
       justify-center
+      class="text-center px-4"
     >
       <h2 style="margin: 48px 28px 16px">
-        Your current Patreon tier is {{ tier.name }}
+        Account limit reached
       </h2>
-      <h3>
-        You need to be at least Adventurer tier (or be invited by a Patron of
-        a higher tier) to access this beta
-      </h3>
+      <p>
+        Every account has the {{ tier.name }} tier:
+        {{ tier.characterSlots }} characters and {{ tier.fileStorage }} MB of files.
+      </p>
       <v-btn
-        href="https://www.patreon.com/join/dicecloud/checkout?rid=3002853"
+        to="/character-list"
         color="accent"
       >
-        Join now
+        My characters
       </v-btn>
     </v-layout>
   </div>
 </template>
 
 <script lang="js">
-import TIERS, { getUserTier } from '/imports/api/users/patreon/tiers';
+import { TAC_TIER } from '/imports/api/users/patreon/tiers';
 
 export default {
-  meteor: {
-    tier(){
-      let user = Meteor.user();
-      if (!user) return TIERS[0];
-      return getUserTier(user);
-    }
+  data() {
+    return { tier: TAC_TIER };
   },
 }
 </script>

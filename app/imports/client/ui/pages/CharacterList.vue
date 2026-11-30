@@ -16,32 +16,20 @@
             v-if="characterSpaceLeft < 0"
             type="error"
           >
-            You have exceeded your maximum number of character slots, archive or delete
-            some characters.
+            <!-- RA: account limit wording, no Patreon upsell -->
+            You are over the account limit of {{ tier.characterSlots }} characters. Your
+            characters are safe, but archive or delete some to make new ones.
           </v-alert>
           <v-alert
             v-else-if="characterSpaceLeft === 0"
             type="info"
           >
-            You have hit your maximum number of characters.
+            You have reached the account limit of {{ tier.characterSlots }} characters.
             <archive-button
               small
               text
               class="mx-2"
             />
-            or
-            <v-btn
-              href="https://www.patreon.com/join/dicecloud/"
-              class="mx-2"
-              target="_blank"
-              small
-              text
-            >
-              Increase Patreon tier
-              <v-icon right>
-                mdi-patreon
-              </v-icon>
-            </v-btn>
           </v-alert>
           <v-card :class="{ 'mb-4': folders && folders.length }">
             <creature-folder-list

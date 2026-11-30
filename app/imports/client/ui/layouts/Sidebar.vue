@@ -98,14 +98,15 @@ export default {
         { title: 'Home', icon: 'mdi-home', to: '/' },
         { title: 'Characters', icon: 'mdi-account-group', to: '/character-list', requireLogin: true },
         { title: 'Library', icon: 'mdi-library-shelves', to: '/library', requireLogin: true },
-        { title: 'Tabletops', icon: 'mdi-table-furniture', to: '/tabletops', requireLogin: true },
+        // RA: tabletops are not used by TAC; the feature stays but is hidden
+        //{ title: 'Tabletops', icon: 'mdi-table-furniture', to: '/tabletops', requireLogin: true },
         //{ title: 'Friends', icon: 'mdi-account-multiple', to: '/friends', requireLogin: true },
         { title: 'Files', icon: 'mdi-file-multiple', to: '/my-files', requireLogin: true, },
         { title: 'Documentation', icon: 'mdi-book-open-variant', to: '/docs' },
-        { title: 'Feedback', icon: 'mdi-bug', to: '/feedback' },
         { title: 'About', icon: 'mdi-sign-text', to: '/about' },
-        { title: 'Patreon', icon: 'mdi-patreon', href: 'https://www.patreon.com/dicecloud' },
-        { title: 'Github', icon: 'mdi-github', href: 'https://github.com/ThaumRystra/DiceCloud/' },
+        // RA: no Patreon or Feedback; link this project and credit DiceCloud
+        { title: 'GitHub', icon: 'mdi-github', href: 'https://github.com/yologamerz21/DiceCloud-x-Reverent-Abyss' },
+        { title: 'Built on DiceCloud', icon: 'mdi-dice-d20', href: 'https://github.com/ThaumRystra/DiceCloud' },
       ];
       return links.filter(link => !link.requireLogin || isLoggedIn);
     },
