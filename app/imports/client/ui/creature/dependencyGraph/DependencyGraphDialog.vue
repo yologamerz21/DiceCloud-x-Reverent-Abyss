@@ -141,14 +141,14 @@ export default {
         }, {
           selector: ele => ele.data().variable,
           style: {
-            'color': '#f44336',
+            'color': '#F06292', // RA: TAC rose (was #f44336)
             'font-family': 'monospace',
           }
         }, {
           selector: ele => !!ele.data().propId,
           style: {
-            'background-color': '#B71C1C',
-            'text-background-color': '#B71C1C',
+            'background-color': '#5E2B97', // RA: TAC purple (was #B71C1C)
+            'text-background-color': '#5E2B97',
           }
         }, {
           selector: 'edge',

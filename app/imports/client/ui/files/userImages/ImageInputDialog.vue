@@ -183,7 +183,7 @@ export default {
   cursor: pointer;
 }
 .user-image.elevation-4 {
-  border: 2px solid #f44336;
+  border: 2px solid #C2185B; /* RA: TAC rose (was #f44336) */
 }
 .zoom-button {
   position: absolute;
