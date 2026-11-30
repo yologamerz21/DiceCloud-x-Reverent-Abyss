@@ -62,13 +62,7 @@
             Register
           </v-btn>
         </v-layout>
-        <div class="text-caption mt-4 px-4">
-          <p>
-            DiceCloud Version 2 requires a new account to use.
-          </p><p>
-            Version 1 is still available at <a href="https://v1.dicecloud.com">v1.dicecloud.com</a>
-          </p>
-        </div>
+        <!-- RA: removed the note pointing to DiceCloud v1 at v1.dicecloud.com -->
       </v-layout>
     </v-form>
     <v-divider class="ma-4" />

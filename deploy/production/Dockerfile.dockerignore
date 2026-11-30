@@ -1,0 +1,5 @@
+# Build context is deploy/; send only what the Dockerfile copies
+**
+!arm-poc/rebuild-native.sh
+!arm-poc/verify-native.js
+!production/dist/app.tar.gz

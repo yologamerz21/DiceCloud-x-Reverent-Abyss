@@ -35,6 +35,8 @@ All new logic lives in these files, so upstream merges stay cheap.
 | `app/imports/api/engine/action/functions/mortalityHealth.test.ts` | Tests for damage, negative HP, the healing and set caps, the pull-down, and changes earlier in the same action |
 | `app/imports/client/ui/properties/components/attributes/MortalityHealthBar.vue` | Sheet bar for the Mortality type: current / Mortality, with the unhealable part striped, and Mortality / True Maximum underneath |
 | `app/imports/api/engine/action/tasks/applyResetTask.test.ts` | Rest and turn tests: which triggers fire, their order around the reset, what each event resets, and disabled triggers |
+| `app/imports/constants/RA_FILE_STORAGE.ts` | `fileStoragePath(folder)`: puts production uploads under the server setting `fileStoragePath` (e.g. a Docker volume) instead of inside the bundle |
+| `deploy/production/` | Production kit for the Oracle A1: Docker Compose with Caddy (HTTPS), password-protected Mongo, an uploads volume, backup, restore and smoke-test scripts, and the runbook (`README.md`) |
 | `RA_FORK_CHANGES.md` | This file |
 
 ## Modified upstream files
@@ -84,6 +86,17 @@ All new logic lives in these files, so upstream merges stay cheap.
 - `client/ui/components/ResetSelector.vue` and `client/ui/properties/forms/AttributeForm.vue`: Turn start and Turn end in the Reset list.
 - `client/ui/properties/viewers/AttributeViewer.vue` and `ActionViewer.vue`: "Reset at the start/end of each turn" labels.
 - `client/ui/properties/forms/TriggerForm.vue`: hides the tag fields for turn events, like rest events.
+
+### Self-hosting
+
+These stop a self-hosted copy from pointing players at dicecloud.com. All of them follow `ROOT_URL`.
+
+- `client/ui/user/InviteDialog.vue`: invite links use `Meteor.absoluteUrl` instead of `https://dicecloud.com/invite/`.
+- `client/ui/creature/character/printedCharacterSheet/CharacterSheetPrinted.vue`: the printed sheet's link uses `Meteor.absoluteUrl`.
+- `server/config/accountsEmailConfig.js`: emails come from `MAIL_FROM`, or `no-reply@` this deployment's host, instead of `no-reply@dicecloud.com`.
+- `server/config/emailTemplate.js`: the email logo loads from this deployment.
+- `client/ui/pages/SignIn.vue`: removes the note about DiceCloud v1 at v1.dicecloud.com.
+- `api/creature/archive/ArchiveCreatureFiles.js` and `api/files/userImages/UserImages.ts`: the production storage path comes from `fileStoragePath()` (`RA_FILE_STORAGE.ts`), so uploads can live on a volume.
 
 ### Docs
 

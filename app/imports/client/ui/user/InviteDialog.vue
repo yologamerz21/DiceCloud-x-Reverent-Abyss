@@ -76,7 +76,8 @@ export default {
   computed: {
     inviteLink() {
       let token = this.inviteToken;
-      return token && `https://dicecloud.com/invite/${token}`;
+      // RA: link to this deployment, not dicecloud.com
+      return token && Meteor.absoluteUrl(`invite/${token}`);
     },
   },
   methods: {

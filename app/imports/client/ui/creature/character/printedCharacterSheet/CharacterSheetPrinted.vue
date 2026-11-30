@@ -109,7 +109,8 @@ export default {
         name: 'characterSheet',
         params: { id: this.creatureId},
       });
-      return new URL(props?.href, 'https://dicecloud.com').href
+      // RA: link to this deployment, not dicecloud.com
+      return new URL(props?.href, Meteor.absoluteUrl()).href
     },
     level() {
       return this.variables?.level?.value;

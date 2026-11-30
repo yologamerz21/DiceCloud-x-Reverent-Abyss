@@ -1,0 +1,89 @@
+# Production stack on the Oracle A1. Run from deploy/production:
+#   docker compose up -d --build
+# First-time setup (.env, Mongo keyfile, DNS, firewall) is in README.md.
+#
+# The app listens on 127.0.0.1:3000 only, for a reverse proxy on this host
+# (Caddy, installed on the host or the optional service below). Mongo is never
+# published.
+name: reverent-abyss
+
+services:
+  mongo:
+    image: mongo:7.0
+    # Single-node replica set so Meteor can tail the oplog instead of polling.
+    # A replica set with authentication needs a shared keyfile, even for one node.
+    command: ["--replSet", "rs0", "--bind_ip_all", "--keyFile", "/etc/mongo/keyfile"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
+      # Read by mongo-init/create-app-user.js on the first start only
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?set MONGO_APP_PASSWORD in .env}
+    volumes:
+      - mongo-data:/data/db
+      - ./mongo-keyfile:/etc/mongo/keyfile:ro
+      - ./mongo-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Initiates the replica set on first start, then reports its status
+      test: >
+        mongosh --quiet -u root -p "$$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval
+        "try { rs.status().ok } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]}).ok }"
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  dicecloud:
+    build:
+      context: ..
+      dockerfile: production/Dockerfile
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      ROOT_URL: https://${DOMAIN:?set DOMAIN in .env}
+      MONGO_URL: mongodb://dicecloud:${MONGO_APP_PASSWORD}@mongo:27017/dicecloud?replicaSet=rs0&authSource=admin
+      MONGO_OPLOG_URL: mongodb://dicecloud:${MONGO_APP_PASSWORD}@mongo:27017/local?replicaSet=rs0&authSource=admin
+      PORT: "3000"
+      METEOR_SETTINGS: ${METEOR_SETTINGS:?set METEOR_SETTINGS in .env}
+      # Empty MAIL_URL means emails are printed to the logs instead of sent
+      MAIL_URL: ${MAIL_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+    volumes:
+      - files:/data/files
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+    logging: *logging
+
+  # Off unless started with --profile caddy. Use it when Caddy isn't installed on
+  # the host; a host Caddy proxying to localhost:3000 does the same job.
+  caddy:
+    profiles: ["caddy"]
+    image: caddy:2
+    depends_on:
+      - dicecloud
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  mongo-data:
+  files:
+  caddy-data:
+  caddy-config:

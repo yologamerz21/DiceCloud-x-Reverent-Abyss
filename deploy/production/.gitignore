@@ -1,0 +1,4 @@
+dist/
+backups/
+.env
+mongo-keyfile
