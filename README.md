@@ -80,10 +80,11 @@ ROOT_URL=https://<url of your DiceCloud instance>
 DEFAULT_LIBRARIES=<comma separated list of library ids that will be subscribed by default: "abc123,def456">
 ```
 
-To disable Patreon features and unlock all paid restrictions for all users of your deployment, replace
-`"patreon": { "clientId": ... }"` with `"disablePatreon": true` in the public key of the METEOR_SETTINGS environment variable.
+RA: The Abyssal Codex has no paid tiers. Every user gets the single tier in
+`app/imports/api/users/patreon/tiers.js` (10 characters, 500 MB of files, libraries allowed),
+so no Patreon settings are needed. The old `disablePatreon` setting no longer does anything.
 
-Alternatively run `meteor run --settings exampleMeteorSettings.json` to start the app with the example settings that disable Patreon by default.
+Run `meteor run --settings exampleMeteorSettings.json` to start the app with the example settings.
 
 Now, visiting [](http://localhost:3000/) should show you an empty instance of
 DiceCloud running.
