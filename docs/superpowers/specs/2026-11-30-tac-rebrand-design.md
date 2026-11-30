@@ -104,14 +104,24 @@ table, so that B can be added later by adding a row and a flag.
 
 Drop the DiceCloud parallax image and screenshot cards; they show the 5e product.
 
-### Icon (claude's proposal)
+### Icon (concept B — chosen by the designer, 2026-11-30)
 
-Simplify the cover's medallion into a rose disc with gear teeth and a white open
-book with a flame. Leave the crossed rapiers out, because they don't read at
-16 px. Draw it as one SVG and generate the favicon, Apple, Android and mstile
-PNGs and `favicon.ico` from it, using the existing filenames so no markup changes.
-Add a cache-busting query version in `manifest.json`. This is a placeholder until
-the creator has an official mark.
+The cover's medallion, simplified, sits on the cover's purple (`#5E2B97`) as a
+rounded-square tile with a radius of about 20% of its size. The medallion has
+white gear teeth and a white ring around a rose (`#C2185B`) disc. Inside the disc
+are a white open book and a white flame with a rose inner flame. The crossed
+rapiers are left out.
+
+The same mark is used at every size, including the 16 px favicon; the designer
+chose one mark over the B + C mix.
+
+Draw it as one SVG source and commit it as `app/public/tac-icon.svg`. Generate
+the favicon, Apple, Android and mstile PNGs and `favicon.ico` from it, using the
+existing filenames so no markup changes. Add a cache-busting query version in
+`manifest.json`. Also replace `crown-dice-logo-cropped-transparent.png` where it appears: the
+Sign-in, Register and Reset-password pages, and the printed character sheet's
+watermark. This is a
+placeholder until the creator has an official mark.
 
 ## Left to the builder
 
