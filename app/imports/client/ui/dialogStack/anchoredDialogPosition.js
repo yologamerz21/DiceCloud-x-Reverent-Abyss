@@ -28,5 +28,8 @@ export default function anchoredDialogPosition(
   } else {
     top = margin;
   }
+  // Keep it on screen even if the source is scrolled partly out of view
+  const maxTop = Math.max(margin, viewport.height - margin - dialogSize.height);
+  top = Math.min(Math.max(top, margin), maxTop);
   return { left, top };
 }

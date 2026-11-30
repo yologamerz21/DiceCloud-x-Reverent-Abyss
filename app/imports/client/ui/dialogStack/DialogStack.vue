@@ -85,13 +85,17 @@
       // RA: centre point (px, relative to the dialog layer) of each anchored dialog, by dialog _id
       anchorCentres: {},
     }},
+    created() {
+      // RA: resize observers for anchored dialogs, by dialog _id (not reactive)
+      this.anchorObservers = {};
+    },
     computed: {
       dialogs(){
         return this.$store.state.dialogStack.dialogs;
       },
       topDialogAnchored() {
         const top = this.dialogs[this.dialogs.length - 1];
-        return !!top && anchoredDialogs.has(top.component);
+        return !!top && !!this.anchorCentres[top._id];
       },
     },
     watch: {
@@ -100,6 +104,12 @@
         const openIds = new Set(newDialogs.map(d => d._id));
         Object.keys(this.anchorCentres).forEach(id => {
           if (!openIds.has(id)) this.$delete(this.anchorCentres, id);
+        });
+        Object.keys(this.anchorObservers).forEach(id => {
+          if (!openIds.has(id)) {
+            this.anchorObservers[id].disconnect();
+            delete this.anchorObservers[id];
+          }
         });
         const el = document.documentElement;
         if (newDialogs.length) {
@@ -179,6 +189,7 @@
           done();
           return;
         }
+        let anchored = false;
         // Get the original styles so we can repair them later
         let originalStyle = {
           transform: target.style.transform,
@@ -196,7 +207,7 @@
         if (target.classList.contains('unsized-dialog')) {
           target.style.opacity = '0';
           await new Promise(requestAnimationFrame);
-          this.anchorDialog({ source, target });
+          anchored = this.anchorDialog({ source, target });
           mockElement({ source, target });
           target.style.opacity = '1';
         } else {
@@ -218,7 +229,11 @@
         target.style.transition = originalStyle.transition;
         target.style.boxShadow = originalStyle.boxShadow;
         source.style.transition = originalStyle.sourceTransition;
-        setTimeout(done, 300 / animationSpeed);
+        setTimeout(() => {
+          // RA: an anchored prompt sits beside its stat, so show the stat again
+          if (anchored) source.style.opacity = '';
+          done();
+        }, 300 / animationSpeed);
       },
       async leave(target, done) {
         // Give minimongo time to update documents we might need to animate to
@@ -288,21 +303,36 @@
       },
       // RA: move an anchored dialog next to the element that opened it. The dialog
       // stays centred on its left/top point (translate -50%), so we place that point.
+      // Prompts opened from inside another dialog stay centred, as before.
+      // Returns true if the dialog was anchored.
       anchorDialog({ source, target }) {
         const id = target.attributes['data-id']?.value;
         const dialog = this.dialogs.find(d => d._id === id);
-        if (!dialog || !anchoredDialogs.has(dialog.component)) return;
+        if (!dialog || !anchoredDialogs.has(dialog.component)) return false;
+        if (source.closest('.dialog-stack')) return false;
+        const sourceRect = source.getBoundingClientRect();
+        this.placeAnchoredDialog(id, target, sourceRect);
+        // Re-place it whenever its content changes size (next input, result log)
+        if (window.ResizeObserver) {
+          const observer = new ResizeObserver(() => {
+            if (this.anchorCentres[id]) this.placeAnchoredDialog(id, target, sourceRect);
+          });
+          observer.observe(target);
+          this.anchorObservers[id] = observer;
+        }
+        return true;
+      },
+      placeAnchoredDialog(id, target, sourceRect) {
         const layer = target.offsetParent || document.documentElement;
         const layerRect = layer.getBoundingClientRect();
-        const targetRect = target.getBoundingClientRect();
+        // offsetWidth/Height ignore the scale transform used while animating
+        const size = { width: target.offsetWidth, height: target.offsetHeight };
         const { left, top } = anchoredDialogPosition(
-          source.getBoundingClientRect(),
-          { width: targetRect.width, height: targetRect.height },
-          { width: window.innerWidth, height: window.innerHeight },
+          sourceRect, size, { width: window.innerWidth, height: window.innerHeight },
         );
         const centre = {
-          x: left + targetRect.width / 2 - layerRect.left,
-          y: top + targetRect.height / 2 - layerRect.top,
+          x: left + size.width / 2 - layerRect.left,
+          y: top + size.height / 2 - layerRect.top,
         };
         this.$set(this.anchorCentres, id, centre);
         target.style.left = `${centre.x}px`;
@@ -328,6 +358,9 @@
     opacity: 1;
   }
   /* RA: anchored roll prompts leave the sheet visible; clicks outside still cancel */
+  .backdrop {
+    transition: background-color 0.3s;
+  }
   .backdrop.backdrop--clear {
     background-color: transparent;
   }

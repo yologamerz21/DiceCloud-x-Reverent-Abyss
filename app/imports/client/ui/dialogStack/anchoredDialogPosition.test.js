@@ -23,6 +23,11 @@ describe('Anchored dialog position', function () {
     assert.equal(anchoredDialogPosition(rightSource, dialog, viewport).left, 692);
   });
 
+  it('never goes above the top margin when the source is off the top', function () {
+    const source = { left: 400, top: -300, width: 200, height: 50 };
+    assert.equal(anchoredDialogPosition(source, dialog, viewport).top, 8);
+  });
+
   it('pins to the top margin when it fits neither way', function () {
     const source = { left: 400, top: 350, width: 200, height: 100 };
     const tall = { width: 300, height: 500 };

@@ -92,7 +92,9 @@ export default {
       removed: { $ne: true },
     }, { fields: { name: 1 } });
     return {
-      fixedStat: !!fixedVariableName,
+      // Only skip the dropdowns if the stat is really on the creature; otherwise
+      // keep them so the roll can still be pointed at the right stat
+      fixedStat: !!fixedProp,
       statName: fixedProp?.name || fixedVariableName,
       abilityOptions: createListOfProperties({
         attributeType: 'ability',
