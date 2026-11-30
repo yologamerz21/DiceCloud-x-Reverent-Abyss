@@ -3,9 +3,11 @@
     class="dialog-stack"
   >
     <transition name="backdrop-fade">
+      <!-- RA: roll prompts are anchored to their stat and don't dim the sheet -->
       <div
         v-if="dialogs.length"
         class="backdrop"
+        :class="{ 'backdrop--clear': topDialogAnchored }"
         @click="backdropClicked"
       />
     </transition>
@@ -60,6 +62,7 @@
 <script lang="js">
   import '/imports/client/ui/dialogStack/dialogStackWindowEvents';
   import mockElement from '/imports/client/ui/dialogStack/mockElement';
+  import anchoredDialogPosition from '/imports/client/ui/dialogStack/anchoredDialogPosition';
   import DialogComponentIndex from '/imports/client/ui/dialogStack/DialogComponentIndex';
   import timeout from '/imports/api/utility/timeout';
 
@@ -68,6 +71,8 @@
   const animationSpeed = 1;
 
   const unsizedDialogs = new Set(['image-preview-dialog', 'action-dialog']);
+  // RA: these dialogs sit next to the element that opened them instead of mid-screen
+  const anchoredDialogs = new Set(['action-dialog']);
 
   export default {
     components: {
@@ -77,14 +82,25 @@
       hiddenElements: [],
       shake: false,
       leavingPromise: undefined,
+      // RA: centre point (px, relative to the dialog layer) of each anchored dialog, by dialog _id
+      anchorCentres: {},
     }},
     computed: {
       dialogs(){
         return this.$store.state.dialogStack.dialogs;
       },
+      topDialogAnchored() {
+        const top = this.dialogs[this.dialogs.length - 1];
+        return !!top && anchoredDialogs.has(top.component);
+      },
     },
     watch: {
       async dialogs(newDialogs) {
+        // RA: forget anchor positions of dialogs that have closed
+        const openIds = new Set(newDialogs.map(d => d._id));
+        Object.keys(this.anchorCentres).forEach(id => {
+          if (!openIds.has(id)) this.$delete(this.anchorCentres, id);
+        });
         const el = document.documentElement;
         if (newDialogs.length) {
           this.top = el.scrollTop;
@@ -130,6 +146,11 @@
         const length = this.$store.state.dialogStack.dialogs.length;
         if (index >= length) return;
         const num = length - 1;
+        // RA: anchored dialogs keep the centre point worked out when they opened
+        const centre = this.anchorCentres[this.$store.state.dialogStack.dialogs[index]._id];
+        if (centre) {
+          return `left: ${centre.x}px; top: ${centre.y}px;${index < num ? ' filter: brightness(0.7);': ''}`;
+        }
         const left = (num - index) * -OFFSET;
         const top = (num - index) * -OFFSET;
         return `left: calc(${left}px + 50%); top: calc(${top}px + 50%);${index < num ? ' filter: brightness(0.7);': ''}`;
@@ -175,6 +196,7 @@
         if (target.classList.contains('unsized-dialog')) {
           target.style.opacity = '0';
           await new Promise(requestAnimationFrame);
+          this.anchorDialog({ source, target });
           mockElement({ source, target });
           target.style.opacity = '1';
         } else {
@@ -264,6 +286,28 @@
         // Done
         done();
       },
+      // RA: move an anchored dialog next to the element that opened it. The dialog
+      // stays centred on its left/top point (translate -50%), so we place that point.
+      anchorDialog({ source, target }) {
+        const id = target.attributes['data-id']?.value;
+        const dialog = this.dialogs.find(d => d._id === id);
+        if (!dialog || !anchoredDialogs.has(dialog.component)) return;
+        const layer = target.offsetParent || document.documentElement;
+        const layerRect = layer.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        const { left, top } = anchoredDialogPosition(
+          source.getBoundingClientRect(),
+          { width: targetRect.width, height: targetRect.height },
+          { width: window.innerWidth, height: window.innerHeight },
+        );
+        const centre = {
+          x: left + targetRect.width / 2 - layerRect.left,
+          y: top + targetRect.height / 2 - layerRect.top,
+        };
+        this.$set(this.anchorCentres, id, centre);
+        target.style.left = `${centre.x}px`;
+        target.style.top = `${centre.y}px`;
+      },
       noScroll(e){
         e.preventDefault();
       }
@@ -282,6 +326,10 @@
     z-index: 6;
     pointer-events: initial;
     opacity: 1;
+  }
+  /* RA: anchored roll prompts leave the sheet visible; clicks outside still cancel */
+  .backdrop.backdrop--clear {
+    background-color: transparent;
   }
   .backdrop-fade-enter-active, .backdrop-fade-leave-active {
     transition: opacity 0.3s;
