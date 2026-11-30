@@ -104,24 +104,28 @@ table, so that B can be added later by adding a row and a flag.
 
 Drop the DiceCloud parallax image and screenshot cards; they show the 5e product.
 
-### Icon (concept B — chosen by the designer, 2026-11-30)
+### Icon (concept B chosen by the designer; concept C for small sizes, chosen by the user, 2026-11-30)
 
-The cover's medallion, simplified, sits on the cover's purple (`#5E2B97`) as a
-rounded-square tile with a radius of about 20% of its size. The medallion has
-white gear teeth and a white ring around a rose (`#C2185B`) disc. Inside the disc
-are a white open book and a white flame with a rose inner flame. The crossed
-rapiers are left out.
+**B — main mark.** The cover's medallion, simplified, sits on the cover's purple
+(`#5E2B97`) as a rounded-square tile with a radius of about 20% of its size. The
+medallion has white gear teeth and a white ring around a rose (`#C2185B`) disc.
+Inside the disc are a white open book and a white flame with a rose inner flame.
+The crossed rapiers are left out.
 
-The same mark is used at every size, including the 16 px favicon; the designer
-chose one mark over the B + C mix.
+**C — small mark.** The same purple tile with no gear: a larger white open book
+and a white flame with a purple inner flame. It stays legible at tab size.
 
-Draw it as one SVG source and commit it as `app/public/tac-icon.svg`. Generate
-the favicon, Apple, Android and mstile PNGs and `favicon.ico` from it, using the
-existing filenames so no markup changes. Add a cache-busting query version in
-`manifest.json`. Also replace `crown-dice-logo-cropped-transparent.png` where it appears: the
-Sign-in, Register and Reset-password pages, and the printed character sheet's
-watermark. This is a
-placeholder until the creator has an official mark.
+| Use | Mark |
+|---|---|
+| `favicon-16x16.png`, `favicon-32x32.png`, `favicon.ico` (browser tab) | C |
+| `favicon-96x96`, `favicon-194x194`, Apple touch, Android chrome, mstile PNGs | B |
+| Sign-in, Register and Reset-password logos; printed character sheet watermark (replacing `crown-dice-logo-cropped-transparent.png`) | B |
+
+Keep both as SVG sources in `app/public/` (`tac-icon.svg` for B and
+`tac-icon-small.svg` for C), and generate every PNG and `favicon.ico` from them.
+Use the existing filenames so no markup changes, and add a cache-busting query
+version in `manifest.json`. These are placeholders until the creator has an
+official mark.
 
 ## Left to the builder
 
