@@ -131,25 +131,11 @@
             <v-icon>mdi-plus</v-icon>
           </v-btn>
         </v-slide-x-transition>
+        <!-- RA: no Patreon in TAC; show the single account tier instead -->
         <v-subheader>
-          Patreon
+          Account
         </v-subheader>
         <v-list-item>
-          <v-list-item-action>
-            <v-tooltip right>
-              <template #activator="{ on }">
-                <v-btn
-                  icon
-                  :loading="updatePatreonLoading"
-                  v-on="on"
-                  @click="updatePatreon"
-                >
-                  <v-icon>mdi-refresh</v-icon>
-                </v-btn>
-              </template>
-              <span>Refresh Patreon status</span>
-            </v-tooltip>
-          </v-list-item-action>
           <v-list-item-title>
             Tier: {{ tier.name }}
           </v-list-item-title>
@@ -160,14 +146,6 @@
             @click="linkWithGoogle"
           >
             Link Google Account
-          </v-btn>
-        </v-list-item>
-        <v-list-item v-if="!user.services.patreon">
-          <v-btn
-            color="primary"
-            @click="linkWithPatreon"
-          >
-            Link Patreon Account
           </v-btn>
         </v-list-item>
       </v-list>

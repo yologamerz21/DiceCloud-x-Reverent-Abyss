@@ -36,6 +36,9 @@ All new logic lives in these files, so upstream merges stay cheap.
 | `app/imports/client/ui/properties/components/attributes/MortalityHealthBar.vue` | Sheet bar for the Mortality type: current / Mortality, with the unhealable part striped, and Mortality / True Maximum underneath |
 | `app/imports/api/engine/action/tasks/applyResetTask.test.ts` | Rest and turn tests: which triggers fire, their order around the reset, what each event resets, and disabled triggers |
 | `app/imports/constants/RA_FILE_STORAGE.ts` | `fileStoragePath(folder)`: puts production uploads under the server setting `fileStoragePath` (e.g. a Docker volume) instead of inside the bundle |
+| `app/imports/api/users/patreon/tiers.test.js` | Tests for the single TAC tier: its limits, ignoring Patreon and `disablePatreon`, and over-limit accounts |
+| `app/public/tac-icon.svg`, `app/public/tac-icon-small.svg` | The Abyssal Codex marks (main and browser-tab); every favicon, touch-icon and mstile PNG and `favicon.ico` is generated from them |
+| `app/imports/client/ui/styles/raThemeContrast.css` | Dark text on filled primary/accent buttons and chips in the dark theme, where the TAC colours are light |
 | `deploy/production/` | Production kit for the Oracle A1: Docker Compose with Caddy (HTTPS), password-protected Mongo, an uploads volume, backup, restore and smoke-test scripts, and the runbook (`README.md`) |
 | `RA_FORK_CHANGES.md` | This file |
 
@@ -98,8 +101,21 @@ These stop a self-hosted copy from pointing players at dicecloud.com. All of the
 - `client/ui/pages/SignIn.vue`: removes the note about DiceCloud v1 at v1.dicecloud.com.
 - `api/creature/archive/ArchiveCreatureFiles.js` and `api/files/userImages/UserImages.ts`: the production storage path comes from `fileStoragePath()` (`RA_FILE_STORAGE.ts`), so uploads can live on a volume.
 
+### Branding and accounts (The Abyssal Codex)
+
+The app is branded **The Abyssal Codex** (TAC), the web app for Reverent Abyss.
+
+- `api/users/patreon/tiers.js`: every user gets one tier, `TAC_TIER` ("Codex Bearer": 10 characters, 500 MB of files, no tabletops, libraries allowed). Patreon entitlement and the old `disablePatreon` setting no longer change anything. `TIERS` stays an array so an application-granted tier can be added as a row later.
+- Patreon UI removed: the sidebar link, "Sign in with Patreon" (`SignIn.vue`), the Account page's Patreon section, and the upsell in `CharacterList.vue`. `PatreonLevelTooLow.vue` (route kept for old links) and `TierTooLowDialog.vue` now say "Account limit reached". The Patreon server code is left dormant.
+- `pages/Feedback.vue` and its route are deleted (it embedded DiceCloud's Discord); `/feedback` shows the 404 page.
+- `layouts/Sidebar.vue`: the Tabletops entry is hidden (the feature's code stays), GitHub points to this project, and a "Built on DiceCloud" link credits upstream.
+- Name changes: `AppLayout.vue` (default title), `router.js` (About title), `About.vue` (TAC first, DiceCloud's history and thanks kept under "Built on DiceCloud"), `Home.vue` (new landing page), `Documentation.vue`, `InviteSuccess.vue`, `LaunchCountdown.vue`, `Maintenance.vue`, `NotImplemented.vue`, `DeleteUserAccountDialog.vue`, `server/config/accountsEmailConfig.js`, `server/config/emailTemplate.js`, `public/manifest.json`. The "import from another instance of DiceCloud" dialog keeps its wording because it is functional.
+- `themes.js`: light primary `#5E2B97`, secondary `#41206B`, accent `#C2185B`; dark primary `#B39DDB`, accent `#F06292`.
+- Icons and logos: `client/head.html`, `public/manifest.json` and `public/browserconfig.xml` use `?v=tac1` and tile colour `#5E2B97`. `SignIn.vue`, `Register.vue`, `ResetPassword.vue` and the printed sheet (`CharacterSheetPrinted.vue`) use `/tac-icon.svg`.
+
 ### Docs
 
+- `private/docs/defaultDocs.json`: every "DiceCloud" that meant this app now says "TAC" (so the RA page is "Rules in TAC"), and the link to DiceCloud's Discord is gone.
 - `private/docs/defaultDocs.json`: the Actions, Spells, Damage, Effects, Attributes, Saving throws, Spell lists and Computed fields pages describe the RA rules instead of 5e ones, and a new **Reverent Abyss** section (`/docs/reverent-abyss`) adds Rules in DiceCloud, Building a Class and Quick Reference pages for class authors. The Actions, Spells, Attributes, Triggers and Tags pages and the Reverent Abyss pages cover the turn buttons and rest triggers. The app only copies this file into the `docs` collection when that collection is empty, so a server that already has docs needs them cleared, or edited in the app by a `docsWriter`, to show the changes.
 
 ### Tests
@@ -182,3 +198,4 @@ Create two attributes on the character:
 10. **Crit damage** in `applyDamageProperty.ts` (the `critKeepHighest` context and the `critFlat` block) and `roll.ts` (the `critKeepHighest` branch). If upstream changes how damage is rolled or logged, keep the RA crit steps.
 11. **Rest and turn resets** in `applyResetTask.ts`: if upstream wires rest triggers back up itself, keep only one version, or they will fire twice. Any new upstream reset event needs adding to `triggerEventsByResetEvent`.
 12. **Docs:** upstream edits to `defaultDocs.json` will conflict on the pages listed under Docs. Keep the RA wording for rolls, crits, advantage, ability modifiers and Mortality.
+13. **Branding and tiers:** upstream changes to `tiers.js`, `Sidebar.vue`, `Home.vue`, `About.vue`, `Account.vue`, `SignIn.vue` or the icon files will conflict. Keep TAC's single tier, links and marks, and don't re-add Patreon or Feedback entry points.

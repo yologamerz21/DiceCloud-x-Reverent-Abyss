@@ -299,7 +299,7 @@ export default {
   width: 60px;
   height: 60px;
   margin-right: 8px;
-  background-image: url(/crown-dice-logo-cropped-transparent.png);
+  background-image: url(/tac-icon.svg); /* RA: TAC mark */
   background-size: contain;
   background-position: 0 center;
 }

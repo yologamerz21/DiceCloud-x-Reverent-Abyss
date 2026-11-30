@@ -19,7 +19,7 @@ const SignIn = () => import('/imports/client/ui/pages/SignIn.vue');
 const Register = () => import('/imports/client/ui/pages/Register.vue');
 const IconAdmin = () => import('/imports/client/ui/icons/IconAdmin.vue');
 //const Friends = () => import('/imports/client/ui/pages/Friends.vue' );
-const Feedback = () => import('/imports/client/ui/pages/Feedback.vue');
+// RA: the Feedback page (DiceCloud's Discord) was removed; /feedback falls through to NotFound
 const FunctionReference = () => import('/imports/client/ui/pages/FunctionReference.vue');
 const Account = () => import('/imports/client/ui/pages/Account.vue');
 const InviteSuccess = () => import('/imports/client/ui/pages/InviteSuccess.vue');
@@ -263,14 +263,6 @@ RouterFactory.configure(router => {
     },
     beforeEnter: ensureLoggedIn,
   }, {
-    path: '/feedback',
-    components: {
-      default: Feedback,
-    },
-    meta: {
-      title: 'Feedback',
-    },
-  }, {
     path: '/docs/functions',
     components: {
       default: FunctionReference,
@@ -294,7 +286,7 @@ RouterFactory.configure(router => {
       default: About,
     },
     meta: {
-      title: 'About DiceCloud',
+      title: 'About The Abyssal Codex',
     },
   }, {
     path: '/invite/:inviteToken',
@@ -356,7 +348,7 @@ RouterFactory.configure(router => {
       default: PatreonLevelTooLow,
     },
     meta: {
-      title: 'Patreon Tier Too Low',
+      title: 'Account limit reached',
     },
   }, {
     path: '/icon-admin',

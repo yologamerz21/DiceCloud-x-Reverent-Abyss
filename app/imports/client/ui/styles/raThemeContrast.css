@@ -1,0 +1,16 @@
+/*
+  RA: The Abyssal Codex dark-theme colours (#B39DDB primary, #F06292 accent) are
+  light, so white text on them is hard to read (about 2-3:1). Use dark text on
+  filled primary/accent buttons and chips in the dark theme.
+*/
+.theme--dark.v-btn.v-btn--has-bg.primary,
+.theme--dark.v-btn.v-btn--has-bg.primary .v-icon,
+.theme--dark.v-chip.primary {
+  color: #1d0b33 !important;
+}
+
+.theme--dark.v-btn.v-btn--has-bg.accent,
+.theme--dark.v-btn.v-btn--has-bg.accent .v-icon,
+.theme--dark.v-chip.accent {
+  color: #2a0614 !important;
+}

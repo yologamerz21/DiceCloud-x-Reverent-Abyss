@@ -9,7 +9,7 @@
         Invite Success
       </h2>
       <h3>
-        You can now use DiceCloud
+        You can now use The Abyssal Codex
       </h3>
     </v-layout>
   </div>

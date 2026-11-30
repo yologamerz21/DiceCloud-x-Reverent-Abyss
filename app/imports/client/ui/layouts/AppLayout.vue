@@ -111,7 +111,7 @@ export default {
       },
     },
     '$route'(to) {
-      this.$store.commit('setPageTitle', to.meta && to.meta.title || 'DiceCloud');
+      this.$store.commit('setPageTitle', to.meta && to.meta.title || 'The Abyssal Codex');
     }
   },
   mounted() {

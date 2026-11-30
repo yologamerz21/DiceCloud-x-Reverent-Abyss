@@ -69,7 +69,7 @@ Pass the branch twice. The first run is cold and can time out on a `before all` 
 Run this in PowerShell. It builds from `ra-main`:
 
 ```
-docker run -it --rm --name dicecloud-dev -p 3000:3000 -p 3003:3003 -e HMR_URL=localhost:3003 -v "X:\Dicecloud Clone\DiceCloud:/src:ro" -v dicecloud-work:/work --entrypoint bash dicecloud-test:2.16 -c '[ -d /work/.git ] || git clone -q /src /work; cd /work && git fetch -q origin ra-main && git checkout -q -B ra-main FETCH_HEAD && cd app && printf ''{\x22public\x22:{\x22disablePatreon\x22:true}}'' > /tmp/settings.json && meteor npm ci --no-audit --no-fund && meteor run --port 3000 --settings /tmp/settings.json'
+docker run -it --rm --name dicecloud-dev -p 3000:3000 -p 3003:3003 -e HMR_URL=localhost:3003 -v "X:\Dicecloud Clone\DiceCloud:/src:ro" -v dicecloud-work:/work --entrypoint bash dicecloud-test:2.16 -c '[ -d /work/.git ] || git clone -q /src /work; cd /work && git fetch -q origin ra-main && git checkout -q -B ra-main FETCH_HEAD && cd app && printf ''{\x22public\x22:{}}'' > /tmp/settings.json && meteor npm ci --no-audit --no-fund && meteor run --port 3000 --settings /tmp/settings.json'
 ```
 
 - **Port 3003 and `HMR_URL` are required.** Without them, component CSS never loads and dialogs render off-centre.

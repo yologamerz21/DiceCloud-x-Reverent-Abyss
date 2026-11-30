@@ -193,6 +193,12 @@ docker compose up -d dicecloud
 
 The database and uploads live on volumes, so rebuilding the app keeps them. Never run `docker compose down -v` here: `-v` deletes the volumes.
 
+**When an update changes the in-app docs** (`app/private/docs/defaultDocs.json`, as The Abyssal Codex rebrand does): the app only loads that file into the database when the `docs` collection is empty, so an existing server keeps showing the old docs. After the backup and rebuild, clear the collection and restart the app so it reloads them:
+```bash
+docker compose exec -T mongo sh -c 'mongosh --quiet -u root -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin dicecloud --eval "db.docs.deleteMany({})"' && docker compose restart dicecloud
+```
+Skip this if someone has edited docs in the app as a `docsWriter`, because clearing the collection loses those edits.
+
 ## 12. Players
 
 Send players `https://DOMAIN`. They register, then subscribe to your RA libraries once you've built and shared them.

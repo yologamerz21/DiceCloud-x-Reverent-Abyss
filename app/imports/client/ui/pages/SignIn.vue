@@ -9,7 +9,7 @@
         align-center
       >
         <v-img
-          src="crown-dice-logo-cropped-transparent.png"
+          src="/tac-icon.svg"
           width="120px"
           class="ma-3"
         />
@@ -80,16 +80,7 @@
       >
         Sign in with Google
       </v-btn>
-      <div class="error--text">
-        {{ patreonError }}
-      </div>
-      <v-btn
-        color="accent"
-        class="ma-2"
-        @click="patreonLogin"
-      >
-        Sign in with Patreon
-      </v-btn>
+      <!-- RA: removed "Sign in with Patreon"; TAC has no Patreon -->
     </v-layout>
   </div>
 </template>

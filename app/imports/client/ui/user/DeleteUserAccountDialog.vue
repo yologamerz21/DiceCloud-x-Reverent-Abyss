@@ -14,7 +14,7 @@
         Deleted accounts can not be recovered
       </v-alert>
       <p>We will immediately delete your account and all of your data</p>
-      <p>Your username will become available to anyone on DiceCloud</p>
+      <p>Your username will become available to anyone on The Abyssal Codex</p>
       <template v-if="characters.length">
         <h3 v-if="characters.length > 1">
           These {{ characters.length }} characters will be deleted:
