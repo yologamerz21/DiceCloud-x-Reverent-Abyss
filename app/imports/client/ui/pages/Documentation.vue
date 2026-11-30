@@ -65,7 +65,7 @@ export default {
             return word.charAt(0).toUpperCase() + word.substr(1).toLowerCase() + ' ';
           }
         );
-        return titleCase || 'DiceCloud Docs';
+        return titleCase || 'TAC Docs';
       }
     }
   },

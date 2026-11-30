@@ -9,13 +9,13 @@
       v-if="maintenanceMode"
       class="ma-4 text-h3"
     >
-      DiceCloud is currently under maintenance
+      The Abyssal Codex is currently under maintenance
     </h1>
     <template v-else>
       <h1
         class="ma-4 text-h3"
       >
-        DiceCloud is live.
+        The Abyssal Codex is live.
       </h1>
       <v-btn
         color="accent"

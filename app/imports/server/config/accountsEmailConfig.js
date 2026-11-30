@@ -3,20 +3,20 @@ import emailTemplate from './emailTemplate';
 // RA: send from this deployment's own domain, not dicecloud.com
 Accounts.emailTemplates.from = process.env.MAIL_FROM
   || `no-reply@${new URL(Meteor.absoluteUrl()).hostname}`;
-Accounts.emailTemplates.siteName = 'DiceCloud';
+Accounts.emailTemplates.siteName = 'The Abyssal Codex';
 
 Accounts.emailTemplates.enrollAccount = {
-  subject: () => 'DiceCloud Invite',
+  subject: () => 'The Abyssal Codex Invite',
   html: (user, url) => emailTemplate({
-    heading: 'DiceCloud Invite',
-    text: 'You have been invited to DiceCloud, click the button below to begin.',
+    heading: 'The Abyssal Codex Invite',
+    text: 'You have been invited to The Abyssal Codex, click the button below to begin.',
     buttonText: 'Get Started',
     url: url.replace('#/', ''),
   }),
 };
 
 Accounts.emailTemplates.resetPassword = {
-  subject: () => 'DiceCloud Password Reset',
+  subject: () => 'The Abyssal Codex Password Reset',
   html: (user, url) => emailTemplate({
     heading: 'Password Reset',
     text: 'If you did not request this password reset, please ignore this email.',
@@ -26,9 +26,9 @@ Accounts.emailTemplates.resetPassword = {
 };
 
 Accounts.emailTemplates.verifyEmail = {
-  subject: () => 'DiceCloud Email Verification',
+  subject: () => 'The Abyssal Codex Email Verification',
   html: (user, url) => emailTemplate({
-    heading: 'DiceCloud Email Verification',
+    heading: 'The Abyssal Codex Email Verification',
     text: 'Click below to verify your email address',
     buttonText: 'Verify Email',
     url: url.replace('#/', ''),

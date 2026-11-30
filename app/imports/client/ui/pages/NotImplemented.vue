@@ -4,7 +4,7 @@
       :value="true"
       type="info"
     >
-      This page is not available in this version of DiceCloud.
+      This page is not available in this version of The Abyssal Codex.
     </v-alert>
   </div>
 </template>
