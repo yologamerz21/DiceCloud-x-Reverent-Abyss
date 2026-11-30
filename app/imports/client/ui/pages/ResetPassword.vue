@@ -9,7 +9,7 @@
         align-center
       >
         <v-img
-          src="crown-dice-logo-cropped-transparent.png"
+          src="/tac-icon.svg"
           width="120px"
           class="ma-3"
         />

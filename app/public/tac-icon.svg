@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <!-- The Abyssal Codex main mark (concept B). Placeholder until an official RA mark exists. -->
+  <rect width="100" height="100" rx="20" fill="#5E2B97"/>
+  <g transform="translate(9 9) scale(0.82)">
+    <g fill="#FFFFFF">
+      <rect x="45" y="3" width="10" height="12" rx="1" transform="rotate(0 50 50)"/>
+      <rect x="45" y="3" width="10" height="12" rx="1" transform="rotate(30 50 50)"/>
+      <rect x="45" y="3" width="10" height="12" rx="1" transform="rotate(60 50 50)"/>
+      <rect x="45" y="3" width="10" height="12" rx="1" transform="rotate(90 50 50)"/>
+      <rect x="45" y="3" width="10" height="12" rx="1" transform="rotate(120 50 50)"/>
+      <rect x="45" y="3" width="10" height="12" rx="1" transform="rotate(150 50 50)"/>
+      <rect x="45" y="3" width="10" height="12" rx="1" transform="rotate(180 50 50)"/>
+      <rect x="45" y="3" width="10" height="12" rx="1" transform="rotate(210 50 50)"/>
+      <rect x="45" y="3" width="10" height="12" rx="1" transform="rotate(240 50 50)"/>
+      <rect x="45" y="3" width="10" height="12" rx="1" transform="rotate(270 50 50)"/>
+      <rect x="45" y="3" width="10" height="12" rx="1" transform="rotate(300 50 50)"/>
+      <rect x="45" y="3" width="10" height="12" rx="1" transform="rotate(330 50 50)"/>
+      <circle cx="50" cy="50" r="40"/>
+    </g>
+    <circle cx="50" cy="50" r="35" fill="#C2185B"/>
+    <g transform="translate(14 10) scale(0.72)">
+      <path fill="#FFFFFF" d="M23 63 Q37 56 49 63 L49 77 Q37 70 23 77 Z"/>
+      <path fill="#FFFFFF" d="M51 63 Q63 56 77 63 L77 77 Q63 70 51 77 Z"/>
+      <path fill="#FFFFFF" d="M50 24 C60 36 62 44 57 52 C54 57 46 57 43 52 C39 45 43 40 46 34 C47 40 49 41 51 38 C52 34 51 29 50 24 Z"/>
+      <path fill="#C2185B" d="M50 41 C54 46 54 51 50 54 C46 51 46 46 50 41 Z"/>
+    </g>
+  </g>
+</svg>
