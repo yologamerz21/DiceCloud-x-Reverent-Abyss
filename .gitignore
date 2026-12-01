@@ -7,3 +7,6 @@ Oracle Key/
 *.pem
 id_rsa*
 id_ed25519*
+
+# RA: local test runner output (deploy/dev/run-tests.sh)
+.test-out/

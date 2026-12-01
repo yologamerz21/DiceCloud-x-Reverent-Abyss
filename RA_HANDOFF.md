@@ -56,30 +56,38 @@ Commits on the fork are authored as `yologamerz21 <47621604+yologamerz21@users.n
 
 ## How to test (Docker; Meteor is not installed on Windows)
 
-The image `dicecloud-test:2.16` (Ubuntu + Meteor 2.16) is already built, and its Dockerfile and `run-tests.sh` are in the Claude scratchpad. The script clones the repo read-only from `/src`, runs `meteor npm ci`, then runs `TEST_CLIENT=0 meteor test --once --driver-package meteortesting:mocha` on each branch you name. It **tests committed code only**, so commit before running.
+The image `dicecloud-test:2.16` (Ubuntu 22.04 + Meteor 2.16) is defined in `deploy/dev/Dockerfile`, and its test script is `deploy/dev/run-tests.sh`. On a new machine, build it once from the repo root (in PowerShell):
 
 ```
-docker run --rm -v "X:\Dicecloud Clone\DiceCloud:/src:ro" -v "<out dir>:/out" dicecloud-test:2.16 ra-main ra-main
+docker build -t dicecloud-test:2.16 deploy/dev
 ```
 
-Pass the branch twice. The first run is cold and can time out on a `before all` hook, which then cascades into other suites; only the warm second run counts.
+The script clones the repo read-only from `/src`, runs `meteor npm ci`, then runs `TEST_CLIENT=0 meteor test --once --driver-package meteortesting:mocha` on each branch you name. It prints the pass/fail counts and the names of the failing tests, and writes each branch's full log to the output folder. It **tests committed code only**, so commit before running. Run it from the repo root:
+
+```
+docker run --rm -v "${PWD}:/src:ro" -v "${PWD}\.test-out:/out" -v dicecloud-testwork:/work dicecloud-test:2.16 run-tests ra-main
+```
+
+`.test-out/` is git-ignored. The `dicecloud-testwork` volume caches the clone and `node_modules` between runs.
+
+**The engine suites are flaky.** The Apply Action, Adjustment, Branch and Damage Properties suites fail nondeterministically. Their `before` hooks take 5–6 s against an 8 s timeout while default docs are seeding. The same commit has passed once and then failed 8 tests on a rerun. Don't treat a single engine-suite failure as a regression: rerun it, or rerun the base commit, before bisecting.
 
 ## How to run the app
 
-Run this in PowerShell. It builds from `ra-main`:
+Run this in PowerShell from the repo root (build the image first; see How to test). It builds from `ra-main`; to run another branch, replace both `ra-main`s with its name:
 
 ```
-docker run -it --rm --name dicecloud-dev -p 3000:3000 -p 3003:3003 -e HMR_URL=localhost:3003 -v "X:\Dicecloud Clone\DiceCloud:/src:ro" -v dicecloud-work:/work --entrypoint bash dicecloud-test:2.16 -c '[ -d /work/.git ] || git clone -q /src /work; cd /work && git fetch -q origin ra-main && git checkout -q -B ra-main FETCH_HEAD && cd app && printf ''{\x22public\x22:{}}'' > /tmp/settings.json && meteor npm ci --no-audit --no-fund && meteor run --port 3000 --settings /tmp/settings.json'
+docker run -it --rm --name dicecloud-dev -p 3000:3000 -p 3003:3003 -e HMR_URL=localhost:3003 -v "${PWD}:/src:ro" -v dicecloud-work:/work --entrypoint bash dicecloud-test:2.16 -c '[ -d /work/.git ] || git clone -q /src /work; cd /work && git fetch -q origin ra-main && git checkout -q -B ra-main FETCH_HEAD && cd app && printf ''{\x22public\x22:{}}'' > /tmp/settings.json && meteor npm ci --no-audit --no-fund && meteor run --port 3000 --settings /tmp/settings.json'
 ```
 
 - **Port 3003 and `HMR_URL` are required.** Without them, component CSS never loads and dialogs render off-centre.
 - **Settings go in a file** via `printf` with `\x22`, because Windows PowerShell strips inner double quotes from inline `METEOR_SETTINGS` JSON.
 - **Keep the `dicecloud-work` volume.** It holds the local account, characters and build cache; its clone's `origin` is your local repo, so switching branches needs no reset.
-- **Local data:** there's a local account you created, and a test character, "RA 2d10 Test", which has abilities, skills, three advantage effects on Athletics, an attack and a save action.
+- **Local data:** the volume is per machine; a new machine starts with an empty database, so register a local account first. The old machine's volume had a local account, a test character "RA 2d10 Test" (abilities, skills, three advantage effects on Athletics, an attack and a save action), and a "tac-tester" account with 12 "Limit test" characters.
 
 ## Environment notes
 
-- **C: drive:** it ran out of space once. Docker's data disk now lives on X:. Keep an eye on free space on C:.
+- **Disk space:** C: ran out of space once on the old machine. Docker images and volumes are large, so keep an eye on free space.
 - **Hung Docker:** if Docker Desktop hangs (commands don't respond), quit it from the tray and start it again.
-- **`gh` CLI:** not installed. Open PRs in the browser, and on the compare page check that the base repository is the fork, not ThaumRystra/DiceCloud.
+- **`gh` CLI:** run `gh auth login` once per machine so PRs can be opened from the terminal. Without it, open PRs in the browser, and on the compare page check that the base repository is the fork, not ThaumRystra/DiceCloud.
 - **Upstream merges:** `git fetch upstream`, then `git merge upstream/develop` on `ra-main`, then check the hotspots in `RA_FORK_CHANGES.md`.
