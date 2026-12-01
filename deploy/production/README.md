@@ -185,6 +185,28 @@ docker compose up -d dicecloud
 
 ## 11. Updating the app
 
+**With `update.sh` (recommended).** Run the kit from a git clone of the repo on the A1, with the GitHub CLI signed in. After merging to `ra-main`, run this one command from the clone's `deploy/production` folder:
+
+```bash
+sh update.sh
+```
+
+It does every step below for you:
+1. Pulls `ra-main`.
+2. Finds the bundle for that exact commit. If GitHub already built one in the last 7 days it reuses it; otherwise it starts the **Build server bundle** workflow itself (the same manual trigger as the Actions tab) and waits 20–45 minutes.
+3. Downloads `app.tar.gz` straight into `dist/`.
+4. Backs up, rebuilds only the app, and runs the smoke test.
+
+Nothing runs on its own: the workflow is still started only when you run the script. Options:
+- `--force-build` builds a fresh bundle even if one exists.
+- `--refresh-docs` also reloads the in-app docs (see below).
+- `BRANCH=name sh update.sh` deploys another branch.
+
+**One-off setup:**
+- Run `gh auth login` on the A1. The account needs access to the repo, so it can start workflows and download their artifacts.
+- If your kit currently runs from a folder you copied over with `scp` (step 4), move `.env` and `mongo-keyfile` into the clone's `deploy/production` folder. The database and uploads carry over, because `docker-compose.yml` fixes the project name (`reverent-abyss`), so the volumes have the same names wherever the kit runs from. Stop the old stack first (`docker compose down`, **without** `-v`), then start it from the clone with `docker compose up -d`.
+
+**By hand:**
 1. Merge to `ra-main`, then rebuild the bundle (step 2) and copy `app.tar.gz` into `dist/` (step 4).
 2. Back up, rebuild only the app, and check:
    ```bash
@@ -207,5 +229,4 @@ Send players `https://DOMAIN`. They register, then subscribe to your RA librarie
 
 - **Node 14 and Meteor 2.16 are end of life.** Fine for a small group behind HTTPS; the long-term fix is the Meteor 3 move.
 - **First start of the secured database is untested on the A1.** If Mongo restarts in a loop, check `docker compose logs mongo`: the usual cause is the keyfile's owner or permissions (step 5).
-- **The app name is still DiceCloud** in the UI and emails until the rename is done.
 - **Old browsers:** as in the proof of concept, only the modern browser build is served.
