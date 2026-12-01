@@ -25,7 +25,7 @@ const actionTestCreature = {
 
 describe('Apply note properties', function () {
   // Increase timeout
-  this.timeout(8000);
+  this.timeout(20000); // RA: setup builds and computes creatures; 8s was too short on a cold start
 
   before(async function () {
     await removeAllCreaturesAndProps();

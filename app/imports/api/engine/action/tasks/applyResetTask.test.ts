@@ -99,7 +99,7 @@ const logNames = (action: EngineAction) => allLogContent(action).map(content => 
 const updatedIds = (action: EngineAction) => allUpdates(action).map(update => update.propId);
 
 describe('Reset events', function () {
-  this.timeout(8000);
+  this.timeout(20000); // RA: setup builds and computes creatures; 8s was too short on a cold start
 
   before(async function () {
     await removeAllCreaturesAndProps();
