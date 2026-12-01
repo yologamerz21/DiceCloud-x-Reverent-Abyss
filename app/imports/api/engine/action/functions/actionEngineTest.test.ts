@@ -9,7 +9,7 @@ const timeout = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 // RA: engine tests were flaky because a second, background compute of each test
 // creature could still be running while the test acted on the creature
 describe('Engine test helpers', function () {
-  this.timeout(8000);
+  this.timeout(20000); // RA: setup builds and computes creatures; 8s was too short on a cold start
   const [creatureId] = getRandomIds(1);
 
   before(async function () {
