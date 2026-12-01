@@ -12,7 +12,7 @@
         text
         height="82"
         :data-id="`check-btn-${model._id}`"
-        :loading="checkLoading"
+        :loading="checkLoading && !$store.state.dialogStack.dialogs.length"
         :disabled="!context.editPermission"
         @click.stop="check"
       >

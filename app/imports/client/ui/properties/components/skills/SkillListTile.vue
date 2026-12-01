@@ -10,7 +10,7 @@
           v-if="!hideModifier"
           text
           tile
-          :loading="checkLoading"
+          :loading="checkLoading && !$store.state.dialogStack.dialogs.length"
           :disabled="!context.editPermission"
           :data-id="`check-btn-${model._id}`"
           class="pl-3 pr-2 prof-mod mr-1 flex-shrink-0"

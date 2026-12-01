@@ -13,7 +13,7 @@
       @click="selectCreature(creature._id)"
     >
       <v-list-item-avatar
-        :color="value.includes(creature._id) ? 'red darken-1' : creature.color || 'grey'"
+        :color="value.includes(creature._id) ? 'accent' : creature.color || 'grey'"
         class="white--text"
         style="transition: background 0.3s;"
       >

@@ -183,12 +183,12 @@ export default {
 }
 
 .found {
-  background: rgba(200, 0, 0, 0.1) !important;
+  background: rgba(194, 24, 91, 0.12) !important; /* RA: TAC rose (was red) */
 }
 
 .ghost {
   opacity: 0.5;
-  background: rgba(251, 0, 0, 0.3);
+  background: rgba(194, 24, 91, 0.3); /* RA: TAC rose (was red) */
 }
 
 .v-icon.v-icon--disabled {

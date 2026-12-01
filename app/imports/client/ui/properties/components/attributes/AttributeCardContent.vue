@@ -11,7 +11,7 @@
       text
       height="70"
       min-width="72"
-      :loading="checkLoading"
+      :loading="checkLoading && !$store.state.dialogStack.dialogs.length"
       :disabled="!context.editPermission"
       @click.stop="check"
     >

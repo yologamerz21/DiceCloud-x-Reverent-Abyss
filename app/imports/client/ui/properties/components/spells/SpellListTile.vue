@@ -97,7 +97,7 @@ export default {
 
 .primary--text .v-icon,
 .primary--text .v-list__tile__sub-title {
-  color: #b71c1c
+  color: inherit; /* RA: follow the theme primary (was #b71c1c) */
 }
 
 .theme--light.info-icon {
