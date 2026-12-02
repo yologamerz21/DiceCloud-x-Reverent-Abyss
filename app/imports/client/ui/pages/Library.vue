@@ -39,6 +39,22 @@
             <v-btn
               v-if="paidBenefits"
               text
+              data-id="import-library-button"
+              :loading="importingLibrary"
+              @click="$refs.libraryFileInput.click()"
+            >
+              Import library
+            </v-btn>
+            <input
+              ref="libraryFileInput"
+              type="file"
+              accept=".json,application/json"
+              style="display: none"
+              @change="importLibraryFile"
+            >
+            <v-btn
+              v-if="paidBenefits"
+              text
               data-id="insert-library-collection-button"
               color="accent"
               :loading="loadingInsertLibraryCollection"
@@ -72,6 +88,7 @@ import { snackbar } from '/imports/client/ui/components/snackbars/SnackbarQueue'
 import LibraryCollections, { insertLibraryCollection } from '/imports/api/library/LibraryCollections';
 import Libraries, { insertLibrary } from '/imports/api/library/Libraries';
 import LibraryList from '/imports/client/ui/library/LibraryList.vue';
+import { importLibraryArchiveMethod } from '/imports/api/library/methods/libraryArchive';
 
 export default {
   components: {
@@ -79,6 +96,7 @@ export default {
   },
   data(){ return{
     loadingInsertLibraryCollection: false,
+    importingLibrary: false,
     openCollections: [],
   }},
   meteor: {
@@ -170,6 +188,35 @@ export default {
           elementId: 'insert-library-button',
         });
       }
+    },
+    // RA: create a library from a TAC Library Archive file
+    async importLibraryFile(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      // Clear the input so choosing the same file again still fires change
+      input.value = '';
+      if (!file) return;
+      let archive;
+      try {
+        archive = JSON.parse(await file.text());
+      } catch (e) {
+        snackbar({ text: 'That file is not valid JSON' });
+        return;
+      }
+      this.importingLibrary = true;
+      importLibraryArchiveMethod.call({ archive }, (error, libraryId) => {
+        this.importingLibrary = false;
+        if (error) {
+          console.error(error);
+          snackbar({ text: error.reason || error.message });
+        } else {
+          snackbar({ text: `Imported ${archive.library.name}` });
+          this.$router.push({
+            name: 'singleLibrary',
+            params: { id: libraryId }
+          });
+        }
+      });
     },
     insertLibraryCollection() {
       this.$store.commit('pushDialogStack', {
