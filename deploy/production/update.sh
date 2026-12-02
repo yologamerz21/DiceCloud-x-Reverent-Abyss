@@ -42,13 +42,24 @@ git rev-parse --show-toplevel >/dev/null 2>&1 \
 [ -f mongo-keyfile ] || fail "mongo-keyfile is missing here; copy it from your old kit folder (README.md step 5)"
 
 echo "==> Updating the code to origin/$BRANCH"
-git fetch --quiet origin "$BRANCH"
+git fetch --quiet --tags origin "$BRANCH"
 current="$(git rev-parse --abbrev-ref HEAD)"
 [ "$current" = "$BRANCH" ] || git checkout --quiet "$BRANCH"
 git merge --quiet --ff-only "origin/$BRANCH" \
   || fail "the clone has local commits on $BRANCH that aren't on GitHub; sort that out first"
 sha="$(git rev-parse HEAD)"
 echo "     at $(git log -1 --format='%h %s')"
+
+# The TAC version shown in the app (README.md "Version numbers")
+CONTAINER_VERSION="$(git describe --tags --match 'tac-v*' --long --always)"
+CONTAINER_BRANCH="$BRANCH"
+export CONTAINER_VERSION CONTAINER_BRANCH
+if tag="$(git describe --tags --match 'tac-v*' --exact-match 2>/dev/null)"; then
+  echo "     version ${tag#tac-}"
+else
+  echo "WARN this commit has no tac-v tag, so the app will show a +N version or \"dev\"."
+  echo "     To release it as a numbered version, tag it first (e.g. git tag tac-v1.1.0 && git push origin tac-v1.1.0)."
+fi
 
 repo="$(gh repo view --json nameWithOwner -q .nameWithOwner)"
 

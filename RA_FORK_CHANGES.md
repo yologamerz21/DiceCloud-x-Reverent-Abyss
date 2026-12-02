@@ -115,6 +115,12 @@ The app is branded **The Abyssal Codex** (TAC), the web app for Reverent Abyss.
 - Leftover DiceCloud reds now use TAC colours. The roll hexagon (`components/VerticalHex.vue`) follows the theme accent. The selected-target and selected-character highlights (`TargetsInput.vue`, `CreatureListTile.vue`) use `accent`. The selected image border (`ImageInputDialog.vue`), dependency graph (`DependencyGraphDialog.vue`), spell list icons (`SpellListTile.vue`) and tree search/drag tints (`TreeNode.vue`, `BuildTreeNode.vue`) use the TAC rose and purple. Error-symbol red (`PropertyDescription.vue`) and the hidden tabletop health ring (`HexagonProgress.vue`) are unchanged.
 - **Roll prompts** sit next to the stat that opened them, like dicecloud.com's old popup. `dialogStack/DialogStack.vue` anchors `action-dialog` dialogs: they still grow out of the clicked element, then sit 8 px below it (or above it if there's no room), centred on it and kept inside the window. While one is on top, the backdrop is transparent; clicking outside still cancels. The placement maths is `dialogStack/anchoredDialogPosition.js` (tested in `anchoredDialogPosition.test.js`). Other dialogs stay centred.
 - `creature/actions/input/CheckInput.vue`: a check that already names its stat (from an ability, skill or modifier tile) shows that stat's name as a heading instead of the Ability and Skill dropdowns. A check that names no stat still shows them.
+- **Version numbers:**
+  - `constants/VERSION.js` is TAC's `git describe --tags --match "tac-v*" --long --always`, or `CONTAINER_VERSION` on the A1, which `update.sh` bakes into the image. Upstream used a bare commit id.
+  - That value is also the compute version, so characters recompute after a deploy.
+  - `constants/RA_VERSION.js` turns it into a label (`v1.0.0`, `v1.0.0+3` or `dev`; tested in `RA_VERSION.test.js`).
+  - `server/appVersionMethod.js` serves the label to the app.
+  - `components/AppVersion.vue` shows it, with the commit only in a tooltip, at the bottom of `Sidebar.vue` and on `About.vue`.
 
 ### Docs
 
@@ -203,3 +209,4 @@ Create two attributes on the character:
 12. **Docs:** upstream edits to `defaultDocs.json` will conflict on the pages listed under Docs. Keep the RA wording for rolls, crits, advantage, ability modifiers and Mortality.
 13. **Branding and tiers:** upstream changes to `tiers.js`, `Sidebar.vue`, `Home.vue`, `About.vue`, `Account.vue`, `SignIn.vue` or the icon files will conflict. Keep TAC's single tier, links and marks, and don't re-add Patreon or Feedback entry points.
 14. **Roll prompts:** if upstream changes `DialogStack.vue` (its `enter` animation, `getDialogStyle` or backdrop) or `CheckInput.vue`, keep the `anchorDialog` call and the `anchoredDialogs` rule, and the fixed-stat heading in the check prompt. Any new hard-coded `#f44336` or `#B71C1C` should use the theme colours.
+15. **Version:** if upstream changes `constants/VERSION.js`, keep the `tac-v*` `git describe` and the `APP_VERSION` export. Releases are tagged `tac-vX.Y.Z` so they never collide with upstream's `2.0.x` tags.

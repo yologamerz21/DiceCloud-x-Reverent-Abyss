@@ -50,5 +50,10 @@ RUN sh /opt/tools/rebuild-native.sh /opt/dicecloud
 RUN node /opt/tools/verify-native.js /opt/dicecloud
 
 ENV PORT=3000 NODE_ENV=production
+# RA: TAC version (git describe), set by update.sh. Kept last so changing it
+# doesn't redo the slow layers above.
+ARG CONTAINER_VERSION=
+ARG CONTAINER_BRANCH=
+ENV CONTAINER_VERSION=$CONTAINER_VERSION CONTAINER_BRANCH=$CONTAINER_BRANCH
 EXPOSE 3000
 CMD ["node", "main.js"]

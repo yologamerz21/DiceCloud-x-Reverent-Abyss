@@ -206,6 +206,17 @@ Nothing runs on its own: the workflow is still started only when you run the scr
 - Run `gh auth login` on the A1. The account needs access to the repo, so it can start workflows and download their artifacts.
 - If your kit currently runs from a folder you copied over with `scp` (step 4), move `.env` and `mongo-keyfile` into the clone's `deploy/production` folder. The database and uploads carry over, because `docker-compose.yml` fixes the project name (`reverent-abyss`), so the volumes have the same names wherever the kit runs from. Stop the old stack first (`docker compose down`, **without** `-v`), then start it from the clone with `docker compose up -d`.
 
+**Version numbers.** The app shows its version at the bottom of the sidebar and on the About page. Hovering over it shows the commit and branch. The version comes from `tac-v*` git tags:
+- On a tagged commit it shows the number, e.g. `v1.1.0`.
+- On a later commit it shows the number plus the count of changes since, e.g. `v1.1.0+3`.
+- With no tag yet it shows `dev`.
+
+To release a version, tag the commit on `ra-main` before deploying:
+```bash
+git tag tac-v1.1.0 && git push origin tac-v1.1.0
+```
+Then run `sh update.sh`. It warns if the commit it deploys has no tag. If you tag a commit that's already deployed, re-running `update.sh` reuses its bundle and only restarts the app with the new number. Your local dev app shows the version of whatever it was built from, so you can compare it with the server.
+
 **By hand:**
 1. Merge to `ra-main`, then rebuild the bundle (step 2) and copy `app.tar.gz` into `dist/` (step 4).
 2. Back up, rebuild only the app, and check:
