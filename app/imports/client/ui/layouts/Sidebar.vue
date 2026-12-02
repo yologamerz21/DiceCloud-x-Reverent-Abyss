@@ -62,6 +62,10 @@
       :creatures="CreaturesWithNoParty"
       :folders="folders"
     />
+    <!-- RA: which TAC version this server is running -->
+    <div class="text-caption text--disabled px-4 py-3">
+      The Abyssal Codex <app-version />
+    </div>
   </div>
 </template>
 
@@ -69,6 +73,7 @@
 import Creatures from '/imports/api/creature/creatures/Creatures';
 import CreatureFolders from '/imports/api/creature/creatureFolders/CreatureFolders';
 import CreatureFolderList from '/imports/client/ui/creature/creatureList/CreatureFolderList.vue';
+import AppVersion from '/imports/client/ui/components/AppVersion.vue';
 import getCreatureUrlName from '/imports/api/creature/creatures/getCreatureUrlName';
 import { uniq, flatten } from 'lodash';
 
@@ -79,7 +84,8 @@ const characterTransform = function (char) {
 };
 export default {
   components: {
-    CreatureFolderList
+    CreatureFolderList,
+    AppVersion,
   },
   meteor: {
     $subscribe: {

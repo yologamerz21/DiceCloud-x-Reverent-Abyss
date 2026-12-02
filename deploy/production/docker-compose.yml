@@ -42,6 +42,10 @@ services:
     build:
       context: ..
       dockerfile: production/Dockerfile
+      # RA: the TAC version shown in the app; update.sh sets these
+      args:
+        CONTAINER_VERSION: ${CONTAINER_VERSION:-}
+        CONTAINER_BRANCH: ${CONTAINER_BRANCH:-}
     depends_on:
       mongo:
         condition: service_healthy

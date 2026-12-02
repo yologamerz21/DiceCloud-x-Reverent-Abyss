@@ -3,9 +3,13 @@
     <!-- RA: lead with TAC and Reverent Abyss; DiceCloud's history stays below as its credit -->
     <section class="layout column align-center ma-2 mt-8">
       <div style="max-width: 800px;">
-        <h2 class="text-h4 mb-4">
+        <h2 class="text-h4 mb-1">
           The Abyssal Codex
         </h2>
+        <!-- RA: the version this server is running -->
+        <div class="text-body-2 text--secondary mb-4">
+          <app-version prefix="Version " />
+        </div>
         <p>
           The Abyssal Codex (TAC) is the web app for
           <a
@@ -82,7 +86,12 @@
 </template>
 
 <script lang="js">
+import AppVersion from '/imports/client/ui/components/AppVersion.vue';
+
 export default {
+  components: {
+    AppVersion,
+  },
   data(){ return {
     paragons:[{
       name: 'Kira Ametrine',
