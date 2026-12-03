@@ -1,6 +1,7 @@
 import TaskResult, { LogContent } from '../tasks/TaskResult';
 import { EngineAction } from '/imports/api/engine/action/EngineActions';
-import { applyDefaultAfterPropTasks } from '/imports/api/engine/action/functions/applyTaskGroups';
+import { applyAfterTasksSkipChildren, applyDefaultAfterPropTasks } from '/imports/api/engine/action/functions/applyTaskGroups';
+import recalculateCalculation from '/imports/api/engine/action/functions/recalculateCalculation';
 import recalculateInlineCalculations from '/imports/api/engine/action/functions/recalculateInlineCalculations';
 import { PropTask } from '/imports/api/engine/action/tasks/Task';
 import getPropertyTitle from '/imports/api/utility/getPropertyTitle';
@@ -12,6 +13,16 @@ export default async function applyTriggerProperty(
 
   if (prop.type !== 'trigger') {
     throw new Meteor.Error('wrong-property', `Expected a trigger, got ${prop.type} instead`);
+  }
+
+  // RA: honour the trigger's condition. Upstream showed it in the trigger form
+  // but never checked it, so every trigger fired whenever its event happened.
+  // A false condition skips the trigger: no log, and its children don't run.
+  if (prop.condition?.calculation?.trim()) {
+    await recalculateCalculation(prop.condition, action, 'reduce', userInput);
+    if (!prop.condition.value) {
+      return applyAfterTasksSkipChildren(action, prop, task.targetIds, userInput);
+    }
   }
 
   const logContent: LogContent & { silenced: boolean | undefined } = {
