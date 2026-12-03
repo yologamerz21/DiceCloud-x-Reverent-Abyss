@@ -11,6 +11,7 @@ import ArchiveCreatureFiles from '/imports/api/creature/archive/ArchiveCreatureF
 import assertHasCharactersSlots from '/imports/api/creature/creatures/methods/assertHasCharacterSlots';
 import { incrementFileStorageUsed } from '/imports/api/users/methods/updateFileStorageUsed';
 import verifyArchiveSafety from '/imports/api/creature/archive/methods/verifyArchiveSafety';
+import { rebuildNestedSets } from '/imports/api/parenting/parentingFunctions';
 
 let migrateArchive;
 if (Meteor.isServer) {
@@ -46,6 +47,9 @@ function restoreCreature(archive, userId) {
     // Add all the properties
     if (archive.properties && archive.properties.length) {
       CreatureProperties.batchInsert(archive.properties);
+      // RA: a version 2 archive's `order` seeded left and right alike, so the
+      // tree has to be rebuilt from the parents once they are in
+      rebuildNestedSets(CreatureProperties, archive.creature._id);
     }
     if (archive.experiences && archive.experiences.length) {
       Experiences.batchInsert(archive.experiences);
