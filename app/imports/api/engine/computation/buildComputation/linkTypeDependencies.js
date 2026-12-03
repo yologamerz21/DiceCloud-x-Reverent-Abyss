@@ -232,7 +232,8 @@ function getDefaultCalculationField(prop) {
     case 'roll': return 'roll';
     case 'savingThrow': return 'dc';
     case 'skill': return 'baseValue';
-    case 'slot': return 'quantityExpected';
+    // RA: was 'slot', a type that doesn't exist, so tag-targeted effects never reached slots
+    case 'propertySlot': return 'quantityExpected';
     case 'spellList': return 'attackRollBonus';
     case 'spell': return null;
     case 'toggle': return 'condition';
