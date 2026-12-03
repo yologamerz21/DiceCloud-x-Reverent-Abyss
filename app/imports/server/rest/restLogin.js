@@ -1,5 +1,43 @@
 import { JsonRoutes } from 'meteor/simple:json-routes';
 import authenticateMeteorUserByToken from './middleware/authenticateUserByToken';
+import { RateLimiter } from 'meteor/rate-limit';
+
+// RA: Meteor's DDP login rate limit doesn't cover this route, so passwords
+// could be tried as fast as a script liked. Limit it per address and per
+// account, and give one answer for an unknown account and a wrong password
+const loginLimiter = new RateLimiter();
+loginLimiter.addRule({ type: 'restLogin', clientAddress: () => true }, 5, 10_000);
+loginLimiter.addRule({ type: 'restLogin', account: () => true }, 10, 600_000);
+
+function wrongCredentials() {
+  const error = new Meteor.Error('login-failed',
+    'Something went wrong. Please check your credentials.');
+  error.statusCode = 403;
+  return error;
+}
+
+// Behind the reverse proxy the last X-Forwarded-For entry is the one it added
+function clientAddress(req) {
+  const forwarded = req.headers?.['x-forwarded-for'];
+  if (forwarded) return String(forwarded).split(',').pop().trim();
+  return req.connection?.remoteAddress || req.socket?.remoteAddress || 'unknown';
+}
+
+function assertLoginAllowed(req, account) {
+  const input = {
+    type: 'restLogin',
+    clientAddress: clientAddress(req),
+    account: String(account).toLowerCase(),
+  };
+  const result = loginLimiter.check(input);
+  loginLimiter.increment(input);
+  if (!result.allowed) {
+    const error = new Meteor.Error('too-many-requests',
+      `Too many login attempts. Try again in ${Math.ceil(result.timeToReset / 1000)} seconds.`);
+    error.statusCode = 429;
+    throw error;
+  }
+}
 /**
  * Login with username/email and password:
  *   POST /api/login
@@ -34,24 +72,23 @@ JsonRoutes.add('post', 'api/login', function (req, res) {
   var options = req.body;
 
   var user;
-  if (options.email) {
+  if (options?.email) {
     check(options, {
       email: String,
       password: String,
     });
+    assertLoginAllowed(req, options.email);
     user = Accounts.findUserByEmail(options.email);
   } else {
     check(options, {
       username: String,
       password: String,
     });
+    assertLoginAllowed(req, options.username);
     user = Accounts.findUserByUsername(options.username);
   }
 
-  if (!user) {
-    throw new Meteor.Error('not-found',
-      'User with that username or email address not found.');
-  }
+  if (!user) throw wrongCredentials();
 
   var result = Accounts._checkPassword(user, options.password);
   check(result, {
@@ -59,9 +96,7 @@ JsonRoutes.add('post', 'api/login', function (req, res) {
     error: Match.Optional(Meteor.Error),
   });
 
-  if (result.error) {
-    throw result.error;
-  }
+  if (result.error) throw wrongCredentials();
 
   var stampedLoginToken = Accounts._generateStampedLoginToken();
   check(stampedLoginToken, {
