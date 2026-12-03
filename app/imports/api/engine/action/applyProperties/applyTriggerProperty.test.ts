@@ -241,4 +241,52 @@ describe('Triggers', function () {
       value: 'note summary 3',
     }]);
   });
+
+  // RA: triggers only fire when their condition is true
+  it('Skips a trigger, and its children, when its condition is false', async function () {
+    const [creatureId, actionId, trueTriggerId, falseTriggerId] = getRandomIds(4);
+    const creature: TestCreature = {
+      _id: creatureId,
+      props: [
+        {
+          type: 'attribute',
+          attributeType: 'stat',
+          variableName: 'speed',
+          baseValue: { calculation: '5' },
+        }, {
+          _id: actionId,
+          type: 'action',
+          name: 'Action',
+        }, {
+          _id: trueTriggerId,
+          type: 'trigger',
+          targetTags: [],
+          name: 'True Trigger',
+          event: 'doActionProperty',
+          actionPropertyType: 'action',
+          timing: 'before',
+          condition: { calculation: 'speed > 3' },
+          children: [{ type: 'note', name: 'True Child' }],
+        }, {
+          _id: falseTriggerId,
+          type: 'trigger',
+          targetTags: [],
+          name: 'False Trigger',
+          event: 'doActionProperty',
+          actionPropertyType: 'action',
+          timing: 'before',
+          condition: { calculation: 'speed > 10' },
+          children: [{ type: 'note', name: 'False Child' }],
+        },
+      ],
+    };
+    await createTestCreature(creature);
+    const action = await runActionById(actionId, [creature._id]);
+    const names = allLogContent(action).map(c => c.name);
+    assert.include(names, 'True Trigger');
+    assert.include(names, 'True Child');
+    assert.notInclude(names, 'False Trigger');
+    assert.notInclude(names, 'False Child');
+    assert.include(names, 'Action');
+  });
 });
