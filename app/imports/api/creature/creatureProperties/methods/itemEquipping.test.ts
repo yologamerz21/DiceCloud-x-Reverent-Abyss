@@ -1,3 +1,5 @@
+// Named so it loads after the other tests here: as the first test file, its
+// imports reached LibraryNodes before Icons had finished loading
 import { assert } from 'chai';
 import {
   createTestCreature,
