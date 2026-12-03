@@ -47,6 +47,9 @@ All new logic lives in these files, so upstream merges stay cheap.
 | `app/imports/client/ui/creature/slots/getSlotFillerConditionError.js` | Checks a slot filler's condition, awaiting the async resolver (from faultoverload/DiceCloud) |
 | `app/imports/api/utility/methodArguments.ts` | `checkId` and `checkPath`: an `_id` must be a string and a path a list of plain keys, for methods that take them from the client |
 | `app/imports/api/utility/frenchForkFixes.test.ts` | Tests for the fixes found by JPugetGil/DiceCloud: method arguments, nested lists, archive log trimming, NOT tags on buff removers, library creation and copying to a library |
+| `app/imports/api/library/methods/libraryArchive.ts` | Library export and import as a *TAC Library Archive* (`.json`): `getLibraryArchive`, `assertValidLibraryArchive`, `importLibraryArchive`, and the `libraries.exportArchive` / `libraries.importArchive` methods. An import creates a new library with fresh ids and keeps nothing if any node fails its schema |
+| `app/imports/api/library/methods/libraryArchive.test.ts` | Round trip, re-import, soft-removed nodes, and rejection of wrong files, schema versions and broken trees |
+| `content/ra-core/build_ra_core.py` | Generates the RA Core library (`RA Core.json`) from the base blueprint |
 | `RA_FORK_CHANGES.md` | This file |
 
 ## Modified upstream files
@@ -118,6 +121,9 @@ All new logic lives in these files, so upstream merges stay cheap.
 - `client/ui/components/ResetSelector.vue` and `client/ui/properties/forms/AttributeForm.vue`: Turn start and Turn end in the Reset list.
 - `client/ui/properties/viewers/AttributeViewer.vue` and `ActionViewer.vue`: "Reset at the start/end of each turn" labels.
 - `client/ui/properties/forms/TriggerForm.vue`: hides the tag fields for turn events, like rest events.
+- `client/ui/pages/Library.vue`: an **Import library** button that reads a TAC Library Archive file.
+- `client/ui/library/SingleLibraryToolbar.vue`: a download button that exports the library to a file.
+- `api/library/methods/index.js`: loads `libraryArchive`.
 
 ### Self-hosting
 

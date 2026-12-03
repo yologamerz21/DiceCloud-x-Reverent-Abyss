@@ -27,6 +27,15 @@
       {{ subscribed ? 'Unsubscribe' : 'Subscribe' }}
     </v-btn>
     <v-btn
+      v-if="library"
+      icon
+      title="Export library to a file"
+      :loading="exporting"
+      @click="exportLibrary"
+    >
+      <v-icon>mdi-download</v-icon>
+    </v-btn>
+    <v-btn
       v-if="canEdit"
       icon
       data-id="library-edit-button"
@@ -50,11 +59,14 @@ import Libraries from '/imports/api/library/Libraries';
 import formatter from '/imports/client/ui/utility/numberFormatter';
 import { assertDocEditPermission } from '/imports/api/sharing/sharingPermissions';
 import { mapMutations } from 'vuex';
+import { exportLibraryArchive } from '/imports/api/library/methods/libraryArchive';
+import { snackbar } from '/imports/client/ui/components/snackbars/SnackbarQueue';
 
 export default {
   data() {
     return {
       loading: false,
+      exporting: false,
     }
   },
   meteor: {
@@ -113,6 +125,27 @@ export default {
         component: 'library-edit-dialog',
         elementId: 'library-edit-button',
         data: { _id: this.$route.params.id },
+      });
+    },
+    // RA: download the library as a TAC Library Archive file
+    exportLibrary() {
+      this.exporting = true;
+      exportLibraryArchive.call({ libraryId: this.$route.params.id }, (error, archive) => {
+        this.exporting = false;
+        if (error) {
+          console.error(error);
+          snackbar({ text: error.reason || error.message });
+          return;
+        }
+        const blob = new Blob([JSON.stringify(archive, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${archive.library.name || 'library'}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
       });
     },
     back() {

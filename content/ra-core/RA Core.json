@@ -1,0 +1,3752 @@
+{
+  "meta": {
+    "type": "TAC Library Archive",
+    "schemaVersion": 3
+  },
+  "library": {
+    "name": "RA Core",
+    "description": "Reverent Abyss character base, skill templates and stat increases for The Abyssal Codex."
+  },
+  "nodes": [
+    {
+      "_id": "A4DMKM7eRAz7keXYp",
+      "type": "folder",
+      "tags": [],
+      "name": "R.A: Character Base",
+      "description": {
+        "text": "The Reverent Abyss character base for The Abyssal Codex. Fill your Race, Traits, Class and Skills slots from the Character Setup folder."
+      },
+      "fillSlots": true,
+      "searchable": true,
+      "libraryTags": [
+        "base"
+      ]
+    },
+    {
+      "_id": "soBsXMDfKfYdAmT4T",
+      "type": "folder",
+      "tags": [],
+      "name": "Base System",
+      "parentId": "A4DMKM7eRAz7keXYp"
+    },
+    {
+      "_id": "tdZ4Y2gYCMLvgJKPJ",
+      "type": "folder",
+      "tags": [],
+      "name": "HP and Stamina",
+      "parentId": "soBsXMDfKfYdAmT4T"
+    },
+    {
+      "_id": "W69zXD9sMt7iNCLsL",
+      "type": "attribute",
+      "tags": [
+        "hitPoints"
+      ],
+      "name": "Hit Points",
+      "parentId": "tdZ4Y2gYCMLvgJKPJ",
+      "variableName": "hitPoints",
+      "attributeType": "mortalityHealth",
+      "baseValue": {
+        "calculation": "trueMaxHp"
+      },
+      "description": {
+        "text": "Current health. It can go below 0 and never above your Mortality."
+      },
+      "reset": "longRest",
+      "mortalityVariableName": "mortality"
+    },
+    {
+      "_id": "uiZj46gx3bW97m2Gh",
+      "type": "attribute",
+      "tags": [],
+      "name": "Mortality",
+      "parentId": "tdZ4Y2gYCMLvgJKPJ",
+      "variableName": "mortality",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "hitPoints.total"
+      },
+      "description": {
+        "text": "If Mortality reaches 0, you die. Lower it only with Adjustments."
+      }
+    },
+    {
+      "_id": "TbwAGWSjiCbprMdF6",
+      "type": "attribute",
+      "tags": [],
+      "name": "Stamina Points",
+      "parentId": "tdZ4Y2gYCMLvgJKPJ",
+      "variableName": "staminaPoints",
+      "attributeType": "healthBar",
+      "baseValue": {
+        "calculation": "trueMaxSTA"
+      },
+      "reset": "longRest"
+    },
+    {
+      "_id": "C4fACoPrFMxpEFtrh",
+      "type": "attribute",
+      "tags": [],
+      "name": "Health Die",
+      "parentId": "tdZ4Y2gYCMLvgJKPJ",
+      "variableName": "healthDie",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Set by your starting class (for example 8 for a D8)."
+      }
+    },
+    {
+      "_id": "8D3hANyFPJieTpzcX",
+      "type": "attribute",
+      "tags": [],
+      "name": "Stamina Die",
+      "parentId": "tdZ4Y2gYCMLvgJKPJ",
+      "variableName": "staminaDie",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Set by your starting class (for example 12 for a D12)."
+      }
+    },
+    {
+      "_id": "bNDtQQHrji46rica4",
+      "type": "attribute",
+      "tags": [],
+      "name": "True Max HP",
+      "parentId": "tdZ4Y2gYCMLvgJKPJ",
+      "variableName": "trueMaxHp",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "25 + healthDie + vitality.modifier * level"
+      }
+    },
+    {
+      "_id": "yyB8Qx6uZn5Ah5cMb",
+      "type": "attribute",
+      "tags": [],
+      "name": "True Max STA",
+      "parentId": "tdZ4Y2gYCMLvgJKPJ",
+      "variableName": "trueMaxSTA",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "30 + staminaDie + (vitality.modifier + athletics.modifier) * level"
+      }
+    },
+    {
+      "_id": "XRJe3Cvdn3yBCN8bh",
+      "type": "attribute",
+      "tags": [],
+      "name": "Rolled HP",
+      "parentId": "tdZ4Y2gYCMLvgJKPJ",
+      "variableName": "rolledHP",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Add each health-die roll here when you level up (one per level after the first, rerolling 1s), on the die of the class you took that level in."
+      },
+      "ignoreUpperLimit": true
+    },
+    {
+      "_id": "hhjFxfwLico2B49bT",
+      "type": "effect",
+      "tags": [],
+      "name": "Rolled Hit Points",
+      "parentId": "XRJe3Cvdn3yBCN8bh",
+      "operation": "add",
+      "amount": {
+        "calculation": "rolledHP"
+      },
+      "stats": [
+        "trueMaxHp"
+      ]
+    },
+    {
+      "_id": "dL6iLtpfDcNXM6Njb",
+      "type": "attribute",
+      "tags": [],
+      "name": "Rolled STA",
+      "parentId": "tdZ4Y2gYCMLvgJKPJ",
+      "variableName": "rolledSTA",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Add each stamina-die roll here when you level up (one per level after the first, rerolling 1s)."
+      },
+      "ignoreUpperLimit": true
+    },
+    {
+      "_id": "2Laj9b8JyZoxmEaLc",
+      "type": "effect",
+      "tags": [],
+      "name": "Rolled Stamina Points",
+      "parentId": "dL6iLtpfDcNXM6Njb",
+      "operation": "add",
+      "amount": {
+        "calculation": "rolledSTA"
+      },
+      "stats": [
+        "trueMaxSTA"
+      ]
+    },
+    {
+      "_id": "EqopKZaW626sFJ8Nz",
+      "type": "attribute",
+      "tags": [],
+      "name": "Max HP Damage Reduction",
+      "parentId": "tdZ4Y2gYCMLvgJKPJ",
+      "variableName": "maxHpDamageReduction",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Mortality lost per blow is reduced by this much."
+      }
+    },
+    {
+      "_id": "Rnb52hcafcrNitc9N",
+      "type": "folder",
+      "tags": [],
+      "name": "Long and Short Rests",
+      "parentId": "soBsXMDfKfYdAmT4T"
+    },
+    {
+      "_id": "txrWtRnbk5j6mgovz",
+      "type": "trigger",
+      "tags": [],
+      "name": "Short Rest",
+      "parentId": "Rnb52hcafcrNitc9N",
+      "event": "shortRest",
+      "timing": "after",
+      "silent": true
+    },
+    {
+      "_id": "oTvk6ET9GHLBYpDs3",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "txrWtRnbk5j6mgovz",
+      "target": "self",
+      "stat": "hitPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "-max(level + 2 * vitality.modifier, 0)"
+      }
+    },
+    {
+      "_id": "oQ7YeDhzDvqHCYwhn",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "txrWtRnbk5j6mgovz",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "-max(level * (athletics.modifier + vitality.modifier), 0)"
+      }
+    },
+    {
+      "_id": "8SzeY7DbZCsHRChWf",
+      "type": "note",
+      "tags": [],
+      "parentId": "txrWtRnbk5j6mgovz",
+      "summary": {
+        "text": "You have regained {max(level + 2 * vitality.modifier, 0)} HP and {max(level * (athletics.modifier + vitality.modifier), 0)} Stamina"
+      }
+    },
+    {
+      "_id": "prazbQiiTuc6ezuhQ",
+      "type": "trigger",
+      "tags": [],
+      "name": "Long Rest",
+      "parentId": "Rnb52hcafcrNitc9N",
+      "event": "longRest",
+      "timing": "before",
+      "silent": true
+    },
+    {
+      "_id": "QHg9v2hmD6Tk56gAD",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "prazbQiiTuc6ezuhQ",
+      "target": "self",
+      "stat": "mortality",
+      "operation": "increment",
+      "amount": {
+        "calculation": "-max(floor(level / 2) + vitality.modifier, 3)"
+      }
+    },
+    {
+      "_id": "2zaMbLwwf9GtdNspx",
+      "type": "note",
+      "tags": [],
+      "parentId": "prazbQiiTuc6ezuhQ",
+      "summary": {
+        "text": "You have regained {max(floor(level / 2) + vitality.modifier, 3)} Mortality"
+      }
+    },
+    {
+      "_id": "JBPTNhESTLNeiBkQL",
+      "type": "toggle",
+      "tags": [],
+      "name": "Unconscious",
+      "parentId": "soBsXMDfKfYdAmT4T",
+      "variableName": "unconscious",
+      "condition": {
+        "calculation": "hitPoints.value <= 0"
+      }
+    },
+    {
+      "_id": "SwK96HxbF2D8fgBPu",
+      "type": "folder",
+      "tags": [],
+      "name": "You are unconscious",
+      "parentId": "JBPTNhESTLNeiBkQL",
+      "description": {
+        "text": "An ally can stabilise you with a major action and something to stabilise with, such as bandages. Until then you lose 4 Mortality and 4 HP at the start of each turn."
+      }
+    },
+    {
+      "_id": "QSveTd5LLD5R6qQDP",
+      "type": "trigger",
+      "tags": [],
+      "name": "Dying",
+      "parentId": "JBPTNhESTLNeiBkQL",
+      "event": "turnStart",
+      "timing": "after"
+    },
+    {
+      "_id": "onbmXFrEnpe4L6wiD",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "QSveTd5LLD5R6qQDP",
+      "target": "self",
+      "stat": "mortality",
+      "operation": "increment",
+      "amount": {
+        "calculation": "4"
+      }
+    },
+    {
+      "_id": "ChRNPGnYrDyEogbto",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "QSveTd5LLD5R6qQDP",
+      "target": "self",
+      "stat": "hitPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "4"
+      }
+    },
+    {
+      "_id": "QEqo87rzqtJGB3hJi",
+      "type": "note",
+      "tags": [],
+      "parentId": "QSveTd5LLD5R6qQDP",
+      "summary": {
+        "text": "Dying: −4 Mortality and −4 HP."
+      }
+    },
+    {
+      "_id": "pHv2xphkdC4HFbYXF",
+      "type": "trigger",
+      "tags": [],
+      "name": "Falling Unconscious",
+      "parentId": "soBsXMDfKfYdAmT4T",
+      "event": "damageProperty",
+      "timing": "after",
+      "condition": {
+        "calculation": "hitPoints.value <= 0 && hitPoints.value + ~damage.value > 0"
+      },
+      "targetTags": [
+        "hitPoints"
+      ]
+    },
+    {
+      "_id": "YX36Aycq8ousnS2BJ",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "pHv2xphkdC4HFbYXF",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "25 + 2 * level"
+      }
+    },
+    {
+      "_id": "aGHq83PFCjCBQvyps",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "pHv2xphkdC4HFbYXF",
+      "target": "self",
+      "stat": "mortality",
+      "operation": "increment",
+      "amount": {
+        "calculation": "10 + floor(level / 2)"
+      }
+    },
+    {
+      "_id": "iFvvPnLTsWNpBwQHC",
+      "type": "note",
+      "tags": [],
+      "parentId": "pHv2xphkdC4HFbYXF",
+      "summary": {
+        "text": "You fall unconscious: −{25 + 2 * level} Stamina and −{10 + floor(level / 2)} Mortality."
+      }
+    },
+    {
+      "_id": "Y7r22hZtsrnKwJ2Xm",
+      "type": "folder",
+      "tags": [],
+      "name": "Stats, Modifiers and Saves",
+      "parentId": "soBsXMDfKfYdAmT4T"
+    },
+    {
+      "_id": "YQmvFJREhi6wH4CLQ",
+      "type": "pointBuy",
+      "tags": [],
+      "name": "Base Stat Selection",
+      "parentId": "Y7r22hZtsrnKwJ2Xm",
+      "min": {
+        "calculation": "2"
+      },
+      "max": {
+        "calculation": "12"
+      },
+      "values": [
+        {
+          "_id": "yEBExuJndGbf4G8ff",
+          "name": "Athletics",
+          "variableName": "athletics",
+          "value": 2
+        },
+        {
+          "_id": "h3ZcijBHB4AGsuhKP",
+          "name": "Agility",
+          "variableName": "agility",
+          "value": 2
+        },
+        {
+          "_id": "9yy55L4mehj7YeWAA",
+          "name": "Vitality",
+          "variableName": "vitality",
+          "value": 2
+        },
+        {
+          "_id": "3f3odEwGLjCbqbCiF",
+          "name": "Weapon Mastery",
+          "variableName": "weaponMastery",
+          "value": 2
+        },
+        {
+          "_id": "YbqwziDhhzH59WJio",
+          "name": "Intelligence",
+          "variableName": "intelligence",
+          "value": 2
+        },
+        {
+          "_id": "A7wjq527YLheGooQH",
+          "name": "Wisdom",
+          "variableName": "wisdom",
+          "value": 2
+        },
+        {
+          "_id": "Ak5qjjndkb33RbYjt",
+          "name": "Charisma",
+          "variableName": "charisma",
+          "value": 2
+        },
+        {
+          "_id": "ACwh438BHT5woakhY",
+          "name": "Spell Casting Ability",
+          "variableName": "spellCastingAbility",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "_id": "icmQ68ztRJftdb7wE",
+      "type": "attribute",
+      "tags": [
+        "physicalStat"
+      ],
+      "name": "Athletics",
+      "parentId": "Y7r22hZtsrnKwJ2Xm",
+      "variableName": "athletics",
+      "attributeType": "ability"
+    },
+    {
+      "_id": "fB8t9GfAGimRcWQg4",
+      "type": "attribute",
+      "tags": [
+        "physicalStat"
+      ],
+      "name": "Agility",
+      "parentId": "Y7r22hZtsrnKwJ2Xm",
+      "variableName": "agility",
+      "attributeType": "ability"
+    },
+    {
+      "_id": "YKRk524gDFxBuzo9C",
+      "type": "attribute",
+      "tags": [
+        "physicalStat"
+      ],
+      "name": "Vitality",
+      "parentId": "Y7r22hZtsrnKwJ2Xm",
+      "variableName": "vitality",
+      "attributeType": "ability"
+    },
+    {
+      "_id": "vj2TiMwr4cofso38D",
+      "type": "attribute",
+      "tags": [
+        "physicalStat"
+      ],
+      "name": "Weapon Mastery",
+      "parentId": "Y7r22hZtsrnKwJ2Xm",
+      "variableName": "weaponMastery",
+      "attributeType": "ability"
+    },
+    {
+      "_id": "qqqfW74hsxosdng2A",
+      "type": "attribute",
+      "tags": [
+        "mentalStat"
+      ],
+      "name": "Intelligence",
+      "parentId": "Y7r22hZtsrnKwJ2Xm",
+      "variableName": "intelligence",
+      "attributeType": "ability"
+    },
+    {
+      "_id": "A38nXDmJJhPBSFKF6",
+      "type": "attribute",
+      "tags": [
+        "mentalStat"
+      ],
+      "name": "Wisdom",
+      "parentId": "Y7r22hZtsrnKwJ2Xm",
+      "variableName": "wisdom",
+      "attributeType": "ability"
+    },
+    {
+      "_id": "HuwCrBoZoPPPjA6XR",
+      "type": "attribute",
+      "tags": [
+        "mentalStat"
+      ],
+      "name": "Charisma",
+      "parentId": "Y7r22hZtsrnKwJ2Xm",
+      "variableName": "charisma",
+      "attributeType": "ability"
+    },
+    {
+      "_id": "yTZG4Wdus78bmMoag",
+      "type": "attribute",
+      "tags": [
+        "mentalStat"
+      ],
+      "name": "Spell Casting Ability",
+      "parentId": "Y7r22hZtsrnKwJ2Xm",
+      "variableName": "spellCastingAbility",
+      "attributeType": "ability"
+    },
+    {
+      "_id": "bc8affHHjnC2sLjeL",
+      "type": "folder",
+      "tags": [],
+      "name": "Saving Throws",
+      "parentId": "Y7r22hZtsrnKwJ2Xm"
+    },
+    {
+      "_id": "x6xsmjEroGg7m9Qwu",
+      "type": "skill",
+      "tags": [],
+      "name": "Athletics Save",
+      "parentId": "bc8affHHjnC2sLjeL",
+      "variableName": "athleticsSave",
+      "ability": "athletics",
+      "skillType": "save"
+    },
+    {
+      "_id": "kW7f8wfxx2wfkijAS",
+      "type": "skill",
+      "tags": [],
+      "name": "Agility Save",
+      "parentId": "bc8affHHjnC2sLjeL",
+      "variableName": "agilitySave",
+      "ability": "agility",
+      "skillType": "save"
+    },
+    {
+      "_id": "o2zNnCpSHBpyLzYeE",
+      "type": "skill",
+      "tags": [],
+      "name": "Vitality Save",
+      "parentId": "bc8affHHjnC2sLjeL",
+      "variableName": "vitalitySave",
+      "ability": "vitality",
+      "skillType": "save"
+    },
+    {
+      "_id": "Y3i4gFsRNXk9mfyiB",
+      "type": "skill",
+      "tags": [],
+      "name": "Weapon Mastery Save",
+      "parentId": "bc8affHHjnC2sLjeL",
+      "variableName": "weaponMasterySave",
+      "ability": "weaponMastery",
+      "skillType": "save"
+    },
+    {
+      "_id": "cBtoKfotcWmgd65x9",
+      "type": "skill",
+      "tags": [],
+      "name": "Intelligence Save",
+      "parentId": "bc8affHHjnC2sLjeL",
+      "variableName": "intelligenceSave",
+      "ability": "intelligence",
+      "skillType": "save"
+    },
+    {
+      "_id": "JkweecuxzPme6b4FY",
+      "type": "skill",
+      "tags": [],
+      "name": "Wisdom Save",
+      "parentId": "bc8affHHjnC2sLjeL",
+      "variableName": "wisdomSave",
+      "ability": "wisdom",
+      "skillType": "save"
+    },
+    {
+      "_id": "DuzXmnTPquz9qbC8P",
+      "type": "skill",
+      "tags": [],
+      "name": "Charisma Save",
+      "parentId": "bc8affHHjnC2sLjeL",
+      "variableName": "charismaSave",
+      "ability": "charisma",
+      "skillType": "save"
+    },
+    {
+      "_id": "32kGskXPKZdJicmfC",
+      "type": "skill",
+      "tags": [],
+      "name": "Spell Casting Ability Save",
+      "parentId": "bc8affHHjnC2sLjeL",
+      "variableName": "spellCastingAbilitySave",
+      "ability": "spellCastingAbility",
+      "skillType": "save"
+    },
+    {
+      "_id": "xWogZ3wPipfw3AoCF",
+      "type": "folder",
+      "tags": [],
+      "name": "Combat",
+      "parentId": "soBsXMDfKfYdAmT4T"
+    },
+    {
+      "_id": "eaeB8hkaetB2FjH7j",
+      "type": "attribute",
+      "tags": [],
+      "name": "Action Points",
+      "parentId": "xWogZ3wPipfw3AoCF",
+      "variableName": "actionPoints",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "3"
+      },
+      "description": {
+        "text": "Refills at the start of your turn. Unspent points carry past the end of your turn as reactions. Classes add +1s."
+      },
+      "reset": "turnStart"
+    },
+    {
+      "_id": "3kcrQqGBKi7mJMtC9",
+      "type": "attribute",
+      "tags": [],
+      "name": "Speed",
+      "parentId": "xWogZ3wPipfw3AoCF",
+      "variableName": "speed",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "5 + floor(athletics.modifier / 2)"
+      }
+    },
+    {
+      "_id": "wMdY5TX2eKDWo3BkL",
+      "type": "attribute",
+      "tags": [],
+      "name": "Initiative Bonus",
+      "parentId": "xWogZ3wPipfw3AoCF",
+      "variableName": "initiative",
+      "attributeType": "modifier",
+      "baseValue": {
+        "calculation": "agility.modifier + wisdom.modifier"
+      }
+    },
+    {
+      "_id": "eivMHYHu54g5wPFQs",
+      "type": "attribute",
+      "tags": [],
+      "name": "Hit Bonus",
+      "parentId": "xWogZ3wPipfw3AoCF",
+      "variableName": "toHit",
+      "attributeType": "modifier",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Added to every attack roll."
+      }
+    },
+    {
+      "_id": "B3JJxn2tfryztmn47",
+      "type": "attribute",
+      "tags": [],
+      "name": "Crit Chance",
+      "parentId": "xWogZ3wPipfw3AoCF",
+      "variableName": "critChance",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Each point lowers your crit target by 1 from 20."
+      }
+    },
+    {
+      "_id": "KSoc8PwQMEenunxK7",
+      "type": "attribute",
+      "tags": [],
+      "name": "Attack Stamina Surcharge",
+      "parentId": "xWogZ3wPipfw3AoCF",
+      "variableName": "attackStaminaSurcharge",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Added to the stamina cost of every weapon attack."
+      }
+    },
+    {
+      "_id": "4T9bs8YmJoL2yXii5",
+      "type": "folder",
+      "tags": [],
+      "name": "Spellcasting",
+      "parentId": "xWogZ3wPipfw3AoCF"
+    },
+    {
+      "_id": "cmcSod5Mh2dNezZeP",
+      "type": "attribute",
+      "tags": [],
+      "name": "Spell Casting Modifier",
+      "parentId": "4T9bs8YmJoL2yXii5",
+      "variableName": "scm",
+      "attributeType": "modifier",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Set by your class (for example to wisdom.modifier)."
+      }
+    },
+    {
+      "_id": "zW2zzeobJSWPzBhiB",
+      "type": "attribute",
+      "tags": [],
+      "name": "Spell Save DC",
+      "parentId": "4T9bs8YmJoL2yXii5",
+      "variableName": "spellSaveDC",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "10 + scm"
+      }
+    },
+    {
+      "_id": "QHC9tSXSTDzYsHpuu",
+      "type": "attribute",
+      "tags": [],
+      "name": "Mounted",
+      "parentId": "xWogZ3wPipfw3AoCF",
+      "variableName": "mounted",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "1 while the Mounted buff is on."
+      }
+    },
+    {
+      "_id": "Tp9uopvtQEcFwBFQW",
+      "type": "folder",
+      "tags": [],
+      "name": "Defensive Stats",
+      "parentId": "soBsXMDfKfYdAmT4T"
+    },
+    {
+      "_id": "6fGeCDpCXg9wvDoNG",
+      "type": "attribute",
+      "tags": [],
+      "name": "Empty Hands",
+      "parentId": "Tp9uopvtQEcFwBFQW",
+      "variableName": "emptyHands",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "max(hands - handsUsed, 0)"
+      }
+    },
+    {
+      "_id": "nxrZLeSQ268D7KPvL",
+      "type": "attribute",
+      "tags": [],
+      "name": "Evasion",
+      "parentId": "Tp9uopvtQEcFwBFQW",
+      "variableName": "evasion",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "4 + agility.modifier + 2 * emptyHands"
+      }
+    },
+    {
+      "_id": "zfiRKRopcL8Bz6Yuv",
+      "type": "attribute",
+      "tags": [],
+      "name": "Parry Ability Modifier",
+      "parentId": "Tp9uopvtQEcFwBFQW",
+      "variableName": "parryAbilityMod",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "weaponMastery.modifier"
+      }
+    },
+    {
+      "_id": "aYEbsykYXZ2bbft4z",
+      "type": "attribute",
+      "tags": [],
+      "name": "Parry Weapons Held",
+      "parentId": "Tp9uopvtQEcFwBFQW",
+      "variableName": "parryWeaponsHeld",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "kG2cwc9jf4KZ9ATsK",
+      "type": "attribute",
+      "tags": [],
+      "name": "Can Parry",
+      "parentId": "Tp9uopvtQEcFwBFQW",
+      "variableName": "canParry",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "zLYXfPaQcz2AZZmSc",
+      "type": "attribute",
+      "tags": [],
+      "name": "Parry",
+      "parentId": "Tp9uopvtQEcFwBFQW",
+      "variableName": "parry",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "evasion + (parryWeaponsHeld > 0 ? parryAbilityMod : 0)"
+      }
+    },
+    {
+      "_id": "AeQFG6Dx2E5fdJKoQ",
+      "type": "attribute",
+      "tags": [],
+      "name": "Partial Parry",
+      "parentId": "Tp9uopvtQEcFwBFQW",
+      "variableName": "partialParry",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "parry"
+      }
+    },
+    {
+      "_id": "DNJkriJDFZ2rEFCzi",
+      "type": "toggle",
+      "tags": [],
+      "name": "No Parry Stat",
+      "parentId": "Tp9uopvtQEcFwBFQW",
+      "condition": {
+        "calculation": "canParry == 0"
+      }
+    },
+    {
+      "_id": "H2tKmCxFMu55QYzWE",
+      "type": "folder",
+      "tags": [],
+      "name": "No parry stat",
+      "parentId": "DNJkriJDFZ2rEFCzi",
+      "description": {
+        "text": "You have no parry stat: attacks that clear your Evasion go straight to Partial Parry."
+      }
+    },
+    {
+      "_id": "jvDKxGRwzebsuiz7j",
+      "type": "attribute",
+      "tags": [],
+      "name": "Prepared",
+      "parentId": "soBsXMDfKfYdAmT4T",
+      "variableName": "prepareStacks",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "max(floor(weaponMastery.modifier / 2), 0)"
+      },
+      "description": {
+        "text": "Prepare actions left this turn."
+      },
+      "reset": "turnStart"
+    },
+    {
+      "_id": "TbXX3wvt43zojS22R",
+      "type": "effect",
+      "tags": [],
+      "name": "Prepared",
+      "parentId": "jvDKxGRwzebsuiz7j",
+      "operation": "add",
+      "amount": {
+        "calculation": "2 * (prepareStacks.total - prepareStacks.value)"
+      },
+      "stats": [
+        "parry"
+      ]
+    },
+    {
+      "_id": "neDib8gntxzD9Hp8L",
+      "type": "folder",
+      "tags": [],
+      "name": "General Actions",
+      "parentId": "soBsXMDfKfYdAmT4T"
+    },
+    {
+      "_id": "Qxx643nT4C72b3Q5m",
+      "type": "action",
+      "tags": [],
+      "name": "Move",
+      "parentId": "neDib8gntxzD9Hp8L",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [
+          {
+            "_id": "rZ68szaQycspMJ6ju",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "1"
+            }
+          }
+        ],
+        "conditions": []
+      },
+      "summary": {
+        "text": "Move up to {speed} hexes."
+      },
+      "uses": {
+        "calculation": "3"
+      },
+      "reset": "turnStart"
+    },
+    {
+      "_id": "W9bSJsE8xXMepQqhP",
+      "type": "action",
+      "tags": [],
+      "name": "Disengage",
+      "parentId": "neDib8gntxzD9Hp8L",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [
+          {
+            "_id": "46dfZr3KEYYfQYP8K",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "1"
+            }
+          }
+        ],
+        "conditions": []
+      },
+      "summary": {
+        "text": "+3 Evasion against opportunity attacks for this move."
+      }
+    },
+    {
+      "_id": "PDGbNRZAxABu3vzJt",
+      "type": "action",
+      "tags": [],
+      "name": "Prepare",
+      "parentId": "neDib8gntxzD9Hp8L",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [
+          {
+            "_id": "JTxysmo4fMvN9xdxj",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "1"
+            }
+          },
+          {
+            "_id": "BfochqdkPWReeLq2t",
+            "variableName": "prepareStacks",
+            "quantity": {
+              "calculation": "1"
+            }
+          }
+        ],
+        "conditions": []
+      },
+      "summary": {
+        "text": "+2 Parry and Partial Parry until your next turn."
+      }
+    },
+    {
+      "_id": "ksd46FALvLR7n2a6T",
+      "type": "action",
+      "tags": [],
+      "name": "Draw or Stow",
+      "parentId": "neDib8gntxzD9Hp8L",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [
+          {
+            "_id": "G7XgCuP4tjpELYRoQ",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "1"
+            }
+          }
+        ],
+        "conditions": []
+      },
+      "summary": {
+        "text": "Draw or stow one weapon or shield, then flip its equip switch."
+      }
+    },
+    {
+      "_id": "c3mgpgEL2f6enj9Zj",
+      "type": "action",
+      "tags": [],
+      "name": "Control",
+      "parentId": "neDib8gntxzD9Hp8L",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [
+          {
+            "_id": "uReneeoermm9BJP8o",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "1"
+            }
+          }
+        ],
+        "conditions": []
+      },
+      "summary": {
+        "text": "Contested Weapon Mastery check. On a success the target's action count drops by 1, and if your next action attacks it or moves, it can't opportunity attack you. Up to 2 allies attacking it may attack twice, the second for 1 action less."
+      }
+    },
+    {
+      "_id": "GZ64JcHfjDeus9dYS",
+      "type": "action",
+      "tags": [],
+      "name": "Dual-Wield Follow-up",
+      "parentId": "neDib8gntxzD9Hp8L",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [],
+        "conditions": [
+          {
+            "_id": "JJHmo84KriefpSZKz",
+            "condition": {
+              "calculation": "weaponsHeld >= 2"
+            },
+            "conditionNote": "You need two weapons in hand."
+          }
+        ]
+      },
+      "summary": {
+        "text": "Attack with your second weapon as a minor action, its cost reduced by 1 (minimum 1). Until the start of your next turn, enemies with melee weapons have +3 to hit you, unless you succeeded a Control action against them."
+      }
+    },
+    {
+      "_id": "i4ohpQwPLZDYysZFy",
+      "type": "folder",
+      "tags": [],
+      "name": "Wielding",
+      "parentId": "soBsXMDfKfYdAmT4T"
+    },
+    {
+      "_id": "BQbCvNFckZptJZTSW",
+      "type": "attribute",
+      "tags": [],
+      "name": "Hands",
+      "parentId": "i4ohpQwPLZDYysZFy",
+      "variableName": "hands",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "2"
+      }
+    },
+    {
+      "_id": "Fo7tq4StnAPwDdk8w",
+      "type": "attribute",
+      "tags": [],
+      "name": "Hands Used",
+      "parentId": "i4ohpQwPLZDYysZFy",
+      "variableName": "handsUsed",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "X5rHwZRWqENAbtnkM",
+      "type": "attribute",
+      "tags": [],
+      "name": "Weapons Held",
+      "parentId": "i4ohpQwPLZDYysZFy",
+      "variableName": "weaponsHeld",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "FdAgRrd2quxGnphvL",
+      "type": "attribute",
+      "tags": [],
+      "name": "Light Weapons Held",
+      "parentId": "i4ohpQwPLZDYysZFy",
+      "variableName": "lightWeaponsHeld",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "zhg8fRNpRPki46dwZ",
+      "type": "attribute",
+      "tags": [],
+      "name": "Body Armour Worn",
+      "parentId": "i4ohpQwPLZDYysZFy",
+      "variableName": "bodyArmourWorn",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "zqsJx9nhFTp436hWv",
+      "type": "toggle",
+      "tags": [],
+      "name": "Too Many Hands",
+      "parentId": "i4ohpQwPLZDYysZFy",
+      "condition": {
+        "calculation": "handsUsed > hands"
+      }
+    },
+    {
+      "_id": "icZurHCHhxkGxkbbP",
+      "type": "folder",
+      "tags": [],
+      "name": "Too many hands",
+      "parentId": "zqsJx9nhFTp436hWv",
+      "description": {
+        "text": "You are holding more than you have hands for."
+      }
+    },
+    {
+      "_id": "9bajZpcgDDm7NAPce",
+      "type": "toggle",
+      "tags": [],
+      "name": "Too Much Armour",
+      "parentId": "i4ohpQwPLZDYysZFy",
+      "condition": {
+        "calculation": "bodyArmourWorn > 1"
+      }
+    },
+    {
+      "_id": "Ha7JZwbd7Hgb8tHYu",
+      "type": "folder",
+      "tags": [],
+      "name": "Too much armour",
+      "parentId": "9bajZpcgDDm7NAPce",
+      "description": {
+        "text": "You are wearing more than one body armour."
+      }
+    },
+    {
+      "_id": "cACG7m3Khayft5mzu",
+      "type": "folder",
+      "tags": [],
+      "name": "Damage Engine",
+      "parentId": "soBsXMDfKfYdAmT4T",
+      "description": {
+        "text": "Enter the damage in Incoming Damage, then press the button for what happened."
+      }
+    },
+    {
+      "_id": "dXDRfuyXERT5d8afc",
+      "type": "attribute",
+      "tags": [],
+      "name": "Incoming Damage",
+      "parentId": "cACG7m3Khayft5mzu",
+      "variableName": "incomingDamage",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "ignoreUpperLimit": true
+    },
+    {
+      "_id": "yXntXRhNxhrX8CFLh",
+      "type": "attribute",
+      "tags": [],
+      "name": "Parry Stamina Reduction",
+      "parentId": "cACG7m3Khayft5mzu",
+      "variableName": "parryStaminaReduction",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "uR42n877Er6JMhJQg",
+      "type": "attribute",
+      "tags": [],
+      "name": "Parry Stamina Floor",
+      "parentId": "cACG7m3Khayft5mzu",
+      "variableName": "parryStaminaFloor",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "KgRDDtEXuXj43L5RH",
+      "type": "attribute",
+      "tags": [],
+      "name": "Partial Parry HP Reduction",
+      "parentId": "cACG7m3Khayft5mzu",
+      "variableName": "partialParryHpReduction",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "KKFMtiPnM6PhLMqtL",
+      "type": "attribute",
+      "tags": [],
+      "name": "HP Damage Reduction",
+      "parentId": "cACG7m3Khayft5mzu",
+      "variableName": "hpDamageReduction",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "ApYwvBaSHvociWowv",
+      "type": "action",
+      "tags": [],
+      "name": "Evaded",
+      "parentId": "cACG7m3Khayft5mzu",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [],
+        "conditions": []
+      }
+    },
+    {
+      "_id": "NpX2dmsnjMPhueMAT",
+      "type": "note",
+      "tags": [],
+      "parentId": "ApYwvBaSHvociWowv",
+      "summary": {
+        "text": "Evaded: no effect."
+      }
+    },
+    {
+      "_id": "WW3bgdGxoBTXckk9Q",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "ApYwvBaSHvociWowv",
+      "target": "self",
+      "stat": "incomingDamage",
+      "operation": "set",
+      "amount": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "aKhLNoGnBhcsqf4Mw",
+      "type": "action",
+      "tags": [],
+      "name": "PARRY",
+      "parentId": "cACG7m3Khayft5mzu",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [],
+        "conditions": []
+      }
+    },
+    {
+      "_id": "tynQZtCcyAX8bQ7a3",
+      "type": "roll",
+      "tags": [],
+      "name": "Damage",
+      "parentId": "aKhLNoGnBhcsqf4Mw",
+      "variableName": "dmg",
+      "roll": {
+        "calculation": "incomingDamage"
+      },
+      "silent": true
+    },
+    {
+      "_id": "Ziq7WackZAxbhpa6G",
+      "type": "roll",
+      "tags": [],
+      "name": "Half",
+      "parentId": "aKhLNoGnBhcsqf4Mw",
+      "variableName": "half",
+      "roll": {
+        "calculation": "floor(dmg / 2)"
+      },
+      "silent": true
+    },
+    {
+      "_id": "CGPisRwy5HGjQWjsr",
+      "type": "roll",
+      "tags": [],
+      "name": "Stamina Lost",
+      "parentId": "aKhLNoGnBhcsqf4Mw",
+      "variableName": "stamTaken",
+      "roll": {
+        "calculation": "max(half - parryStaminaReduction, min(half, parryStaminaFloor))"
+      },
+      "silent": true
+    },
+    {
+      "_id": "Gh9ZkmFM7n4RWmsHf",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "aKhLNoGnBhcsqf4Mw",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "stamTaken"
+      }
+    },
+    {
+      "_id": "SaanBLa6sP9R4XbRD",
+      "type": "note",
+      "tags": [],
+      "parentId": "aKhLNoGnBhcsqf4Mw",
+      "summary": {
+        "text": "Parried: Stamina −{stamTaken}"
+      }
+    },
+    {
+      "_id": "sKDy63EYbFgGirhAr",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "aKhLNoGnBhcsqf4Mw",
+      "target": "self",
+      "stat": "incomingDamage",
+      "operation": "set",
+      "amount": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "suZZKe33mk7LqADFg",
+      "type": "action",
+      "tags": [],
+      "name": "Partial Parry",
+      "parentId": "cACG7m3Khayft5mzu",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [],
+        "conditions": []
+      }
+    },
+    {
+      "_id": "sBHbTdFLA77wwgsci",
+      "type": "roll",
+      "tags": [],
+      "name": "Damage",
+      "parentId": "suZZKe33mk7LqADFg",
+      "variableName": "dmg",
+      "roll": {
+        "calculation": "incomingDamage"
+      },
+      "silent": true
+    },
+    {
+      "_id": "mLWTmMmdyyQAiqwK9",
+      "type": "roll",
+      "tags": [],
+      "name": "Half",
+      "parentId": "suZZKe33mk7LqADFg",
+      "variableName": "half",
+      "roll": {
+        "calculation": "floor(dmg / 2)"
+      },
+      "silent": true
+    },
+    {
+      "_id": "zAENRcFmPyLtegkRZ",
+      "type": "roll",
+      "tags": [],
+      "name": "Stamina Lost",
+      "parentId": "suZZKe33mk7LqADFg",
+      "variableName": "stamTaken",
+      "roll": {
+        "calculation": "max(half - parryStaminaReduction, min(half, parryStaminaFloor))"
+      },
+      "silent": true
+    },
+    {
+      "_id": "w9FtMBmJ2x78mEnhM",
+      "type": "roll",
+      "tags": [],
+      "name": "HP Lost",
+      "parentId": "suZZKe33mk7LqADFg",
+      "variableName": "hpTaken",
+      "roll": {
+        "calculation": "max(half - partialParryHpReduction - hpDamageReduction, 0)"
+      },
+      "silent": true
+    },
+    {
+      "_id": "FWGz9iXoYqSrWj3gc",
+      "type": "roll",
+      "tags": [],
+      "name": "Mortality Lost",
+      "parentId": "suZZKe33mk7LqADFg",
+      "variableName": "maxHpLoss",
+      "roll": {
+        "calculation": "max(floor(half / 5) + (half >= hitPoints.total / 2 ? max(10, floor(half / 5)) : 0) - maxHpDamageReduction, 0)"
+      },
+      "silent": true
+    },
+    {
+      "_id": "M2Qcm9qJ59fPJZAZ3",
+      "type": "branch",
+      "tags": [],
+      "parentId": "suZZKe33mk7LqADFg",
+      "branchType": "if",
+      "condition": {
+        "calculation": "half >= hitPoints.total / 2"
+      }
+    },
+    {
+      "_id": "Ap3h4dti2s75dkZy6",
+      "type": "note",
+      "tags": [],
+      "name": "HEAVY BLOW",
+      "parentId": "M2Qcm9qJ59fPJZAZ3"
+    },
+    {
+      "_id": "GHD6TiME35KZ5QjhE",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "suZZKe33mk7LqADFg",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "stamTaken"
+      }
+    },
+    {
+      "_id": "R4Axp3BLjE4nurgdN",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "suZZKe33mk7LqADFg",
+      "target": "self",
+      "stat": "hitPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "hpTaken"
+      }
+    },
+    {
+      "_id": "76ELq6dQGqPZWFFwh",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "suZZKe33mk7LqADFg",
+      "target": "self",
+      "stat": "mortality",
+      "operation": "increment",
+      "amount": {
+        "calculation": "maxHpLoss"
+      }
+    },
+    {
+      "_id": "7FxqxCgf2b9DKkLJs",
+      "type": "note",
+      "tags": [],
+      "parentId": "suZZKe33mk7LqADFg",
+      "summary": {
+        "text": "Partial Parry: Stamina −{stamTaken}, HP −{hpTaken}, Mortality −{maxHpLoss}"
+      }
+    },
+    {
+      "_id": "CFJo2hBdHqrBpwxW5",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "suZZKe33mk7LqADFg",
+      "target": "self",
+      "stat": "incomingDamage",
+      "operation": "set",
+      "amount": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "WR3ec4YCvFgKCjY5m",
+      "type": "action",
+      "tags": [],
+      "name": "Hit",
+      "parentId": "cACG7m3Khayft5mzu",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [],
+        "conditions": []
+      }
+    },
+    {
+      "_id": "W83NdFMG7zb6FA8GK",
+      "type": "roll",
+      "tags": [],
+      "name": "Damage",
+      "parentId": "WR3ec4YCvFgKCjY5m",
+      "variableName": "dmg",
+      "roll": {
+        "calculation": "incomingDamage"
+      },
+      "silent": true
+    },
+    {
+      "_id": "JL5MRtJzLn8k2k4gS",
+      "type": "roll",
+      "tags": [],
+      "name": "HP Lost",
+      "parentId": "WR3ec4YCvFgKCjY5m",
+      "variableName": "hpTaken",
+      "roll": {
+        "calculation": "max(dmg - hpDamageReduction, 0)"
+      },
+      "silent": true
+    },
+    {
+      "_id": "xLXbXy7MBKddFWFWu",
+      "type": "roll",
+      "tags": [],
+      "name": "Mortality Lost",
+      "parentId": "WR3ec4YCvFgKCjY5m",
+      "variableName": "maxHpLoss",
+      "roll": {
+        "calculation": "max(floor(dmg / 5) + (dmg >= hitPoints.total / 2 ? max(10, floor(dmg / 5)) : 0) - maxHpDamageReduction, 0)"
+      },
+      "silent": true
+    },
+    {
+      "_id": "E3unnSJ4f2wNqAxzX",
+      "type": "branch",
+      "tags": [],
+      "parentId": "WR3ec4YCvFgKCjY5m",
+      "branchType": "if",
+      "condition": {
+        "calculation": "dmg >= hitPoints.total / 2"
+      }
+    },
+    {
+      "_id": "NF3X4Es9LReupZf5J",
+      "type": "note",
+      "tags": [],
+      "name": "HEAVY BLOW",
+      "parentId": "E3unnSJ4f2wNqAxzX"
+    },
+    {
+      "_id": "WtcByPh4yHSjHpRWz",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "WR3ec4YCvFgKCjY5m",
+      "target": "self",
+      "stat": "hitPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "hpTaken"
+      }
+    },
+    {
+      "_id": "nYBeaCXNyJaHnKFxr",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "WR3ec4YCvFgKCjY5m",
+      "target": "self",
+      "stat": "mortality",
+      "operation": "increment",
+      "amount": {
+        "calculation": "maxHpLoss"
+      }
+    },
+    {
+      "_id": "7eB5tCJ6LNcGL5dNr",
+      "type": "note",
+      "tags": [],
+      "parentId": "WR3ec4YCvFgKCjY5m",
+      "summary": {
+        "text": "Hit: HP −{hpTaken}, Mortality −{maxHpLoss}"
+      }
+    },
+    {
+      "_id": "HDR9ekuPmqa5ZLEiK",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "WR3ec4YCvFgKCjY5m",
+      "target": "self",
+      "stat": "incomingDamage",
+      "operation": "set",
+      "amount": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "TgteEagAXFPdS7r8g",
+      "type": "folder",
+      "tags": [],
+      "name": "Character Setup",
+      "parentId": "A4DMKM7eRAz7keXYp"
+    },
+    {
+      "_id": "9fAaXhTcmyqr4Lzdc",
+      "type": "propertySlot",
+      "tags": [],
+      "name": "Race",
+      "parentId": "TgteEagAXFPdS7r8g",
+      "slotTags": [
+        "race",
+        "reverentAbyss"
+      ],
+      "quantityExpected": {
+        "calculation": "1"
+      },
+      "unique": "uniqueInSlot"
+    },
+    {
+      "_id": "DGrJaWa4NvDoLuMpy",
+      "type": "propertySlot",
+      "tags": [],
+      "name": "Traits",
+      "parentId": "TgteEagAXFPdS7r8g",
+      "slotTags": [
+        "characterTrait"
+      ],
+      "quantityExpected": {
+        "calculation": "level >= 18 ? 6 : level >= 12 ? 5 : level >= 6 ? 4 : 3"
+      },
+      "unique": "uniqueInSlot"
+    },
+    {
+      "_id": "ZGy3hzjbGYtcHtBii",
+      "type": "propertySlot",
+      "tags": [],
+      "name": "Class",
+      "parentId": "TgteEagAXFPdS7r8g",
+      "slotTags": [
+        "reverentAbyss",
+        "class"
+      ],
+      "quantityExpected": {
+        "calculation": "0"
+      },
+      "slotType": "class",
+      "unique": "uniqueInSlot"
+    },
+    {
+      "_id": "HzyRwrR6oH65bTnZa",
+      "type": "propertySlot",
+      "tags": [],
+      "name": "Skills",
+      "parentId": "TgteEagAXFPdS7r8g",
+      "slotTags": [
+        "raSkill"
+      ],
+      "quantityExpected": {
+        "calculation": "level >= 24 ? 8 : level >= 18 ? 7 : level >= 12 ? 6 : level >= 6 ? 5 : 4"
+      }
+    },
+    {
+      "_id": "Nua8hFSqwCj5qGH4J",
+      "type": "folder",
+      "tags": [],
+      "name": "Persona",
+      "parentId": "A4DMKM7eRAz7keXYp"
+    },
+    {
+      "_id": "vSpp8r73cesqBp2T6",
+      "type": "note",
+      "tags": [],
+      "name": "Description",
+      "parentId": "Nua8hFSqwCj5qGH4J"
+    },
+    {
+      "_id": "gfYGS6k7ofG7ewnnb",
+      "type": "note",
+      "tags": [],
+      "name": "Personality Traits",
+      "parentId": "Nua8hFSqwCj5qGH4J"
+    },
+    {
+      "_id": "Jnsd5wtwxCgqbgqhf",
+      "type": "note",
+      "tags": [],
+      "name": "Ideals",
+      "parentId": "Nua8hFSqwCj5qGH4J"
+    },
+    {
+      "_id": "YJ6JHBg4drNq8FYGG",
+      "type": "note",
+      "tags": [],
+      "name": "Bonds",
+      "parentId": "Nua8hFSqwCj5qGH4J"
+    },
+    {
+      "_id": "EodpwYt22g48AHecJ",
+      "type": "note",
+      "tags": [],
+      "name": "Flaws",
+      "parentId": "Nua8hFSqwCj5qGH4J"
+    },
+    {
+      "_id": "SciWDwsZ7XQQdCtqR",
+      "type": "folder",
+      "tags": [],
+      "name": "System Debuffs and Buffs",
+      "parentId": "A4DMKM7eRAz7keXYp"
+    },
+    {
+      "_id": "jRFumm9S6cNWzDSPa",
+      "type": "attribute",
+      "tags": [],
+      "name": "Low Stamina Multiplier",
+      "parentId": "SciWDwsZ7XQQdCtqR",
+      "variableName": "lowStaminaMultiplier",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "1"
+      }
+    },
+    {
+      "_id": "woMWZ4XZxyW2JTx5t",
+      "type": "toggle",
+      "tags": [],
+      "name": "Tired",
+      "parentId": "SciWDwsZ7XQQdCtqR",
+      "variableName": "tiredCheck",
+      "condition": {
+        "calculation": "(staminaPoints.value <= staminaPoints.total / 2) && (staminaPoints.value > 0)"
+      }
+    },
+    {
+      "_id": "B2q6Fkp7XsxJpnnPW",
+      "type": "effect",
+      "tags": [],
+      "name": "Tired",
+      "parentId": "woMWZ4XZxyW2JTx5t",
+      "operation": "add",
+      "amount": {
+        "calculation": "-2 * lowStaminaMultiplier"
+      },
+      "stats": [
+        "evasion",
+        "parry",
+        "toHit",
+        "speed"
+      ]
+    },
+    {
+      "_id": "HXgjzY7YFGJMkWxeR",
+      "type": "effect",
+      "tags": [],
+      "name": "Tired (skill)",
+      "parentId": "woMWZ4XZxyW2JTx5t",
+      "operation": "add",
+      "amount": {
+        "calculation": "-2 * lowStaminaMultiplier"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "skill"
+      ]
+    },
+    {
+      "_id": "pXKMxwbQscAcMq5T3",
+      "type": "effect",
+      "tags": [],
+      "name": "Tired (save)",
+      "parentId": "woMWZ4XZxyW2JTx5t",
+      "operation": "add",
+      "amount": {
+        "calculation": "-2 * lowStaminaMultiplier"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "save"
+      ]
+    },
+    {
+      "_id": "TxQZBoJeqwwZuH6dR",
+      "type": "effect",
+      "tags": [],
+      "name": "Tired (check)",
+      "parentId": "woMWZ4XZxyW2JTx5t",
+      "operation": "add",
+      "amount": {
+        "calculation": "-2 * lowStaminaMultiplier"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "check"
+      ]
+    },
+    {
+      "_id": "KrZPbTPufqcFdcyC7",
+      "type": "folder",
+      "tags": [],
+      "name": "You are tired",
+      "parentId": "woMWZ4XZxyW2JTx5t",
+      "description": {
+        "text": "−2 also applies to plain ability checks: subtract it by hand."
+      }
+    },
+    {
+      "_id": "bq7Q7rB6Mz4tJLKki",
+      "type": "toggle",
+      "tags": [],
+      "name": "Exhausted",
+      "parentId": "SciWDwsZ7XQQdCtqR",
+      "variableName": "exhausted",
+      "condition": {
+        "calculation": "staminaPoints.value <= 0"
+      }
+    },
+    {
+      "_id": "wgpxGAEc4C7BhbicJ",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted",
+      "parentId": "bq7Q7rB6Mz4tJLKki",
+      "operation": "add",
+      "amount": {
+        "calculation": "-4 * lowStaminaMultiplier"
+      },
+      "stats": [
+        "evasion",
+        "parry",
+        "toHit"
+      ]
+    },
+    {
+      "_id": "KX8zPCCwFhc98zsFf",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted speed",
+      "parentId": "bq7Q7rB6Mz4tJLKki",
+      "operation": "add",
+      "amount": {
+        "calculation": "-3 * lowStaminaMultiplier"
+      },
+      "stats": [
+        "speed"
+      ]
+    },
+    {
+      "_id": "HzuerCL73DCK6cMth",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted (skill)",
+      "parentId": "bq7Q7rB6Mz4tJLKki",
+      "operation": "add",
+      "amount": {
+        "calculation": "-4 * lowStaminaMultiplier"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "skill"
+      ]
+    },
+    {
+      "_id": "ZW2uTfdpXvT6jdLRY",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted (save)",
+      "parentId": "bq7Q7rB6Mz4tJLKki",
+      "operation": "add",
+      "amount": {
+        "calculation": "-4 * lowStaminaMultiplier"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "save"
+      ]
+    },
+    {
+      "_id": "v3ubCsz4C33Ty75NM",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted (check)",
+      "parentId": "bq7Q7rB6Mz4tJLKki",
+      "operation": "add",
+      "amount": {
+        "calculation": "-4 * lowStaminaMultiplier"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "check"
+      ]
+    },
+    {
+      "_id": "3cn5JQ7HKFEhseDcb",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted",
+      "parentId": "bq7Q7rB6Mz4tJLKki",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "attackRoll"
+      ],
+      "targetField": "attackRoll"
+    },
+    {
+      "_id": "Keo6mmpHAywTxzGyJ",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted (skill)",
+      "parentId": "bq7Q7rB6Mz4tJLKki",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "skill"
+      ]
+    },
+    {
+      "_id": "5T54Fi5K4ij7ZcBvg",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted (save)",
+      "parentId": "bq7Q7rB6Mz4tJLKki",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "save"
+      ]
+    },
+    {
+      "_id": "KMfspQnzLedQTPhvX",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted (check)",
+      "parentId": "bq7Q7rB6Mz4tJLKki",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "check"
+      ]
+    },
+    {
+      "_id": "PHeSFNDL3A4SH7Puj",
+      "type": "folder",
+      "tags": [],
+      "name": "You are exhausted",
+      "parentId": "bq7Q7rB6Mz4tJLKki",
+      "description": {
+        "text": "Apply −4 and disadvantage to plain ability checks by hand."
+      }
+    },
+    {
+      "_id": "WRXKYssSA29kH6Rzt",
+      "type": "folder",
+      "tags": [],
+      "name": "Conditions",
+      "parentId": "SciWDwsZ7XQQdCtqR"
+    },
+    {
+      "_id": "QFYZHe8eenKDzajaj",
+      "type": "attribute",
+      "tags": [],
+      "name": "Prone",
+      "parentId": "WRXKYssSA29kH6Rzt",
+      "variableName": "prone",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "1 while the Prone buff is on."
+      }
+    },
+    {
+      "_id": "Cqo4mqPYidrJr6kqC",
+      "type": "attribute",
+      "tags": [],
+      "name": "Scorched",
+      "parentId": "WRXKYssSA29kH6Rzt",
+      "variableName": "scorched",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Scorched stacks (one per Scorched buff)."
+      }
+    },
+    {
+      "_id": "9Gqo6r5AG35LpeSy3",
+      "type": "trigger",
+      "tags": [],
+      "name": "Scorched damage",
+      "parentId": "Cqo4mqPYidrJr6kqC",
+      "event": "turnStart",
+      "timing": "after",
+      "condition": {
+        "calculation": "scorched.value > 0"
+      }
+    },
+    {
+      "_id": "4uumy6Nxaa8qmbYxm",
+      "type": "roll",
+      "tags": [],
+      "name": "Scorched Damage",
+      "parentId": "9Gqo6r5AG35LpeSy3",
+      "variableName": "scorchedDamage",
+      "roll": {
+        "calculation": "(min(scorched.value, 10))d6"
+      }
+    },
+    {
+      "_id": "sXeaTc3sso6iKZorq",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "9Gqo6r5AG35LpeSy3",
+      "target": "self",
+      "stat": "hitPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "scorchedDamage"
+      }
+    },
+    {
+      "_id": "f94A9tb4z8A2nZxaq",
+      "type": "note",
+      "tags": [],
+      "parentId": "9Gqo6r5AG35LpeSy3",
+      "summary": {
+        "text": "Scorched: {scorchedDamage} damage. Spend a major action to remove a stack, or make a Vitality save at the end of your turn. Water ends it."
+      }
+    },
+    {
+      "_id": "jw2agmea2Qi9wFaNT",
+      "type": "attribute",
+      "tags": [],
+      "name": "Slowed",
+      "parentId": "WRXKYssSA29kH6Rzt",
+      "variableName": "slowed",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Slowed stacks (one per Slowed buff)."
+      }
+    },
+    {
+      "_id": "tDSTRyAQBeQQaotLh",
+      "type": "effect",
+      "tags": [],
+      "name": "Slowed",
+      "parentId": "jw2agmea2Qi9wFaNT",
+      "operation": "add",
+      "amount": {
+        "calculation": "-min(slowed.value, 5)"
+      },
+      "stats": [
+        "evasion",
+        "toHit",
+        "speed"
+      ]
+    },
+    {
+      "_id": "DThgfKGx7iTDaR5jf",
+      "type": "attribute",
+      "tags": [],
+      "name": "Stunned",
+      "parentId": "WRXKYssSA29kH6Rzt",
+      "variableName": "stunned",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Stunned stacks (one per Stunned buff)."
+      }
+    },
+    {
+      "_id": "JN7iP4B34NzkxX2by",
+      "type": "trigger",
+      "tags": [],
+      "name": "Stunned",
+      "parentId": "DThgfKGx7iTDaR5jf",
+      "event": "turnStart",
+      "timing": "after",
+      "condition": {
+        "calculation": "stunned.value > 0"
+      }
+    },
+    {
+      "_id": "nWvR2HeJei3DSw9yD",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "JN7iP4B34NzkxX2by",
+      "target": "self",
+      "stat": "actionPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "stunned.value"
+      }
+    },
+    {
+      "_id": "PsmSBjAYBLguARh6u",
+      "type": "note",
+      "tags": [],
+      "parentId": "JN7iP4B34NzkxX2by",
+      "summary": {
+        "text": "Stunned: −{stunned.value} actions this turn. Remove one Stunned buff per action it took; any left carry over."
+      }
+    },
+    {
+      "_id": "mFhJ8bP5cJmEYNQpu",
+      "type": "folder",
+      "tags": [],
+      "name": "Weapon Type Passives",
+      "parentId": "A4DMKM7eRAz7keXYp"
+    },
+    {
+      "_id": "L4dpx9HKCtNa85dpu",
+      "type": "attribute",
+      "tags": [],
+      "name": "Weapon Length",
+      "parentId": "mFhJ8bP5cJmEYNQpu",
+      "variableName": "weaponLength",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "hqCeJCMtGwYHytPvg",
+      "type": "attribute",
+      "tags": [],
+      "name": "Polearms Held",
+      "parentId": "mFhJ8bP5cJmEYNQpu",
+      "variableName": "polearmsHeld",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "PkENwidjeEK3LhQRx",
+      "type": "attribute",
+      "tags": [],
+      "name": "Heavy Piercing Held",
+      "parentId": "mFhJ8bP5cJmEYNQpu",
+      "variableName": "heavyPiercingHeld",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "j3Nx3vgseRWsgWaTr",
+      "type": "attribute",
+      "tags": [],
+      "name": "Bludgeoning Held",
+      "parentId": "mFhJ8bP5cJmEYNQpu",
+      "variableName": "bludgeoningHeld",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      }
+    },
+    {
+      "_id": "JuQrBY7A5byE2e5pT",
+      "type": "toggle",
+      "tags": [],
+      "name": "Polearms",
+      "parentId": "mFhJ8bP5cJmEYNQpu",
+      "condition": {
+        "calculation": "polearmsHeld > 0"
+      }
+    },
+    {
+      "_id": "pZ8YrrXfe9xyzQJqM",
+      "type": "note",
+      "tags": [],
+      "name": "Polearm passive",
+      "parentId": "JuQrBY7A5byE2e5pT",
+      "summary": {
+        "text": "TODO: copy the Polearm: Defensive Manoeuvre action from Character Base v2."
+      }
+    },
+    {
+      "_id": "iRB2ZAeK6MGSJC5Ga",
+      "type": "toggle",
+      "tags": [],
+      "name": "Heavy Piercing",
+      "parentId": "mFhJ8bP5cJmEYNQpu",
+      "condition": {
+        "calculation": "heavyPiercingHeld > 0"
+      }
+    },
+    {
+      "_id": "h3CQ6CiqaF5gMfJBj",
+      "type": "note",
+      "tags": [],
+      "name": "Heavy piercing passive",
+      "parentId": "iRB2ZAeK6MGSJC5Ga",
+      "summary": {
+        "text": "TODO: copy the two heavy-piercing triggers from Character Base v2."
+      }
+    },
+    {
+      "_id": "TEELLun8woSK484aT",
+      "type": "toggle",
+      "tags": [],
+      "name": "Bludgeoning",
+      "parentId": "mFhJ8bP5cJmEYNQpu",
+      "condition": {
+        "calculation": "bludgeoningHeld > 0"
+      }
+    },
+    {
+      "_id": "CoWqjnTjy7vbBGkkb",
+      "type": "note",
+      "tags": [],
+      "name": "Bludgeoning passive",
+      "parentId": "TEELLun8woSK484aT",
+      "summary": {
+        "text": "TODO: copy the bludgeoning trigger from Character Base v2."
+      }
+    },
+    {
+      "_id": "kvSqND3b7pPdJ2bJ9",
+      "type": "folder",
+      "tags": [],
+      "name": "Buffs and Conditions",
+      "description": {
+        "text": "Situational buffs and conditions. Add them from the character sheet with + > Buff or Condition."
+      }
+    },
+    {
+      "_id": "Yji9DNDuj55L7Zfyc",
+      "type": "folder",
+      "tags": [],
+      "name": "Situational",
+      "parentId": "kvSqND3b7pPdJ2bJ9"
+    },
+    {
+      "_id": "XAxyYmoYaNbixFMBz",
+      "type": "buff",
+      "tags": [],
+      "name": "Flanking",
+      "parentId": "Yji9DNDuj55L7Zfyc",
+      "target": "self",
+      "description": {
+        "text": "Advantage on attack rolls while you flank your target."
+      },
+      "searchable": true,
+      "libraryTags": [
+        "buff",
+        "situational"
+      ]
+    },
+    {
+      "_id": "kNEyvhmAcTQ4FkZp5",
+      "type": "effect",
+      "tags": [],
+      "name": "Flanking",
+      "parentId": "XAxyYmoYaNbixFMBz",
+      "operation": "advantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "attackRoll"
+      ],
+      "targetField": "attackRoll"
+    },
+    {
+      "_id": "mtkSCDsa79sinKvo9",
+      "type": "buff",
+      "tags": [],
+      "name": "Ranged with Adjacent Enemy",
+      "parentId": "Yji9DNDuj55L7Zfyc",
+      "target": "self",
+      "description": {
+        "text": "3 disadvantage on ranged attacks while an enemy is next to you."
+      },
+      "searchable": true,
+      "libraryTags": [
+        "buff",
+        "situational"
+      ]
+    },
+    {
+      "_id": "CQRvQoGrJF8bYjZk2",
+      "type": "effect",
+      "tags": [],
+      "name": "Ranged with Adjacent Enemy",
+      "parentId": "mtkSCDsa79sinKvo9",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "3"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "rangedAttack"
+      ],
+      "targetField": "attackRoll"
+    },
+    {
+      "_id": "r8GfpPtW4DC3sDA9G",
+      "type": "buff",
+      "tags": [],
+      "name": "Surprise Round",
+      "parentId": "Yji9DNDuj55L7Zfyc",
+      "target": "self",
+      "description": {
+        "text": "Advantage on attack rolls during the surprise round."
+      },
+      "searchable": true,
+      "libraryTags": [
+        "buff",
+        "situational"
+      ]
+    },
+    {
+      "_id": "McHiBbnQdPQRWiLLW",
+      "type": "effect",
+      "tags": [],
+      "name": "Surprise Round",
+      "parentId": "r8GfpPtW4DC3sDA9G",
+      "operation": "advantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "attackRoll"
+      ],
+      "targetField": "attackRoll"
+    },
+    {
+      "_id": "qRfGBRCAmgrWRqMPT",
+      "type": "buff",
+      "tags": [],
+      "name": "Target Unaware",
+      "parentId": "Yji9DNDuj55L7Zfyc",
+      "target": "self",
+      "description": {
+        "text": "3 advantage on attacks against a target that is unaware of you."
+      },
+      "searchable": true,
+      "libraryTags": [
+        "buff",
+        "situational"
+      ]
+    },
+    {
+      "_id": "gyeds8LSghFWjiiJd",
+      "type": "effect",
+      "tags": [],
+      "name": "Target Unaware",
+      "parentId": "qRfGBRCAmgrWRqMPT",
+      "operation": "advantage",
+      "amount": {
+        "calculation": "3"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "attackRoll"
+      ],
+      "targetField": "attackRoll"
+    },
+    {
+      "_id": "EMbHioducHFAtHad4",
+      "type": "buff",
+      "tags": [],
+      "name": "Mounted",
+      "parentId": "Yji9DNDuj55L7Zfyc",
+      "target": "self",
+      "description": {
+        "text": "You are mounted."
+      },
+      "searchable": true,
+      "libraryTags": [
+        "buff",
+        "situational"
+      ]
+    },
+    {
+      "_id": "9SMAcRfxpJM8ZEmWA",
+      "type": "effect",
+      "tags": [],
+      "name": "Mounted",
+      "parentId": "EMbHioducHFAtHad4",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "mounted"
+      ]
+    },
+    {
+      "_id": "wKDcS2J9AxLf9wN8g",
+      "type": "buff",
+      "tags": [],
+      "name": "Advantage",
+      "parentId": "Yji9DNDuj55L7Zfyc",
+      "target": "self",
+      "description": {
+        "text": "+1 advantage on attack rolls. Add it again to stack."
+      },
+      "searchable": true,
+      "libraryTags": [
+        "buff",
+        "situational"
+      ]
+    },
+    {
+      "_id": "edb8yXxWkke47vtKY",
+      "type": "effect",
+      "tags": [],
+      "name": "Advantage",
+      "parentId": "wKDcS2J9AxLf9wN8g",
+      "operation": "advantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "attackRoll"
+      ],
+      "targetField": "attackRoll"
+    },
+    {
+      "_id": "yuCKiCrcNzfE7Bc6K",
+      "type": "buff",
+      "tags": [],
+      "name": "Disadvantage",
+      "parentId": "Yji9DNDuj55L7Zfyc",
+      "target": "self",
+      "description": {
+        "text": "+1 disadvantage on attack rolls. Add it again to stack."
+      },
+      "searchable": true,
+      "libraryTags": [
+        "buff",
+        "situational"
+      ]
+    },
+    {
+      "_id": "9MGGPJi4h7qzxzmPQ",
+      "type": "effect",
+      "tags": [],
+      "name": "Disadvantage",
+      "parentId": "yuCKiCrcNzfE7Bc6K",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "attackRoll"
+      ],
+      "targetField": "attackRoll"
+    },
+    {
+      "_id": "WaEGEzCxeMxWZJMJ9",
+      "type": "buff",
+      "tags": [],
+      "name": "Crit Chance",
+      "parentId": "Yji9DNDuj55L7Zfyc",
+      "target": "self",
+      "description": {
+        "text": "+1 crit chance. Add it again to stack."
+      },
+      "searchable": true,
+      "libraryTags": [
+        "buff",
+        "situational"
+      ]
+    },
+    {
+      "_id": "NWFSFZ3ycn3NiBxww",
+      "type": "effect",
+      "tags": [],
+      "name": "Crit Chance",
+      "parentId": "WaEGEzCxeMxWZJMJ9",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "critChance"
+      ]
+    },
+    {
+      "_id": "QqXHFG2uk5QK5piaR",
+      "type": "folder",
+      "tags": [],
+      "name": "Conditions",
+      "parentId": "kvSqND3b7pPdJ2bJ9"
+    },
+    {
+      "_id": "gSdGSecA8E2c8HdeE",
+      "type": "buff",
+      "tags": [],
+      "name": "Scorched",
+      "parentId": "QqXHFG2uk5QK5piaR",
+      "target": "self",
+      "description": {
+        "text": "One Scorched stack: 1d6 damage per stack at the start of your turn (10 stacks at most). Spend a major action to remove a stack, or make a Vitality save at the end of your turn. Water ends it. Add it again to stack; remove one to lose a stack."
+      },
+      "searchable": true,
+      "libraryTags": [
+        "buff",
+        "condition",
+        "debuff"
+      ]
+    },
+    {
+      "_id": "5TuethADaug73w3ey",
+      "type": "effect",
+      "tags": [],
+      "name": "Scorched",
+      "parentId": "gSdGSecA8E2c8HdeE",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "scorched"
+      ]
+    },
+    {
+      "_id": "TFuNRo7XeE27pRZGu",
+      "type": "buff",
+      "tags": [],
+      "name": "Slowed",
+      "parentId": "QqXHFG2uk5QK5piaR",
+      "target": "self",
+      "description": {
+        "text": "One Slowed stack: −1 Evasion, Parry, Partial Parry, to-hit and speed per stack (5 stacks at most). Add it again to stack."
+      },
+      "searchable": true,
+      "libraryTags": [
+        "buff",
+        "condition",
+        "debuff"
+      ]
+    },
+    {
+      "_id": "ectdqiEf5YDpG7YzT",
+      "type": "effect",
+      "tags": [],
+      "name": "Slowed",
+      "parentId": "TFuNRo7XeE27pRZGu",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "slowed"
+      ]
+    },
+    {
+      "_id": "xopRHYHusq2KTLTQA",
+      "type": "buff",
+      "tags": [],
+      "name": "Stunned",
+      "parentId": "QqXHFG2uk5QK5piaR",
+      "target": "self",
+      "description": {
+        "text": "One Stunned stack: −1 action at the start of your turn per stack. Remove one per action it took; any left carry over."
+      },
+      "searchable": true,
+      "libraryTags": [
+        "buff",
+        "condition",
+        "debuff"
+      ]
+    },
+    {
+      "_id": "WdD8p4MBxtozkd7yD",
+      "type": "effect",
+      "tags": [],
+      "name": "Stunned",
+      "parentId": "xopRHYHusq2KTLTQA",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "stunned"
+      ]
+    },
+    {
+      "_id": "xy7qnzTbsAKJDw3ZZ",
+      "type": "buff",
+      "tags": [],
+      "name": "Prone",
+      "parentId": "QqXHFG2uk5QK5piaR",
+      "target": "self",
+      "description": {
+        "text": "Disadvantage on melee attacks. Moving costs 3 movement per hex. Your melee attacks deal ½ damage."
+      },
+      "searchable": true,
+      "libraryTags": [
+        "buff",
+        "condition",
+        "debuff"
+      ]
+    },
+    {
+      "_id": "49LMZtATWi5dBA62w",
+      "type": "effect",
+      "tags": [],
+      "name": "Prone",
+      "parentId": "xy7qnzTbsAKJDw3ZZ",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "meleeAttack"
+      ],
+      "targetField": "attackRoll"
+    },
+    {
+      "_id": "tCTH58935PAh4zWNh",
+      "type": "effect",
+      "tags": [],
+      "name": "Prone",
+      "parentId": "xy7qnzTbsAKJDw3ZZ",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "prone"
+      ]
+    },
+    {
+      "_id": "qXB2djsnTbLtsmQgr",
+      "type": "buff",
+      "tags": [],
+      "name": "Demoralised",
+      "parentId": "QqXHFG2uk5QK5piaR",
+      "target": "self",
+      "description": {
+        "text": "Disadvantage on attacks, skills, saves and checks."
+      },
+      "searchable": true,
+      "libraryTags": [
+        "buff",
+        "condition",
+        "debuff"
+      ]
+    },
+    {
+      "_id": "EwmZ5KAXP3yC5jAKd",
+      "type": "effect",
+      "tags": [],
+      "name": "Demoralised",
+      "parentId": "qXB2djsnTbLtsmQgr",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "attackRoll"
+      ],
+      "targetField": "attackRoll"
+    },
+    {
+      "_id": "mRTpGh9Bpi2jbDqyE",
+      "type": "effect",
+      "tags": [],
+      "name": "Demoralised (skill)",
+      "parentId": "qXB2djsnTbLtsmQgr",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "skill"
+      ]
+    },
+    {
+      "_id": "njKRzwTy8khMdeZwN",
+      "type": "effect",
+      "tags": [],
+      "name": "Demoralised (save)",
+      "parentId": "qXB2djsnTbLtsmQgr",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "save"
+      ]
+    },
+    {
+      "_id": "sfywYeg4XZYognnTy",
+      "type": "effect",
+      "tags": [],
+      "name": "Demoralised (check)",
+      "parentId": "qXB2djsnTbLtsmQgr",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "check"
+      ]
+    },
+    {
+      "_id": "bh3FKqWWCfCeKToG5",
+      "type": "buff",
+      "tags": [],
+      "name": "Rooted",
+      "parentId": "QqXHFG2uk5QK5piaR",
+      "target": "self",
+      "description": {
+        "text": "−5 to melee attacks. Your defensive stats are reduced by half your Evasion, and you can't move."
+      },
+      "searchable": true,
+      "libraryTags": [
+        "buff",
+        "condition",
+        "debuff"
+      ]
+    },
+    {
+      "_id": "7eMcYFAPYD5dWAmYq",
+      "type": "effect",
+      "tags": [],
+      "name": "Rooted",
+      "parentId": "bh3FKqWWCfCeKToG5",
+      "operation": "add",
+      "amount": {
+        "calculation": "-5"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "meleeAttack"
+      ],
+      "targetField": "attackRoll"
+    },
+    {
+      "_id": "sLkLGEoYvqThbfQEM",
+      "type": "folder",
+      "tags": [],
+      "name": "Skill Templates"
+    },
+    {
+      "_id": "aHXWL7STEEtDbz84M",
+      "type": "skill",
+      "tags": [],
+      "name": "Specific skill",
+      "parentId": "sLkLGEoYvqThbfQEM",
+      "skillType": "skill",
+      "ability": "athletics",
+      "baseValue": {
+        "calculation": "athletics.modifier"
+      },
+      "description": {
+        "text": "After adding it, rename the skill, set its Ability, and change \"athletics\" in the base value to that ability's variable name."
+      },
+      "fillSlots": true,
+      "searchable": true,
+      "libraryTags": [
+        "raSkill"
+      ]
+    },
+    {
+      "_id": "8vrAqMELj6KexCBQ6",
+      "type": "skill",
+      "tags": [],
+      "name": "Broad skill",
+      "parentId": "sLkLGEoYvqThbfQEM",
+      "skillType": "skill",
+      "ability": "athletics",
+      "baseValue": {
+        "calculation": "floor(athletics.modifier / 2)"
+      },
+      "description": {
+        "text": "After adding it, rename the skill, set its Ability, and change \"athletics\" in the base value to that ability's variable name."
+      },
+      "fillSlots": true,
+      "searchable": true,
+      "libraryTags": [
+        "raSkill"
+      ]
+    },
+    {
+      "_id": "GLDTZeiPatThcagZd",
+      "type": "skill",
+      "tags": [],
+      "name": "Upgraded broad skill",
+      "parentId": "sLkLGEoYvqThbfQEM",
+      "skillType": "skill",
+      "ability": "athletics",
+      "baseValue": {
+        "calculation": "athletics.modifier"
+      },
+      "description": {
+        "text": "After adding it, rename the skill, set its Ability, and change \"athletics\" in the base value to that ability's variable name."
+      },
+      "fillSlots": true,
+      "searchable": true,
+      "libraryTags": [
+        "raSkill"
+      ],
+      "slotQuantityFilled": 2
+    },
+    {
+      "_id": "wG4dFGbBySJnvG4ND",
+      "type": "skill",
+      "tags": [],
+      "name": "Upgraded specific skill",
+      "parentId": "sLkLGEoYvqThbfQEM",
+      "skillType": "skill",
+      "ability": "athletics",
+      "baseValue": {
+        "calculation": "2 * athletics.modifier"
+      },
+      "description": {
+        "text": "After adding it, rename the skill, set its Ability, and change \"athletics\" in the base value to that ability's variable name."
+      },
+      "fillSlots": true,
+      "searchable": true,
+      "libraryTags": [
+        "raSkill"
+      ],
+      "slotQuantityFilled": 2
+    },
+    {
+      "_id": "incpeyq7jZe4dNx5v",
+      "type": "folder",
+      "tags": [],
+      "name": "Stat Increases"
+    },
+    {
+      "_id": "yJnw5BtZSxJvggXKv",
+      "type": "folder",
+      "tags": [],
+      "name": "Athletics +1",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "Cu9tppjn6Wr2Pr2ob",
+      "type": "effect",
+      "tags": [],
+      "name": "Athletics +1",
+      "parentId": "yJnw5BtZSxJvggXKv",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "athletics"
+      ]
+    },
+    {
+      "_id": "vFmg9Gi3t5wjMfrrX",
+      "type": "folder",
+      "tags": [],
+      "name": "Athletics +2",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "JLXH2BH79fzz4SNnr",
+      "type": "effect",
+      "tags": [],
+      "name": "Athletics +2",
+      "parentId": "vFmg9Gi3t5wjMfrrX",
+      "operation": "add",
+      "amount": {
+        "calculation": "2"
+      },
+      "stats": [
+        "athletics"
+      ]
+    },
+    {
+      "_id": "i3aM8oto2PNT8uWns",
+      "type": "folder",
+      "tags": [],
+      "name": "Athletics +3",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "jyLPJS42QwKXtNF7x",
+      "type": "effect",
+      "tags": [],
+      "name": "Athletics +3",
+      "parentId": "i3aM8oto2PNT8uWns",
+      "operation": "add",
+      "amount": {
+        "calculation": "3"
+      },
+      "stats": [
+        "athletics"
+      ]
+    },
+    {
+      "_id": "yi93aeghQFF7uKd7E",
+      "type": "folder",
+      "tags": [],
+      "name": "Athletics +10",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "be3LMpggZyGoFvfyZ",
+      "type": "effect",
+      "tags": [],
+      "name": "Athletics +10",
+      "parentId": "yi93aeghQFF7uKd7E",
+      "operation": "add",
+      "amount": {
+        "calculation": "10"
+      },
+      "stats": [
+        "athletics"
+      ]
+    },
+    {
+      "_id": "3eKqMpMEkpg6vNGwg",
+      "type": "folder",
+      "tags": [],
+      "name": "Agility +1",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "8zZxkuzpyHXGSgabk",
+      "type": "effect",
+      "tags": [],
+      "name": "Agility +1",
+      "parentId": "3eKqMpMEkpg6vNGwg",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "agility"
+      ]
+    },
+    {
+      "_id": "v8Jnma6AMDcj5dvLi",
+      "type": "folder",
+      "tags": [],
+      "name": "Agility +2",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "4LeWDu6h2ryYpBv7T",
+      "type": "effect",
+      "tags": [],
+      "name": "Agility +2",
+      "parentId": "v8Jnma6AMDcj5dvLi",
+      "operation": "add",
+      "amount": {
+        "calculation": "2"
+      },
+      "stats": [
+        "agility"
+      ]
+    },
+    {
+      "_id": "RsxQTgMsrKXwMKkhJ",
+      "type": "folder",
+      "tags": [],
+      "name": "Agility +3",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "8DRLwredXBbcMWsyg",
+      "type": "effect",
+      "tags": [],
+      "name": "Agility +3",
+      "parentId": "RsxQTgMsrKXwMKkhJ",
+      "operation": "add",
+      "amount": {
+        "calculation": "3"
+      },
+      "stats": [
+        "agility"
+      ]
+    },
+    {
+      "_id": "hvqC2rDDvBRebNzvQ",
+      "type": "folder",
+      "tags": [],
+      "name": "Agility +10",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "feWaCPysRt2fp9tMG",
+      "type": "effect",
+      "tags": [],
+      "name": "Agility +10",
+      "parentId": "hvqC2rDDvBRebNzvQ",
+      "operation": "add",
+      "amount": {
+        "calculation": "10"
+      },
+      "stats": [
+        "agility"
+      ]
+    },
+    {
+      "_id": "4jmqR9JXiTr5JmEvG",
+      "type": "folder",
+      "tags": [],
+      "name": "Vitality +1",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "G2Bf2wGwYgDWukGwB",
+      "type": "effect",
+      "tags": [],
+      "name": "Vitality +1",
+      "parentId": "4jmqR9JXiTr5JmEvG",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "vitality"
+      ]
+    },
+    {
+      "_id": "H2cSszoJgxzpY7XkS",
+      "type": "folder",
+      "tags": [],
+      "name": "Vitality +2",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "bvBx8YLp68uoC4Kq9",
+      "type": "effect",
+      "tags": [],
+      "name": "Vitality +2",
+      "parentId": "H2cSszoJgxzpY7XkS",
+      "operation": "add",
+      "amount": {
+        "calculation": "2"
+      },
+      "stats": [
+        "vitality"
+      ]
+    },
+    {
+      "_id": "k3Zj2DZn4wbiAPYTs",
+      "type": "folder",
+      "tags": [],
+      "name": "Vitality +3",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "A467uApFBFGcKHMZP",
+      "type": "effect",
+      "tags": [],
+      "name": "Vitality +3",
+      "parentId": "k3Zj2DZn4wbiAPYTs",
+      "operation": "add",
+      "amount": {
+        "calculation": "3"
+      },
+      "stats": [
+        "vitality"
+      ]
+    },
+    {
+      "_id": "jHEuLJmePZqRzyTkz",
+      "type": "folder",
+      "tags": [],
+      "name": "Vitality +10",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "hKs7qWu49Rsh4iDnw",
+      "type": "effect",
+      "tags": [],
+      "name": "Vitality +10",
+      "parentId": "jHEuLJmePZqRzyTkz",
+      "operation": "add",
+      "amount": {
+        "calculation": "10"
+      },
+      "stats": [
+        "vitality"
+      ]
+    },
+    {
+      "_id": "QKy2L7SC5t6BRWddR",
+      "type": "folder",
+      "tags": [],
+      "name": "Weapon Mastery +1",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "eDKuQpHLCegy8fxHp",
+      "type": "effect",
+      "tags": [],
+      "name": "Weapon Mastery +1",
+      "parentId": "QKy2L7SC5t6BRWddR",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "weaponMastery"
+      ]
+    },
+    {
+      "_id": "tKnvuyrDT7Sa6ocgS",
+      "type": "folder",
+      "tags": [],
+      "name": "Weapon Mastery +2",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "Sf5kgbKcbQSem7FGt",
+      "type": "effect",
+      "tags": [],
+      "name": "Weapon Mastery +2",
+      "parentId": "tKnvuyrDT7Sa6ocgS",
+      "operation": "add",
+      "amount": {
+        "calculation": "2"
+      },
+      "stats": [
+        "weaponMastery"
+      ]
+    },
+    {
+      "_id": "kB5quucYWeNnwhGLz",
+      "type": "folder",
+      "tags": [],
+      "name": "Weapon Mastery +3",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "Yz6u2qv7S8kjGMcsf",
+      "type": "effect",
+      "tags": [],
+      "name": "Weapon Mastery +3",
+      "parentId": "kB5quucYWeNnwhGLz",
+      "operation": "add",
+      "amount": {
+        "calculation": "3"
+      },
+      "stats": [
+        "weaponMastery"
+      ]
+    },
+    {
+      "_id": "6PYvv5oTRPdrWTs4o",
+      "type": "folder",
+      "tags": [],
+      "name": "Weapon Mastery +10",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "physicalStat"
+      ]
+    },
+    {
+      "_id": "FTJeEzhjjBgNkSfKN",
+      "type": "effect",
+      "tags": [],
+      "name": "Weapon Mastery +10",
+      "parentId": "6PYvv5oTRPdrWTs4o",
+      "operation": "add",
+      "amount": {
+        "calculation": "10"
+      },
+      "stats": [
+        "weaponMastery"
+      ]
+    },
+    {
+      "_id": "eZzjRZKQckw2TKxC8",
+      "type": "folder",
+      "tags": [],
+      "name": "Intelligence +1",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "K2Hn34RDQZDcn5QG4",
+      "type": "effect",
+      "tags": [],
+      "name": "Intelligence +1",
+      "parentId": "eZzjRZKQckw2TKxC8",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "intelligence"
+      ]
+    },
+    {
+      "_id": "XoFo3mPcXMna4kLxt",
+      "type": "folder",
+      "tags": [],
+      "name": "Intelligence +2",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "9JmDHuBsfoxXZtuDT",
+      "type": "effect",
+      "tags": [],
+      "name": "Intelligence +2",
+      "parentId": "XoFo3mPcXMna4kLxt",
+      "operation": "add",
+      "amount": {
+        "calculation": "2"
+      },
+      "stats": [
+        "intelligence"
+      ]
+    },
+    {
+      "_id": "ifaGfof8nxCAnB5RQ",
+      "type": "folder",
+      "tags": [],
+      "name": "Intelligence +3",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "zPeKp9EEGMH7pkDae",
+      "type": "effect",
+      "tags": [],
+      "name": "Intelligence +3",
+      "parentId": "ifaGfof8nxCAnB5RQ",
+      "operation": "add",
+      "amount": {
+        "calculation": "3"
+      },
+      "stats": [
+        "intelligence"
+      ]
+    },
+    {
+      "_id": "HxTboCFz9hRWXEgAs",
+      "type": "folder",
+      "tags": [],
+      "name": "Intelligence +10",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "Ccf8JwuP8bg7dFxg5",
+      "type": "effect",
+      "tags": [],
+      "name": "Intelligence +10",
+      "parentId": "HxTboCFz9hRWXEgAs",
+      "operation": "add",
+      "amount": {
+        "calculation": "10"
+      },
+      "stats": [
+        "intelligence"
+      ]
+    },
+    {
+      "_id": "PSZHWCbXxLQgjJjtk",
+      "type": "folder",
+      "tags": [],
+      "name": "Wisdom +1",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "GYt8Xv7gW67z7do7J",
+      "type": "effect",
+      "tags": [],
+      "name": "Wisdom +1",
+      "parentId": "PSZHWCbXxLQgjJjtk",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "wisdom"
+      ]
+    },
+    {
+      "_id": "aZFPMn3vJf978dr6J",
+      "type": "folder",
+      "tags": [],
+      "name": "Wisdom +2",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "zHmxQ5sTMo5A5QW9i",
+      "type": "effect",
+      "tags": [],
+      "name": "Wisdom +2",
+      "parentId": "aZFPMn3vJf978dr6J",
+      "operation": "add",
+      "amount": {
+        "calculation": "2"
+      },
+      "stats": [
+        "wisdom"
+      ]
+    },
+    {
+      "_id": "xfGA9rSyWgmJ8Pn2b",
+      "type": "folder",
+      "tags": [],
+      "name": "Wisdom +3",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "aJ9WLJZezX8qZoAHd",
+      "type": "effect",
+      "tags": [],
+      "name": "Wisdom +3",
+      "parentId": "xfGA9rSyWgmJ8Pn2b",
+      "operation": "add",
+      "amount": {
+        "calculation": "3"
+      },
+      "stats": [
+        "wisdom"
+      ]
+    },
+    {
+      "_id": "9gngCCrNDyBjCoSRX",
+      "type": "folder",
+      "tags": [],
+      "name": "Wisdom +10",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "9aPyYnRL8d6896NTw",
+      "type": "effect",
+      "tags": [],
+      "name": "Wisdom +10",
+      "parentId": "9gngCCrNDyBjCoSRX",
+      "operation": "add",
+      "amount": {
+        "calculation": "10"
+      },
+      "stats": [
+        "wisdom"
+      ]
+    },
+    {
+      "_id": "9P8ECWDMnAjWanvbH",
+      "type": "folder",
+      "tags": [],
+      "name": "Charisma +1",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "ek7Jj4n2bMZd5xCiy",
+      "type": "effect",
+      "tags": [],
+      "name": "Charisma +1",
+      "parentId": "9P8ECWDMnAjWanvbH",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "charisma"
+      ]
+    },
+    {
+      "_id": "yGMCogh2CvkQT9Gr6",
+      "type": "folder",
+      "tags": [],
+      "name": "Charisma +2",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "CAXi4HPY7pQAsEkBK",
+      "type": "effect",
+      "tags": [],
+      "name": "Charisma +2",
+      "parentId": "yGMCogh2CvkQT9Gr6",
+      "operation": "add",
+      "amount": {
+        "calculation": "2"
+      },
+      "stats": [
+        "charisma"
+      ]
+    },
+    {
+      "_id": "uKyTKYfmx8LsHg2nm",
+      "type": "folder",
+      "tags": [],
+      "name": "Charisma +3",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "LhbL5rjhcA96mXXMm",
+      "type": "effect",
+      "tags": [],
+      "name": "Charisma +3",
+      "parentId": "uKyTKYfmx8LsHg2nm",
+      "operation": "add",
+      "amount": {
+        "calculation": "3"
+      },
+      "stats": [
+        "charisma"
+      ]
+    },
+    {
+      "_id": "JQHdjw7Pzwi3nL2CT",
+      "type": "folder",
+      "tags": [],
+      "name": "Charisma +10",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "r7wWoTpcECpCh3umL",
+      "type": "effect",
+      "tags": [],
+      "name": "Charisma +10",
+      "parentId": "JQHdjw7Pzwi3nL2CT",
+      "operation": "add",
+      "amount": {
+        "calculation": "10"
+      },
+      "stats": [
+        "charisma"
+      ]
+    },
+    {
+      "_id": "4qgv9L337kaGMb7tT",
+      "type": "folder",
+      "tags": [],
+      "name": "Spell Casting Ability +1",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "jTcsknYtgPWXM2Hjm",
+      "type": "effect",
+      "tags": [],
+      "name": "Spell Casting Ability +1",
+      "parentId": "4qgv9L337kaGMb7tT",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "spellCastingAbility"
+      ]
+    },
+    {
+      "_id": "zXn7SCwbcNhhox7tb",
+      "type": "folder",
+      "tags": [],
+      "name": "Spell Casting Ability +2",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "Ytjq5dQt7F6dSzoWq",
+      "type": "effect",
+      "tags": [],
+      "name": "Spell Casting Ability +2",
+      "parentId": "zXn7SCwbcNhhox7tb",
+      "operation": "add",
+      "amount": {
+        "calculation": "2"
+      },
+      "stats": [
+        "spellCastingAbility"
+      ]
+    },
+    {
+      "_id": "br9TwXKEyn3qPAvts",
+      "type": "folder",
+      "tags": [],
+      "name": "Spell Casting Ability +3",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "Gzzhr5L4JgdXr6599",
+      "type": "effect",
+      "tags": [],
+      "name": "Spell Casting Ability +3",
+      "parentId": "br9TwXKEyn3qPAvts",
+      "operation": "add",
+      "amount": {
+        "calculation": "3"
+      },
+      "stats": [
+        "spellCastingAbility"
+      ]
+    },
+    {
+      "_id": "d8Btx48aR4JtmLWQj",
+      "type": "folder",
+      "tags": [],
+      "name": "Spell Casting Ability +10",
+      "parentId": "incpeyq7jZe4dNx5v",
+      "fillSlots": true,
+      "libraryTags": [
+        "statIncrease",
+        "mentalStat"
+      ]
+    },
+    {
+      "_id": "BcZAvPp2Gpa9pkpJh",
+      "type": "effect",
+      "tags": [],
+      "name": "Spell Casting Ability +10",
+      "parentId": "d8Btx48aR4JtmLWQj",
+      "operation": "add",
+      "amount": {
+        "calculation": "10"
+      },
+      "stats": [
+        "spellCastingAbility"
+      ]
+    }
+  ]
+}

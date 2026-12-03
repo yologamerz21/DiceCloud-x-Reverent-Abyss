@@ -1,7 +1,7 @@
 # RA Character Base v3 and Armoury: scaffold blueprint
 
-Date: 2026-11-03, revised 2026-11-16
-Status: approved 2026-11-15; revised to follow the 15-11-2026 rulebook (see the class readiness audit, `2026-11-15-ra-class-readiness-audit.md`)
+Date: 2026-11-03, revised 2026-11-16 and 2026-12-03
+Status: approved 2026-11-15; revised to follow the 15-11-2026 rulebook (see the class readiness audit, `2026-11-15-ra-class-readiness-audit.md`), then the 3-12-2026 *System Functionality*, *Character Creation* and *Draconian Descendant* docs (section 11, "2026-12-03")
 
 ## 1. Intent
 
@@ -123,15 +123,15 @@ With no class, `level` and both dice are 0, so the base shows 25 HP and 30 Stami
 
 **Long and Short Rests** (rulebook p4)
 
-- **Short rest:** heal HP equal to (level + Vitality) twice, and regain Stamina equal to level × (Athletics + Vitality).
+- **Short rest:** heal HP equal to level + 2 × Vitality (the author's reading, 2026-12-03), and regain Stamina equal to level × (Athletics + Vitality).
 - **Long rest:** restore all HP and Stamina, and regain Mortality equal to ½ level + Vitality, minimum 3.
 
 | Property | Type | Settings |
 |---|---|---|
 | Short Rest | Trigger | Event Short rest, timing After, silent |
-| ↳ Adjustment | Adjustment | Target self, `hitPoints`, increment, amount `-max(2 * (level + vitality.modifier), 0)` (a negative amount heals; the heal stops at Mortality on its own) |
+| ↳ Adjustment | Adjustment | Target self, `hitPoints`, increment, amount `-max(level + 2 * vitality.modifier, 0)` (a negative amount heals; the heal stops at Mortality on its own) |
 | ↳ Adjustment | Adjustment | Target self, `staminaPoints`, increment, amount `-max(level * (athletics.modifier + vitality.modifier), 0)` |
-| ↳ Note | Note | `You have regained {max(2 * (level + vitality.modifier), 0)} HP and {max(level * (athletics.modifier + vitality.modifier), 0)} Stamina` |
+| ↳ Note | Note | `You have regained {max(level + 2 * vitality.modifier, 0)} HP and {max(level * (athletics.modifier + vitality.modifier), 0)} Stamina` |
 | Long Rest | Trigger | Event Long rest, timing **Before**, silent |
 | ↳ Adjustment | Adjustment | Target self, **`mortality`**, increment, amount `-max(floor(level / 2) + vitality.modifier, 3)` (a negative amount regains Mortality) |
 | ↳ Note | Note | `You have regained {max(floor(level / 2) + vitality.modifier, 3)} Mortality` |
@@ -185,18 +185,22 @@ Read modifiers as `athletics.modifier` and so on. *Verify on deploy* that the po
 
 Each class's casting resource (Holy, Scry, charges, mana and so on) belongs to the class, not the base (the audit, section 4).
 
-**Situational Modifiers** (folder under Combat)
+**Situational Buffs** (library folder "Buffs and Conditions" > "Situational", outside the Character Base)
 
-| Property | Type | Settings |
-|---|---|---|
-| Flanking | Toggle, Show on sheet, off by default | Child Effect **advantage**, value `1`, target tag `attackRoll` |
-| Ranged with Adjacent Enemy | Toggle, Show on sheet, off by default | Child Effect **disadvantage**, value `3`, target tag `rangedAttack` (rulebook p7) |
-| Surprise Round | Toggle, Show on sheet, off by default | Child Effect **advantage**, value `1`, target tag `attackRoll` (rulebook p7) |
-| Target Unaware | Toggle, Show on sheet, off by default | Child Effect **advantage**, value `3`, target tag `attackRoll` (rulebook p7) |
-| Mounted | Toggle, Show on sheet, off by default, variable `mounted` | No children; weapons read `mounted` in their conditions (Scimitar, Lance, Morning star) |
-| Generic Advantage | Attribute, resource, `otherAdvantage`, base 0 | Child Effect **advantage**, value `otherAdvantage`, target tag `attackRoll` |
-| Generic Disadvantage | Attribute, resource, `otherDisadvantage`, base 0 | Child Effect **disadvantage**, value `otherDisadvantage`, target tag `attackRoll` |
-| Generic Crit Chance | Attribute, resource, `otherCritChance`, base 0 | Child Effect **add** `otherCritChance` → `critChance` |
+Situational modifiers and conditions are library **Buffs**, not switches, so they stay off the sheet until they apply (the author's decision 2026-12-03). Each buff is **Searchable** with library tags `buff` plus `situational` or `condition`/`debuff`, so players find it on the character sheet under **+ > Buff or Condition**. Picking one copies it onto the character, where it shows under "Buffs and conditions" until its remove button takes it off. Adding it again stacks it. The buffs must sit outside the Character Base folder: a buff inside it would be copied with the base and always be on.
+
+The base keeps only the hidden variables the buffs feed: utility attribute `mounted` (base 0) under Combat.
+
+| Buff | Effects inside the buff |
+|---|---|
+| Flanking | Effect **advantage**, value `1`, target tag `attackRoll` |
+| Ranged with Adjacent Enemy | Effect **disadvantage**, value `3`, target tag `rangedAttack` (rulebook p7) |
+| Surprise Round | Effect **advantage**, value `1`, target tag `attackRoll` (rulebook p7) |
+| Target Unaware | Effect **advantage**, value `3`, target tag `attackRoll` (rulebook p7) |
+| Mounted | Effect **add** `1` → `mounted`; weapons read `mounted` in their conditions (Scimitar, Lance, Morning star) |
+| Advantage | Effect **advantage**, value `1`, target tag `attackRoll`; add again to stack |
+| Disadvantage | Effect **disadvantage**, value `1`, target tag `attackRoll`; add again to stack |
+| Crit Chance | Effect **add** `1` → `critChance`; add again to stack |
 
 **Every Effect in this document that targets attacks by tag must have its Target field set to `attackRoll`.** Left blank, the engine picks a default field per property type: `attackRoll` for Actions but nothing for Spells, so spell attacks would silently miss the bonus (`getDefaultCalculationField` in `linkTypeDependencies.js`).
 
@@ -257,8 +261,10 @@ Over the hand limit, every weapon attack also refuses to run (section 8). The eq
 | Parry Stamina Reduction (`parryStaminaReduction`, utility, base 0) | Shields add to it (Round shield: `athletics.modifier`) |
 | Parry Stamina Floor (`parryStaminaFloor`, utility, base 0) | **New.** Shields raise it with Effect **set** (Round shield `3`, Tear drop and Tower `5`) |
 | Stamina Lost roll (in PARRY and Partial Parry) | `max(floor(dmg / 2) - parryStaminaReduction, min(floor(dmg / 2), parryStaminaFloor))`: the reduction never takes the loss below the floor, and the floor never raises it above the unreduced loss |
-| **Hit** action | Max Hp Lost roll: replace `hitPoints.total / 2` with `mortality / 2`. Second Adjustment targets **`mortality`** instead of `lostMaxHp`. Heavy Blow branch condition `hpTaken >= mortality / 2`, **moved above the Adjustments** so it measures the same Mortality the roll used |
-| **Partial Parry** action | Same changes. **Fix:** rename the Stamina Lost roll's variable from `stamTakenCopy` to `stamTaken` |
+| **Hit** action | Max Hp Lost roll keeps `hitPoints.total / 2`: a heavy blow is measured against **true max health**, not Mortality (the author's rule, 2026-12-03). Loss = `max(floor(dmg / 5) + (dmg >= hitPoints.total / 2 ? max(10, floor(dmg / 5)) : 0) - maxHpDamageReduction, 0)`. Second Adjustment targets **`mortality`** instead of `lostMaxHp`. Health lost = `max(dmg - hpDamageReduction, 0)`. Heavy Blow branch condition `dmg >= hitPoints.total / 2`, placed above the Adjustments |
+| **Partial Parry** action | Same changes, on `floor(dmg / 2)`. Health lost = `max(floor(dmg / 2) - partialParryHpReduction - hpDamageReduction, 0)`; the Mortality loss uses the unreduced `floor(dmg / 2)` (Frozen Scales: "not reducing the maximum health reduction"). **Fix:** rename the Stamina Lost roll's variable from `stamTakenCopy` to `stamTaken` |
+| Partial Parry HP Reduction (`partialParryHpReduction`, utility, base 0) | **New** (2026-12-03). Health damage taken on a Partial Parry only. Draconian Frozen Scales (1 per Lethal Frost improvement), Living Tank (SCA) |
+| HP Damage Reduction (`hpDamageReduction`, utility, base 0) | **New** (2026-12-03). Health damage taken on Partial Parry and Hit. Draconian Total Control (10) |
 | **PARRY** action | The new Stamina Lost formula |
 
 ### 5.3 Folder: Character Setup (the slots)
@@ -306,16 +312,16 @@ Because Parry is built from Evasion, the −2 to both lowers Parry by 4 while Ti
 
 **Conditions** (subfolder; rulebook p8-10)
 
-Each stacking condition is a counter: an attribute with base `0` and **Can be incremented above total** switched on, so it starts at 0 and the player or DM raises it with the attribute's +/− buttons. Use `min(<counter>.value, <cap>)` where a cap applies.
+Each condition is a searchable library buff in "Buffs and Conditions" > "Conditions" (see Situational Buffs). For the stacking ones, each copy of the buff adds `1` to a hidden utility attribute in the base (`scorched`, `slowed`, `stunned`, base 0), and the base holds the rule, so caps apply once however many copies there are: `min(<count>.value, <cap>)`. Removing one copy removes one stack.
 
-| Condition | Counter / toggle | Effects |
+| Condition | Counter / buff | Effects |
 |---|---|---|
-| Scorched (cap 10) | Attribute `scorched` | Trigger Turn start → Roll `min(scorched.value, 10)`d6 (variable `scorchedDamage`), Adjustment increment `scorchedDamage` on `hitPoints`; Note with the save and water rules |
-| Slowed (cap 5) | Attribute `slowed` | Effect add `-min(slowed.value, 5)` → `evasion`, `parry`, `partialParry`, `toHit`, `speed` |
-| Stunned | Attribute `stunned` | Trigger Turn start (timing After, so it runs after the refill) → Adjustment increment `stunned.value` on `actionPoints`; Note with the carry-over rule. The player lowers the counter by the actions it took |
-| Prone | Toggle, Show on sheet, variable `prone` | Effect disadvantage `1` on tags `meleeAttack` (Target field `attackRoll`); folder note "Moving costs 3 movement per hex; your melee attacks deal ½ damage" |
-| Demoralised | Toggle, Show on sheet | Effect disadvantage `1` on tags `attackRoll`, `skill`, `save`, `check` |
-| Rooted | Toggle, Show on sheet | Effect add `-5` on tag `meleeAttack` (Target field `attackRoll`); folder note "Your defensive stats are reduced by half your Evasion, and you can't move" (an Effect on Evasion can't read Evasion itself without a loop, so the halving stays as text) |
+| Scorched (cap 10) | Base: utility `scorched`; buff: Effect add `1` → `scorched` | Trigger Turn start → Roll `min(scorched.value, 10)`d6 (variable `scorchedDamage`), Adjustment increment `scorchedDamage` on `hitPoints`; Note with the save and water rules |
+| Slowed (cap 5) | Base: utility `slowed`; buff: Effect add `1` → `slowed` | Effect add `-min(slowed.value, 5)` → `evasion`, `parry`, `partialParry`, `toHit`, `speed` |
+| Stunned | Base: utility `stunned`; buff: Effect add `1` → `stunned` | Trigger Turn start (timing After, so it runs after the refill) → Adjustment increment `stunned.value` on `actionPoints`; Note with the carry-over rule. The player removes one Stunned buff per action it took |
+| Prone | Buff; base utility attribute `prone`, base 0 | Effect disadvantage `1` on tags `meleeAttack` (Target field `attackRoll`); Effect add `1` → `prone`; buff description "Moving costs 3 movement per hex. Your melee attacks deal ½ damage" |
+| Demoralised | Buff | Effect disadvantage `1` on tags `attackRoll`, `skill`, `save`, `check` |
+| Rooted | Buff | Effect add `-5` on tag `meleeAttack` (Target field `attackRoll`); buff description "Your defensive stats are reduced by half your Evasion, and you can't move" (an Effect on Evasion can't read Evasion itself without a loop, so the halving stays as text) |
 
 ### 5.6 Folder: Weapon Type Passives
 
@@ -372,14 +378,14 @@ Armoury items carry `raWeapon`, `raShield`, `raBodyArmour` or `raAmmo`. Stats ca
 | Stats | `athletics`, `agility`, `vitality`, `weaponMastery`, `intelligence`, `wisdom`, `charisma`, `spellCastingAbility` (and `.modifier`) |
 | Health | `healthDie`, `staminaDie`, `trueMaxHp`, `trueMaxSTA`, `rolledHP`, `rolledSTA`, `hitPoints`, `mortality`, `staminaPoints`, `maxHpDamageReduction` |
 | Turn economy | `actionPoints`, `prepareStacks` |
-| Offence | `toHit`, `critChance`, `attackStaminaSurcharge`, `otherAdvantage`, `otherDisadvantage`, `otherCritChance`, `mounted` |
+| Offence | `toHit`, `critChance`, `attackStaminaSurcharge`, `mounted` |
 | Spellcasting | `scm`, `spellSaveDC` |
 | Defence | `emptyHands`, `evasion`, `parryAbilityMod`, `parryWeaponsHeld`, `canParry`, `parry`, `partialParry`, `parryStaminaReduction`, `parryStaminaFloor` |
 | Wielding | `hands`, `handsUsed`, `weaponsHeld`, `lightWeaponsHeld`, `bodyArmourWorn`, `weaponLength`, `polearmsHeld`, `heavyPiercingHeld`, `bludgeoningHeld` |
 | Low stamina | `lowStaminaMultiplier`, `tiredCheck` |
 | Conditions | `scorched`, `slowed`, `stunned`, `prone` |
 | Movement | `speed`, `initiative` |
-| Damage engine | `incomingDamage` |
+| Damage engine | `incomingDamage`, `partialParryHpReduction`, `hpDamageReduction` |
 | Levels (read only) | `level`, `<classVariable>.level` |
 | Slots | Race (`race` + `reverentAbyss`), Traits (`characterTrait`), Class (`class` + `reverentAbyss`), Skills (`raSkill`), Stat Increase (`statIncrease` + `physicalStat`/`mentalStat`), Combat Strategy (`combatStrategy`) |
 
@@ -518,3 +524,14 @@ Build a test character with only the base, then:
 - **Multiclassing:** allowed but uncommon; class authors follow the rules in 5.3.
 - **Casting with full hands:** honour system; the sheet doesn't track free hands for casting (2026-11-16). The quarterstaff's "may cast spells whilst wielding this" (p44) stays as text on the weapon.
 - **Opponent-side effects:** the sheet tracks only changes to its own character (2026-11-16).
+
+**2026-12-03** (from the 3-12-2026 docs and the author's answers):
+- **Short rest heal:** `level + 2 × Vitality` modifier.
+- **Heavy blow:** health lost ≥ ½ of **true max health** (`hitPoints.total`), not Mortality.
+- **Dropping unconscious:** "max health" in older rules text means Mortality, as 5.2 already does.
+- **Tired / Exhausted:** the Stamina section's enemy crit chance +1 / +2 is current. These stay off the sheet (opponent side).
+- **Draconian Forced Frost:** the two fatigue tables are the martial (1/2/3 per turn by level) and caster (flat 2, loses Lethal Frost from 5) variants. That is class content.
+- **New hooks:** `partialParryHpReduction` and `hpDamageReduction` (5.2 Damage Engine).
+- **Spell save DC:** confirmed as `10 + scm` unless a spell says otherwise. Three places in the 3-12-2026 docs say `10 + SCA` and are out of date: *Stat calculations*, *Character Creation* and the Draconian glossary.
+
+- **2026-12-03, situational buffs:** situational modifiers and conditions (Flanking, Mounted, Scorched, Prone and the rest) are searchable library buffs in a "Buffs and Conditions" folder, added from the sheet with + > Buff or Condition, not Show-on-sheet toggles, so they don't clutter the sheet. The generic advantage, disadvantage and crit chance counters became stackable buffs. Scorched, Slowed and Stunned stack by adding the buff again; the base keeps their turn-start rules and caps.

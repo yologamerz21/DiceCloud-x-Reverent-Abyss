@@ -40,16 +40,19 @@
           {{ model.value }} / {{ mortalityProp ? mortality : model.total }}
         </div>
       </health-bar-progress>
+      <!-- RA: Mortality numbers sit centred under the HP numbers, label to their left -->
       <div
-        class="text-caption text-center mortality-caption"
-        :class="{ 'error--text': !mortalityProp }"
+        v-if="mortalityProp"
+        class="mortality-line"
       >
-        <template v-if="mortalityProp">
-          {{ mortalityTitle }} {{ mortality }} / {{ model.total }}
-        </template>
-        <template v-else>
-          No Mortality attribute named "{{ mortalityVariableName }}"
-        </template>
+        <span class="mortality-label">{{ mortalityTitle }}</span>
+        <span class="mortality-value">{{ mortality }} / {{ model.total }}</span>
+      </div>
+      <div
+        v-else
+        class="text-caption text-center error--text"
+      >
+        No Mortality attribute named "{{ mortalityVariableName }}"
       </div>
       <v-menu
         v-model="editing"
@@ -221,8 +224,26 @@ export default {
   transition: left 0.5s ease;
 }
 
-.mortality-caption {
-  opacity: 0.8;
-  line-height: 1.4;
+/* Three columns: the outer two match, so the middle is centred under the bar */
+.mortality-line {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+  column-gap: 8px;
+  margin-top: 2px;
+}
+
+.mortality-label {
+  justify-self: end;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.mortality-value {
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 600;
 }
 </style>
