@@ -1,12 +1,12 @@
-import { slice } from 'lodash';
 import { PER_CREATURE_LOG_LIMIT } from '/imports/api/creature/log/CreatureLogs';
 
 export default function verifyArchiveSafety({ creature, properties, experiences, logs }) {
   const creatureId = creature._id;
 
-  // Check lengths of arrays
+  // Check lengths of arrays. RA: trimmed in place, since the caller inserts
+  // this array; the trimmed copy this made was thrown away
   if (logs.length > PER_CREATURE_LOG_LIMIT) {
-    logs = slice(logs, 0, PER_CREATURE_LOG_LIMIT);
+    logs.splice(PER_CREATURE_LOG_LIMIT);
   }
 
   // Check that everything belongs to the right creature
