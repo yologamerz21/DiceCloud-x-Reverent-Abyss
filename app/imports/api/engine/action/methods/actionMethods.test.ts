@@ -53,6 +53,8 @@ describe('Action methods', function () {
     await createTestCreature(creature);
     await createTestCreature(victim);
     userId = (await Creatures.findOneAsync(creatureId))?.owner;
+    // The permission check needs the owner to be a user
+    if (!Meteor.users.findOne(userId)) Meteor.users.insert({ _id: userId, username: `owner-${userId}` } as any);
   });
 
   it('insertAction drops results sent by the client', async function () {
