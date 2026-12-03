@@ -8,6 +8,10 @@ export default async function () {
   await computeCreatureComputation(computation);
   const prop = id => computation.propsById[id];
   assert.equal(prop('strengthId').value, 11, 'Point buys should apply a base value when active');
+  // RA: rows cost what the cost calculation says, and a row without a value
+  // doesn't stop the rows after it
+  assert.equal(prop('costedPointBuy').spent, 9, 'Point buy rows should be costed');
+  assert.equal(prop('costedPointBuy').pointsLeft, 18, 'Points left should subtract the spent points');
 }
 
 var testProperties = propsFromForest([
@@ -34,5 +38,15 @@ var testProperties = propsFromForest([
   }, {
     type: 'pointBuy',
     values: [{ variableName: 'strength', value: 11 }],
+  }, {
+    _id: 'costedPointBuy',
+    type: 'pointBuy',
+    total: { calculation: '27' },
+    cost: { calculation: 'value - 8' },
+    values: [
+      { variableName: 'wisdom' },
+      { variableName: 'dexterity', value: 14 },
+      { variableName: 'constitution', value: 11 },
+    ],
   }
 ]);
