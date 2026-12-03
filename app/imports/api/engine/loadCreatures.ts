@@ -53,6 +53,23 @@ function unloadCreature(creatureId: string, subscription: Tracker.Computation) {
   // logLoadedCreatures()
 }
 
+/**
+ * RA: reload a loaded creature's cached documents straight from the database.
+ * The cache follows the database through observers, which can lag behind
+ * writes made a moment ago. Call this after writing to a creature and before
+ * computing it, so the computation sees those writes. Later observer events
+ * repeat changes that are already applied, which is harmless.
+ */
+export function syncLoadedCreature(creatureId: string) {
+  const loadedCreature = loadedCreatures.get(creatureId);
+  if (!loadedCreature) return;
+  // Same selector as the property observer, so removed props stay cached too
+  const props = CreatureProperties.find({ 'root.id': creatureId }).fetch();
+  loadedCreature.properties = new Map(props.map(prop => [prop._id, prop]));
+  const creature = Creatures.findOne(creatureId);
+  if (creature) loadedCreature.creature = creature;
+}
+
 export function getSingleProperty(creatureId: string, propertyId: string) {
   const creature = loadedCreatures.get(creatureId)
   const property = creature?.properties.get(propertyId);

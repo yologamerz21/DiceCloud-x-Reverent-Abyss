@@ -40,6 +40,7 @@ All new logic lives in these files, so upstream merges stay cheap.
 | `app/public/tac-icon.svg`, `app/public/tac-icon-small.svg` | The Abyssal Codex marks (main and browser-tab); every favicon, touch-icon and mstile PNG and `favicon.ico` is generated from them |
 | `app/imports/client/ui/styles/raThemeContrast.css` | Dark text on filled primary/accent buttons and chips in the dark theme, where the TAC colours are light |
 | `deploy/production/` | Production kit for the Oracle A1: Docker Compose with Caddy (HTTPS), password-protected Mongo, an uploads volume, backup, restore and smoke-test scripts, and the runbook (`README.md`) |
+| `app/imports/api/engine/action/functions/writeActionResults.test.ts` | An action that spends a resource recomputes the creature with the spent value, with the creature loaded in the cache |
 | `RA_FORK_CHANGES.md` | This file |
 
 ## Modified upstream files
@@ -47,6 +48,8 @@ All new logic lives in these files, so upstream merges stay cheap.
 ### Engine
 
 - `api/creature/creatureProperties/methods/insertPropertyFromLibraryNode.js`: **fixes an upstream bug** that broke filling slots and inserting from libraries. The copies kept the library as their root, and the top copy kept its library parent, so nothing appeared on the sheet. Every copy is now rooted in the creature, and the top one sits under the chosen slot or folder (or at the creature root). `insertPropertyFromNode` is exported for its test (`insertPropertyFromLibraryNode.test.js`).
+- `api/engine/action/applyProperties/applyTriggerProperty.ts`: **fixes an upstream bug**: a trigger's condition was shown in its form but never checked, so every trigger fired whenever its event happened (for example Falling Unconscious on any change to HP). A false condition now skips the trigger, its log entry and its children. Tested in `applyTriggerProperty.test.ts`.
+- `api/engine/loadCreatures.ts` and `api/engine/action/functions/writeActionResults.ts`: **fixes an upstream bug**: the recompute after an action read the cached creature before its observers had caught up with the action's writes, so effects that read a resource the action spent (such as Prepare) stayed one step behind. `syncLoadedCreature` reloads the cache from the database before that recompute. Tested in `writeActionResults.test.ts`.
 - `api/engine/action/applyProperties/applyActionProperty.ts`: `rollAttack` calls `rollCoreDice`. `applyCrits` uses `critBase − critChance`, and the default crit-miss target is now `-Infinity`.
 - `api/engine/action/applyProperties/applySavingThrowProperty.ts`: asks `advantage()` for each save, then rolls with `rollCoreDice`.
 - `api/engine/action/tasks/applyCheckTask.ts`: rolls with `rollCoreDice` and pushes the `~check*` variables to scope, which resolves the upstream TODO.

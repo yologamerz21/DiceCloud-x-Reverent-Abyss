@@ -6,6 +6,7 @@ import CreatureLogs from '/imports/api/creature/log/CreatureLogs';
 import bulkWrite from '/imports/api/engine/shared/bulkWrite';
 import CreatureProperties from '/imports/api/creature/creatureProperties/CreatureProperties';
 import computeCreature from '/imports/api/engine/computeCreature';
+import { syncLoadedCreature } from '/imports/api/engine/loadCreatures';
 
 export default async function writeActionResults(action: EngineAction) {
   if (!action._id) throw new Meteor.Error('type-error', 'Action does not have an _id');
@@ -37,7 +38,12 @@ export default async function writeActionResults(action: EngineAction) {
   await Promise.all([engineActionPromise, logPromise, bulkWritePromise]);
 
   // Recompute the creatures involved
-  const recomputePromises = uniq([action.creatureId, ...allTargetIds]).map(creatureId => computeCreature(creatureId));
+  const recomputePromises = uniq([action.creatureId, ...allTargetIds]).map(creatureId => {
+    // RA: the cached creature may not have caught up with the writes above yet,
+    // which left effects that read a spent resource one step behind
+    syncLoadedCreature(creatureId);
+    return computeCreature(creatureId);
+  });
 
   return Promise.all(recomputePromises);
 }
