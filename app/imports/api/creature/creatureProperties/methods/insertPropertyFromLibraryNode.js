@@ -50,7 +50,8 @@ const insertPropertyFromLibraryNode = new ValidatedMethod({
     assertEditPermission(rootCreature, this.userId);
 
     const root = { collection: 'creatures', id: rootCreature._id };
-    const parentId = parentRef.id;
+    // RA: a property inserted straight under the creature has no parentId
+    const parentId = parentRef.collection === 'creatureProperties' ? parentRef.id : undefined;
 
     let node;
     nodeIds.forEach(nodeId => {
@@ -66,7 +67,7 @@ const insertPropertyFromLibraryNode = new ValidatedMethod({
   },
 });
 
-function insertPropertyFromNode(nodeId, root, parentId) {
+export function insertPropertyFromNode(nodeId, root, parentId) {
   // Fetch the library node and its descendants, provided they have not been
   // removed
   let node = LibraryNodes.findOne({
@@ -96,6 +97,19 @@ function insertPropertyFromNode(nodeId, root, parentId) {
   nodes = reifyNodeReferences(nodes);
   // Refetch the root node, it might have been reified
   node = nodes[0] || node;
+
+  // RA: move the copies onto the creature. Upstream left them rooted in the
+  // library with the top node still under its library parent, so they never
+  // showed up on the sheet. renewDocIds keeps these, because the creature and
+  // the parent aren't among the docs being re-ided.
+  nodes.forEach(doc => {
+    doc.root = { ...root };
+  });
+  if (parentId) {
+    node.parentId = parentId;
+  } else {
+    delete node.parentId;
+  }
 
   // set libraryNodeIds
   storeLibraryNodeReferences(nodes);

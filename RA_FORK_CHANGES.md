@@ -46,6 +46,7 @@ All new logic lives in these files, so upstream merges stay cheap.
 
 ### Engine
 
+- `api/creature/creatureProperties/methods/insertPropertyFromLibraryNode.js`: **fixes an upstream bug** that broke filling slots and inserting from libraries. The copies kept the library as their root, and the top copy kept its library parent, so nothing appeared on the sheet. Every copy is now rooted in the creature, and the top one sits under the chosen slot or folder (or at the creature root). `insertPropertyFromNode` is exported for its test (`insertPropertyFromLibraryNode.test.js`).
 - `api/engine/action/applyProperties/applyActionProperty.ts`: `rollAttack` calls `rollCoreDice`. `applyCrits` uses `critBase − critChance`, and the default crit-miss target is now `-Infinity`.
 - `api/engine/action/applyProperties/applySavingThrowProperty.ts`: asks `advantage()` for each save, then rolls with `rollCoreDice`.
 - `api/engine/action/tasks/applyCheckTask.ts`: rolls with `rollCoreDice` and pushes the `~check*` variables to scope, which resolves the upstream TODO.
