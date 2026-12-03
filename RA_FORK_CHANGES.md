@@ -11,7 +11,7 @@ Tier 1 (branch `ra/2d10-core`, based on upstream `develop` @ `88fc9c83`) replace
 - **Saves:** succeed when total ≥ DC. Saves now show the same advantage prompt as checks and attacks.
 
 - **Ability modifiers:** an ability score's modifier comes from the Reverent Abyss stat table, using the highest threshold it meets: 2–3 is −3, 7 is 0, 8 is +1, 9–10 is +2, up to 70+ at +15. Scores below 2 get −4. This replaces D&D's `floor((score − 10) / 2)`.
-- **Health with Mortality:** a new attribute type, **Mortality**, tracks current HP. Its base value is the True Maximum HP. It links by variable name (default `mortality`) to an ordinary attribute holding Mortality, which caps current HP: healing or setting HP stops at Mortality, losing Mortality below current HP pulls HP down to match (and it stays down), regaining Mortality never raises HP, and HP can go negative. Damage maths (mortality loss per blow, heavy blows), rests and death are left to libraries.
+- **Health with Mortality:** a new attribute type, **Mortality**, tracks current HP. Its base value is the True Maximum HP. It links by variable name (default `mortality`) to an ordinary attribute holding Mortality, which caps current HP: healing or setting HP stops at Mortality, losing Mortality below current HP pulls HP down to match (and it stays down), whatever lowered it, regaining Mortality never raises HP, and HP can go negative. Damage maths (mortality loss per blow, heavy blows), rests and death are left to libraries.
 - **Turn buttons:** every sheet has Start Turn and End Turn buttons beside the rest buttons, hidden by the same setting. They have no rules of their own: they reset properties whose Reset is Turn start or Turn end, and fire triggers on the new Turn start and Turn end events, so libraries can refill action points and charge start-of-turn costs. Rests don't reset turn properties, and turns don't reset rest properties.
 - **Rest triggers (upstream bug):** triggers on Short rest, Long rest and Short or long rest never fired. The old rest method fired them, but upstream's new action engine (`c5f6ce81`, May 2024) dropped it and never wired them back up; the trigger form and docs still offered them. They fire again, and turn triggers use the same code. Before triggers fire before anything resets, and After and After Children triggers fire after.
 
@@ -32,6 +32,8 @@ All new logic lives in these files, so upstream merges stay cheap.
 | `app/imports/client/ui/creature/actions/input/AdvantageStepper.vue` | − / value / + / reset stepper for numeric advantage |
 | `app/imports/constants/RA_HEALTH.ts` | Mortality type name, default Mortality variable, `isHealthBarType` and `allowsNegativeValue` |
 | `app/imports/api/engine/action/functions/mortalityHealth.ts` | Mortality rules: `capToMortality`, `pullDownToMortality` and `getEffectiveAttributeValue` |
+| `app/imports/api/engine/computation/computeComputation/capHealthToMortality.ts` | `enforceMortalityCap`: after every creature computation, lowers current HP still above Mortality (for example when an Effect lowered Mortality) by storing more damage, then computes again so calculations that read HP see the capped value |
+| `app/imports/api/engine/computation/computeComputation/capHealthToMortality.test.ts` | Tests for the cap after computing: Effects, calculations reading HP, custom Mortality variable |
 | `app/imports/api/engine/action/functions/mortalityHealth.test.ts` | Tests for damage, negative HP, the healing and set caps, the pull-down, and changes earlier in the same action |
 | `app/imports/client/ui/properties/components/attributes/MortalityHealthBar.vue` | Sheet bar for the Mortality type: current / Mortality, with the unhealable part striped, and Mortality / True Maximum underneath |
 | `app/imports/api/engine/action/tasks/applyResetTask.test.ts` | Rest and turn tests: which triggers fire, their order around the reset, what each event resets, and disabled triggers |
@@ -83,6 +85,7 @@ All new logic lives in these files, so upstream merges stay cheap.
 - `api/engine/action/tasks/applyCheckTask.ts`: rolls with `rollCoreDice` and pushes the `~check*` variables to scope, which resolves the upstream TODO.
 - `api/engine/action/functions/userInput/InputProvider.ts`: `Advantage` changed from `0 | 1 | -1` to `number`, and the doc comment updated.
 - `api/engine/action/tasks/applyDamagePropTask.ts`: calls `capToMortality` before a change is worked out and `pullDownToMortality` after it is recorded, and the two lower-limit checks use `allowsNegativeValue` so Mortality-type HP can go negative.
+- `api/engine/computeCreature.ts`: calls `enforceMortalityCap` between computing and writing, so current HP is never saved above Mortality.
 - `api/engine/action/applyProperties/applyDamageProperty.ts`: damage and healing reach the Mortality type like health bars (`isHealthBarType`). On a crit it sets the parser's `critKeepHighest` option instead of `doubleRolls`, works out the flat part by resolving the rolled formula with every dice result as 0, adds it to the total a second time, and logs it.
 - `api/engine/action/tasks/applyResetTask.ts`: titles for Turn Start and Turn End, and `applyEventTriggers` fires the creature's rest and turn triggers before and after the reset. Restored action uses are logged in their own result, so they show after the before triggers instead of next to the title.
 
@@ -216,7 +219,7 @@ Create two attributes on the character:
 - **In calculations:** `hitPoints` is current HP, `hitPoints.total` the True Maximum, and `mortality` the current Mortality.
 - **Damage and healing:** Damage properties change current HP, like a health bar, and health bar options such as damage order still apply.
 - **Changing Mortality:** use an **Adjustment** on `mortality`. A positive amount loses Mortality, a negative amount regains it. For example, a trigger on Hit Points being damaged can run an Adjustment of `floor(~damage / 5)`.
-- **Use Adjustments, not Effects, to lower Mortality.** The pull-down rule runs when an Adjustment or damage changes Mortality; an Effect that lowers it isn't caught.
+- **Anything can lower Mortality.** Adjustments, Effects and changed base values all pull HP down to match. HP stays down if Mortality comes back up, for example when the Effect is removed. Adjustments are still the best way to *lose* Mortality, because the Mortality resource keeps the loss through rests.
 - **The pull-down doesn't fire damage triggers.** When losing Mortality pulls HP down, that HP change is written directly, so it can't set off "on damaged" triggers and loop with Mortality loss.
 - **Rests and death:** neither is built in. Write rest effects as rest triggers, and judge death at the table or in a library.
 
@@ -238,7 +241,7 @@ Create two attributes on the character:
 6. **`AdvantageInput.vue` and `CheckInput.vue`:** if upstream restyles these inputs, re-apply the `<advantage-stepper>` swap.
 7. **Tests:** upstream test expectations that contain `1d20 [...]` strings need converting. With the test roller, a normal roll is `2d10 [ 5, 6 ]`, or 11.
 8. **New d20 call sites:** search upstream diffs for `diceSize: 20`. Any new hardcoded d20 roll should go through `rollCoreDice`.
-9. **Health bar checks:** any new upstream code that checks `attributeType === 'healthBar'` or `ignoreLowerLimit` should use `isHealthBarType()` or `allowsNegativeValue()` from `RA_HEALTH.ts`, so the Mortality type keeps working. The two hooks in `applyDamagePropTask.ts` are the main conflict risk.
+9. **Health bar checks:** any new upstream code that checks `attributeType === 'healthBar'` or `ignoreLowerLimit` should use `isHealthBarType()` or `allowsNegativeValue()` from `RA_HEALTH.ts`, so the Mortality type keeps working. The two hooks in `applyDamagePropTask.ts` and the `enforceMortalityCap` call in `computeCreature.ts` are the main conflict risk.
 10. **Crit damage** in `applyDamageProperty.ts` (the `critKeepHighest` context and the `critFlat` block) and `roll.ts` (the `critKeepHighest` branch). If upstream changes how damage is rolled or logged, keep the RA crit steps.
 11. **Rest and turn resets** in `applyResetTask.ts`: if upstream wires rest triggers back up itself, keep only one version, or they will fire twice. Any new upstream reset event needs adding to `triggerEventsByResetEvent`.
 12. **Docs:** upstream edits to `defaultDocs.json` will conflict on the pages listed under Docs. Keep the RA wording for rolls, crits, advantage, ability modifiers and Mortality.
