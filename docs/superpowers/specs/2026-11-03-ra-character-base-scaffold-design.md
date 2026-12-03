@@ -185,18 +185,22 @@ Read modifiers as `athletics.modifier` and so on. *Verify on deploy* that the po
 
 Each class's casting resource (Holy, Scry, charges, mana and so on) belongs to the class, not the base (the audit, section 4).
 
-**Situational Modifiers** (folder under Combat)
+**Situational Buffs** (library folder "Buffs and Conditions" > "Situational", outside the Character Base)
 
-| Property | Type | Settings |
-|---|---|---|
-| Flanking | Toggle, Show on sheet, off by default | Child Effect **advantage**, value `1`, target tag `attackRoll` |
-| Ranged with Adjacent Enemy | Toggle, Show on sheet, off by default | Child Effect **disadvantage**, value `3`, target tag `rangedAttack` (rulebook p7) |
-| Surprise Round | Toggle, Show on sheet, off by default | Child Effect **advantage**, value `1`, target tag `attackRoll` (rulebook p7) |
-| Target Unaware | Toggle, Show on sheet, off by default | Child Effect **advantage**, value `3`, target tag `attackRoll` (rulebook p7) |
-| Mounted | Toggle, Show on sheet, off by default, variable `mounted` | No children; weapons read `mounted` in their conditions (Scimitar, Lance, Morning star) |
-| Generic Advantage | Attribute, resource, `otherAdvantage`, base 0 | Child Effect **advantage**, value `otherAdvantage`, target tag `attackRoll` |
-| Generic Disadvantage | Attribute, resource, `otherDisadvantage`, base 0 | Child Effect **disadvantage**, value `otherDisadvantage`, target tag `attackRoll` |
-| Generic Crit Chance | Attribute, resource, `otherCritChance`, base 0 | Child Effect **add** `otherCritChance` → `critChance` |
+Situational modifiers and conditions are library **Buffs**, not switches, so they stay off the sheet until they apply (the author's decision 2026-12-03). Each buff is **Searchable** with library tags `buff` plus `situational` or `condition`/`debuff`, so players find it on the character sheet under **+ > Buff or Condition**. Picking one copies it onto the character, where it shows under "Buffs and conditions" until its remove button takes it off. Adding it again stacks it. The buffs must sit outside the Character Base folder: a buff inside it would be copied with the base and always be on.
+
+The base keeps only the hidden variables the buffs feed: utility attribute `mounted` (base 0) under Combat.
+
+| Buff | Effects inside the buff |
+|---|---|
+| Flanking | Effect **advantage**, value `1`, target tag `attackRoll` |
+| Ranged with Adjacent Enemy | Effect **disadvantage**, value `3`, target tag `rangedAttack` (rulebook p7) |
+| Surprise Round | Effect **advantage**, value `1`, target tag `attackRoll` (rulebook p7) |
+| Target Unaware | Effect **advantage**, value `3`, target tag `attackRoll` (rulebook p7) |
+| Mounted | Effect **add** `1` → `mounted`; weapons read `mounted` in their conditions (Scimitar, Lance, Morning star) |
+| Advantage | Effect **advantage**, value `1`, target tag `attackRoll`; add again to stack |
+| Disadvantage | Effect **disadvantage**, value `1`, target tag `attackRoll`; add again to stack |
+| Crit Chance | Effect **add** `1` → `critChance`; add again to stack |
 
 **Every Effect in this document that targets attacks by tag must have its Target field set to `attackRoll`.** Left blank, the engine picks a default field per property type: `attackRoll` for Actions but nothing for Spells, so spell attacks would silently miss the bonus (`getDefaultCalculationField` in `linkTypeDependencies.js`).
 
@@ -308,16 +312,16 @@ Because Parry is built from Evasion, the −2 to both lowers Parry by 4 while Ti
 
 **Conditions** (subfolder; rulebook p8-10)
 
-Each stacking condition is a counter: an attribute with base `0` and **Can be incremented above total** switched on, so it starts at 0 and the player or DM raises it with the attribute's +/− buttons. Use `min(<counter>.value, <cap>)` where a cap applies.
+Each condition is a searchable library buff in "Buffs and Conditions" > "Conditions" (see Situational Buffs). For the stacking ones, each copy of the buff adds `1` to a hidden utility attribute in the base (`scorched`, `slowed`, `stunned`, base 0), and the base holds the rule, so caps apply once however many copies there are: `min(<count>.value, <cap>)`. Removing one copy removes one stack.
 
-| Condition | Counter / toggle | Effects |
+| Condition | Counter / buff | Effects |
 |---|---|---|
-| Scorched (cap 10) | Attribute `scorched` | Trigger Turn start → Roll `min(scorched.value, 10)`d6 (variable `scorchedDamage`), Adjustment increment `scorchedDamage` on `hitPoints`; Note with the save and water rules |
-| Slowed (cap 5) | Attribute `slowed` | Effect add `-min(slowed.value, 5)` → `evasion`, `parry`, `partialParry`, `toHit`, `speed` |
-| Stunned | Attribute `stunned` | Trigger Turn start (timing After, so it runs after the refill) → Adjustment increment `stunned.value` on `actionPoints`; Note with the carry-over rule. The player lowers the counter by the actions it took |
-| Prone | Toggle, Show on sheet, variable `prone` | Effect disadvantage `1` on tags `meleeAttack` (Target field `attackRoll`); folder note "Moving costs 3 movement per hex; your melee attacks deal ½ damage" |
-| Demoralised | Toggle, Show on sheet | Effect disadvantage `1` on tags `attackRoll`, `skill`, `save`, `check` |
-| Rooted | Toggle, Show on sheet | Effect add `-5` on tag `meleeAttack` (Target field `attackRoll`); folder note "Your defensive stats are reduced by half your Evasion, and you can't move" (an Effect on Evasion can't read Evasion itself without a loop, so the halving stays as text) |
+| Scorched (cap 10) | Base: utility `scorched`; buff: Effect add `1` → `scorched` | Trigger Turn start → Roll `min(scorched.value, 10)`d6 (variable `scorchedDamage`), Adjustment increment `scorchedDamage` on `hitPoints`; Note with the save and water rules |
+| Slowed (cap 5) | Base: utility `slowed`; buff: Effect add `1` → `slowed` | Effect add `-min(slowed.value, 5)` → `evasion`, `parry`, `partialParry`, `toHit`, `speed` |
+| Stunned | Base: utility `stunned`; buff: Effect add `1` → `stunned` | Trigger Turn start (timing After, so it runs after the refill) → Adjustment increment `stunned.value` on `actionPoints`; Note with the carry-over rule. The player removes one Stunned buff per action it took |
+| Prone | Buff; base utility attribute `prone`, base 0 | Effect disadvantage `1` on tags `meleeAttack` (Target field `attackRoll`); Effect add `1` → `prone`; buff description "Moving costs 3 movement per hex. Your melee attacks deal ½ damage" |
+| Demoralised | Buff | Effect disadvantage `1` on tags `attackRoll`, `skill`, `save`, `check` |
+| Rooted | Buff | Effect add `-5` on tag `meleeAttack` (Target field `attackRoll`); buff description "Your defensive stats are reduced by half your Evasion, and you can't move" (an Effect on Evasion can't read Evasion itself without a loop, so the halving stays as text) |
 
 ### 5.6 Folder: Weapon Type Passives
 
@@ -374,7 +378,7 @@ Armoury items carry `raWeapon`, `raShield`, `raBodyArmour` or `raAmmo`. Stats ca
 | Stats | `athletics`, `agility`, `vitality`, `weaponMastery`, `intelligence`, `wisdom`, `charisma`, `spellCastingAbility` (and `.modifier`) |
 | Health | `healthDie`, `staminaDie`, `trueMaxHp`, `trueMaxSTA`, `rolledHP`, `rolledSTA`, `hitPoints`, `mortality`, `staminaPoints`, `maxHpDamageReduction` |
 | Turn economy | `actionPoints`, `prepareStacks` |
-| Offence | `toHit`, `critChance`, `attackStaminaSurcharge`, `otherAdvantage`, `otherDisadvantage`, `otherCritChance`, `mounted` |
+| Offence | `toHit`, `critChance`, `attackStaminaSurcharge`, `mounted` |
 | Spellcasting | `scm`, `spellSaveDC` |
 | Defence | `emptyHands`, `evasion`, `parryAbilityMod`, `parryWeaponsHeld`, `canParry`, `parry`, `partialParry`, `parryStaminaReduction`, `parryStaminaFloor` |
 | Wielding | `hands`, `handsUsed`, `weaponsHeld`, `lightWeaponsHeld`, `bodyArmourWorn`, `weaponLength`, `polearmsHeld`, `heavyPiercingHeld`, `bludgeoningHeld` |
@@ -529,3 +533,5 @@ Build a test character with only the base, then:
 - **Draconian Forced Frost:** the two fatigue tables are the martial (1/2/3 per turn by level) and caster (flat 2, loses Lethal Frost from 5) variants. That is class content.
 - **New hooks:** `partialParryHpReduction` and `hpDamageReduction` (5.2 Damage Engine).
 - **Spell save DC:** confirmed as `10 + scm` unless a spell says otherwise. Three places in the 3-12-2026 docs say `10 + SCA` and are out of date: *Stat calculations*, *Character Creation* and the Draconian glossary.
+
+- **2026-12-03, situational buffs:** situational modifiers and conditions (Flanking, Mounted, Scorched, Prone and the rest) are searchable library buffs in a "Buffs and Conditions" folder, added from the sheet with + > Buff or Condition, not Show-on-sheet toggles, so they don't clutter the sheet. The generic advantage, disadvantage and crit chance counters became stackable buffs. Scorched, Slowed and Stunned stack by adding the buff again; the base keeps their turn-start rules and caps.
