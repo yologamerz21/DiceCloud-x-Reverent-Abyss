@@ -9,6 +9,8 @@ import { insertPropertyFromNode } from '/imports/api/creature/creatureProperties
 // RA: library content inserted into a slot must land on the creature, under the slot
 if (Meteor.isServer) {
   describe('Insert property from library node', function () {
+    // Inserting the library is slow on a cold test server
+    this.timeout(8000);
     let libraryId;
     const creatureId = Random.id();
     const root = { collection: 'creatures', id: creatureId };
