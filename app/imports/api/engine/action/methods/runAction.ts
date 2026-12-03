@@ -26,6 +26,9 @@ export const runAction = new ValidatedMethod({
     // Replay the user's decisions as user input
     const userInput = getReplayChoicesInputProvider(actionId, decisions);
 
+    // RA: apply the action from no results, never trusting what the stored
+    // action holds (insertAction empties them too)
+    action.results = [];
     // Apply the action
     await applyAction(action, userInput);
 
