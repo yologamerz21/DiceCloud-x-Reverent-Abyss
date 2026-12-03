@@ -259,10 +259,11 @@ export const getFilter = {
     }
   },
   /**
-   * @param rootIds a non-empty array of ids
+   * @param rootIds an array of ids; an empty one matches nothing
    */
   descendantsOfAllRoots(rootIds: string[]) {
-    if (!rootIds.length) throw 'rootIds can\'t be empty';
+    // RA: this threw for no roots, so an account with no libraries got a
+    // server error from library search and slot filling
     return {
       'root.id': { $in: rootIds },
     };
