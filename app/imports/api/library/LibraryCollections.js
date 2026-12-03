@@ -54,8 +54,10 @@ const insertLibraryCollection = new ValidatedMethod({
   mixins: [
     simpleSchemaMixin,
   ],
-  schema: LibraryCollectionSchema.omit('owner'),
-  run(libraryCollection) {
+  // RA: only the name, description and libraries, as for libraries.insert
+  schema: LibraryCollectionSchema.pick('name', 'description', 'libraries', 'libraries.$'),
+  schemaValidatorOptions: { clean: true, filter: true },
+  run({ name, description, libraries }) {
     if (!this.userId) {
       throw new Meteor.Error('LibraryCollections.methods.insert.denied',
         'You need to be logged in to insert a library');
@@ -65,8 +67,7 @@ const insertLibraryCollection = new ValidatedMethod({
       throw new Meteor.Error('LibraryCollections.methods.insert.denied',
         `The ${tier.name} tier does not allow you to insert a library collection`);
     }
-    libraryCollection.owner = this.userId;
-    return LibraryCollections.insert(libraryCollection);
+    return LibraryCollections.insert({ name, description, libraries, owner: this.userId });
   },
 });
 
