@@ -90,9 +90,16 @@ function removeBuff(buff: any, prop, result: TaskResult) {
   });
 }
 
-function buffRemoverMatchTags(buffRemover, prop) {
+export function buffRemoverMatchTags(buffRemover, prop) {
   let matched = false;
   const propTags = getEffectivePropTags(prop);
+  // RA: a buff with any tag of a NOT group is never removed. This was checked
+  // in the forEach below, where `return false` only left the callback, and
+  // intersection() returns an array, which is always truthy
+  if (buffRemover.extraTags?.some(extra => extra.operation === 'NOT'
+    && intersection(extra.tags || [], propTags).length)) {
+    return false;
+  }
   // Check the target tags
   if (
     !buffRemover.targetTags?.length ||
@@ -109,13 +116,6 @@ function buffRemoverMatchTags(buffRemover, prop) {
         difference(extra.tags, propTags).length === 0
       ) {
         matched = true;
-      }
-    } else if (extra.operation === 'NOT') {
-      if (
-        extra.tags.length &&
-        intersection(extra.tags, propTags)
-      ) {
-        return false;
       }
     }
   });

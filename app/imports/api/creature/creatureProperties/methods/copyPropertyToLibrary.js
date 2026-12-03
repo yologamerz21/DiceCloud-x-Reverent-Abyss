@@ -38,7 +38,7 @@ const copyPropertyToLibrary = new ValidatedMethod({
     numRequests: 1,
     timeInterval: 5000,
   },
-  run({ propId, parentRef, order }) {
+  run({ propId, parentRef }) {
     // get the new ancestry for the properties
     const parentDoc = fetchDocByRef(parentRef);
 
@@ -53,7 +53,10 @@ const copyPropertyToLibrary = new ValidatedMethod({
     }
     assertEditPermission(rootLibrary, this.userId);
 
-    const insertedRootNode = insertNodeFromProperty(propId, order, this);
+    // RA: the copies go into this library, under the chosen node or at its top
+    const root = { collection: 'libraries', id: rootLibrary._id };
+    const parentId = parentRef.collection === 'libraryNodes' ? parentRef.id : undefined;
+    const insertedRootNode = insertNodeFromProperty(propId, root, parentId, this);
 
     // Tree structure changed by inserts, reorder the tree
     rebuildNestedSets(LibraryNodes, rootLibrary._id);
@@ -63,7 +66,7 @@ const copyPropertyToLibrary = new ValidatedMethod({
   },
 });
 
-function insertNodeFromProperty(propId, order, method) {
+function insertNodeFromProperty(propId, root, parentId, method) {
   // Fetch the property and its descendants, provided they have not been
   // removed
   let prop = CreatureProperties.findOne({
@@ -83,7 +86,6 @@ function insertNodeFromProperty(propId, order, method) {
   // Make sure we can edit this property
   assertDocEditPermission(prop, method.userId);
 
-  let oldParentId = prop.parentId;
   const propCursor = CreatureProperties.find({
     ...getFilter.descendants(prop),
     removed: { $ne: true },
@@ -110,6 +112,19 @@ function insertNodeFromProperty(propId, order, method) {
     docArray: props,
     collectionMap: { 'creatureProperties': 'libraryNodes' }
   });
+
+  // RA: move the copies from the creature into the library. renewDocIds only
+  // remaps ids inside the copied set, so every copy still named the creature
+  // as its root and the top one its parent on the creature, and nothing
+  // appeared in the library
+  props.forEach(doc => {
+    doc.root = { ...root };
+  });
+  if (parentId) {
+    prop.parentId = parentId;
+  } else {
+    delete prop.parentId;
+  }
 
   // Order the root node
   prop.left = Number.MAX_SAFE_INTEGER - 1;

@@ -8,6 +8,7 @@ import Experiences from '/imports/api/creature/experience/Experiences';
 import { removeCreatureWork } from '/imports/api/creature/creatures/methods/removeCreature';
 import assertHasCharactersSlots from '/imports/api/creature/creatures/methods/assertHasCharacterSlots';
 import verifyArchiveSafety from '/imports/api/creature/archive/methods/verifyArchiveSafety';
+import { rebuildNestedSets } from '/imports/api/parenting/parentingFunctions';
 
 let migrateApiCreature;
 if (Meteor.isServer) {
@@ -66,6 +67,9 @@ function importApiCreature(apiCreature, userId) {
     // Add all the properties
     if (apiCreature.creatureProperties && apiCreature.creatureProperties.length) {
       CreatureProperties.batchInsert(apiCreature.creatureProperties);
+      // RA: a version 2 archive's `order` seeded left and right alike, so the
+      // tree has to be rebuilt from the parents once they are in
+      rebuildNestedSets(CreatureProperties, creatureId);
     }
     if (apiCreature.experiences && apiCreature.experiences.length) {
       Experiences.batchInsert(apiCreature.experiences);

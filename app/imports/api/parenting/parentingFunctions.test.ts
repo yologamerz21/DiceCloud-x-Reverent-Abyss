@@ -393,3 +393,11 @@ describe('Documents can be moved between roots without breaking the trees', func
     ]);
   });
 });
+
+// RA: an empty list of roots used to throw, which broke library search for
+// accounts with no libraries
+describe('getFilter.descendantsOfAllRoots', function () {
+  it('matches nothing for no roots, without throwing', function () {
+    assert.deepEqual(getFilter.descendantsOfAllRoots([]), { 'root.id': { $in: [] } });
+  });
+});

@@ -21,6 +21,10 @@ export const insertAction = new ValidatedMethod({
     // to do actions in that tabletop
     action.tabletopId = creature.tabletopId;
 
+    // RA: results are the server's alone. Anything sent here would later be
+    // written as it is, to whatever property of whatever creature it names
+    action.results = [];
+
     // Ensure that all the targeted creatures exist and share a tabletop
     if (action.task.targetIds) for (const targetId of action.task.targetIds) {
       const target = getCreature(targetId);

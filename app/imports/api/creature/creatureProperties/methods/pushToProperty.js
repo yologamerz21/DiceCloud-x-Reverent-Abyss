@@ -1,4 +1,5 @@
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
+import { checkId, checkPath } from '/imports/api/utility/methodArguments';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
 import CreatureProperties from '/imports/api/creature/creatureProperties/CreatureProperties';
 import { assertEditPermission } from '/imports/api/sharing/sharingPermissions';
@@ -7,7 +8,11 @@ import { get } from 'lodash';
 
 const pushToProperty = new ValidatedMethod({
   name: 'creatureProperties.push',
-  validate: null,
+  // RA: an _id and a path the client can't turn into selectors or operators
+  validate({ _id, path }) {
+    checkId(_id);
+    checkPath(path);
+  },
   mixins: [RateLimiterMixin],
   rateLimit: {
     numRequests: 5,
@@ -37,7 +42,7 @@ const pushToProperty = new ValidatedMethod({
     }
 
     // Do work
-    CreatureProperties.update(_id, {
+    CreatureProperties.update(property._id, {
       $push: { [joinedPath]: value },
       $set: { dirty: true },
     }, {

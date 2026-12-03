@@ -1,4 +1,5 @@
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
+import { Accounts } from 'meteor/accounts-base';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
 import Libraries, { removeLibaryWork } from '/imports/api/library/Libraries';
 import Creatures from '/imports/api/creature/creatures/Creatures';
@@ -54,6 +55,15 @@ Meteor.users.deleteMyAccount = new ValidatedMethod({
     }, {
       multi: true,
     });
+
+    // RA: sign this connection out first, as Meteor's own logout does.
+    // Removing the user removes the login token this connection uses, which
+    // closed it before the result was sent; the client reconnected, signed
+    // out, sent the call again and was told "No user"
+    if (Meteor.isServer && this.connection) {
+      Accounts._setLoginToken(userId, this.connection, null);
+      this.setUserId(null);
+    }
 
     // delete the account
     Meteor.users.remove(userId);

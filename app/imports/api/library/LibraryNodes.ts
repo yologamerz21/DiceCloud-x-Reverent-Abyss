@@ -13,6 +13,7 @@ import { storedIconsSchema } from '/imports/api/icons/Icons';
 import '/imports/api/library/methods/index';
 import { updateReferenceNodeWork } from '/imports/api/library/methods/updateReferenceNode';
 import STORAGE_LIMITS from '/imports/constants/STORAGE_LIMITS';
+import { checkId, checkPath } from '/imports/api/utility/methodArguments';
 import { restore } from '/imports/api/parenting/softRemove';
 import { fetchDocByRef } from '/imports/api/parenting/parentingFunctions';
 import { rebuildNestedSets } from '/imports/api/parenting/parentingFunctions';
@@ -239,7 +240,11 @@ const updateLibraryNode = new ValidatedMethod({
 
 const pushToLibraryNode = new ValidatedMethod({
   name: 'libraryNodes.push',
-  validate: null,
+  // RA: an _id and a path the client can't turn into selectors or operators
+  validate({ _id, path }) {
+    checkId(_id);
+    checkPath(path);
+  },
   mixins: [RateLimiterMixin],
   rateLimit: {
     numRequests: 5,
@@ -248,7 +253,7 @@ const pushToLibraryNode = new ValidatedMethod({
   run({ _id, path, value }) {
     const node = LibraryNodes.findOne(_id);
     assertDocEditPermission(node, this.userId);
-    return LibraryNodes.update(_id, {
+    return LibraryNodes.update(node._id, {
       $push: { [path.join('.')]: value },
     }, {
       selector: { type: node.type },
@@ -258,7 +263,11 @@ const pushToLibraryNode = new ValidatedMethod({
 
 const pullFromLibraryNode = new ValidatedMethod({
   name: 'libraryNodes.pull',
-  validate: null,
+  // RA: an _id and a path the client can't turn into selectors or operators
+  validate({ _id, path }) {
+    checkId(_id);
+    checkPath(path);
+  },
   mixins: [RateLimiterMixin],
   rateLimit: {
     numRequests: 5,
@@ -267,7 +276,7 @@ const pullFromLibraryNode = new ValidatedMethod({
   run({ _id, path, itemId }) {
     const node = LibraryNodes.findOne(_id);
     assertDocEditPermission(node, this.userId);
-    return LibraryNodes.update(_id, {
+    return LibraryNodes.update(node._id, {
       $pull: { [path.join('.')]: { _id: itemId } },
     }, {
       selector: { type: node.type },

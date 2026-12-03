@@ -8,20 +8,22 @@ import escapeRegex from '/imports/api/utility/escapeRegex';
 import { getFilter } from '/imports/api/parenting/parentingFunctions';
 
 Meteor.publish('selectedLibraryNodes', function (selectedNodeIds) {
-  check(selectedNodeIds, Array);
+  check(selectedNodeIds, [String]);
   // Limit to 20 selected nodes
   if (selectedNodeIds.length > 20) {
     selectedNodeIds = selectedNodeIds.slice(0, 20);
   }
-  let libraryViewPermissions = {};
+  const viewableLibraries = new Set();
   const nodes = [];
   // Check view permissions of all libraries
   for (let id of selectedNodeIds) {
     let node = LibraryNodes.findOne(id);
     if (!node) continue;
     nodes.push(node);
-    let libraryId = node.ancestors[0].id;
-    if (libraryViewPermissions[id]) {
+    // RA: the library is the node's root. `ancestors` is from the old tree
+    // format: nodes made since the nested sets have none, which threw here
+    let libraryId = node.root?.id;
+    if (viewableLibraries.has(libraryId)) {
       continue;
     } else {
       let library = Libraries.findOne(libraryId, {
@@ -36,13 +38,13 @@ Meteor.publish('selectedLibraryNodes', function (selectedNodeIds) {
         }
       });
       assertViewPermission(library, this.userId);
-      libraryViewPermissions[id] = true;
+      viewableLibraries.add(libraryId);
     }
   }
   // Return all nodes and their children
   return [LibraryNodes.find({
     $or: [
-      { _id: { $in: selectedNodeIds } },
+      { _id: { $in: nodes.map(node => node._id) } },
       { ...getFilter.descendantsOfAll(nodes) },
     ],
   })];

@@ -53,8 +53,12 @@ const insertLibrary = new ValidatedMethod({
   mixins: [
     simpleSchemaMixin,
   ],
-  schema: LibrarySchema.omit('owner'),
-  run(library) {
+  // RA: only the name and description. Every other field (sharing,
+  // showInMarket, subscriberCount) is set by its own method, which checks who
+  // may set it; the client could send them all here
+  schema: LibrarySchema.pick('name', 'description'),
+  schemaValidatorOptions: { clean: true, filter: true },
+  run({ name, description }) {
     if (!this.userId) {
       throw new Meteor.Error('Libraries.methods.insert.denied',
         'You need to be logged in to insert a library');
@@ -64,8 +68,7 @@ const insertLibrary = new ValidatedMethod({
       throw new Meteor.Error('Libraries.methods.insert.denied',
         `The ${tier.name} tier does not allow you to insert a library`);
     }
-    library.owner = this.userId;
-    return Libraries.insert(library);
+    return Libraries.insert({ name, description, owner: this.userId });
   },
 });
 

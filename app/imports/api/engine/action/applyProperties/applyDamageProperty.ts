@@ -1,6 +1,6 @@
 import { some, includes, difference, intersection } from 'lodash';
 
-import { getConstantValueFromScope } from '/imports/api/creature/creatures/CreatureVariables';
+import { getConstantValueFromScope, getFromScope } from '/imports/api/creature/creatures/CreatureVariables';
 import { EngineAction } from '/imports/api/engine/action/EngineActions';
 import { applyDefaultAfterPropTasks } from '/imports/api/engine/action/functions/applyTaskGroups';
 import { getEffectiveActionScope } from '/imports/api/engine/action/functions/getEffectiveActionScope';
@@ -11,7 +11,7 @@ import constant, { isFiniteNode } from '/imports/parser/parseTree/constant';
 import map from '/imports/parser/map';
 import resolve from '/imports/parser/resolve';
 import toString from '/imports/parser/toString';
-import { getPropertiesOfType } from '/imports/api/engine/loadCreatures';
+import { getPropertiesOfType, getVariables } from '/imports/api/engine/loadCreatures';
 import { isHealthBarType } from '/imports/constants/RA_HEALTH';
 import applyTask from '/imports/api/engine/action/tasks/applyTask';
 import InputProvider from '/imports/api/engine/action/functions/userInput/InputProvider';
@@ -193,7 +193,7 @@ export default async function applyDamageProperty(
 
       // Apply weaknesses/resistances/immunities
       damageToApply = applyDamageMultipliers({
-        target,
+        targetId: target,
         damage: damageToApply,
         damageProp: prop,
         logValue
@@ -235,11 +235,14 @@ function damageFunctionText(save) {
   }
 }
 
-function applyDamageMultipliers({ target, damage, damageProp, logValue }) {
+// RA: `target` was a creature id read as if it were the creature, so no
+// immunity, resistance or vulnerability ever applied. Read the target's
+// variable named after the damage type instead
+export function applyDamageMultipliers({ targetId, damage, damageProp, logValue }) {
   const damageType = damageProp?.damageType;
-  if (!damageType) return damage;
+  if (!damageType || !targetId) return damage;
 
-  const multiplier = target?.variables?.[damageType];
+  const multiplier = getFromScope(damageType, getVariables(targetId));
   if (!multiplier) return damage;
 
   const damageTypeText = damageType == 'healing' ? 'healing' : `${damageType} damage`;
