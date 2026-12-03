@@ -45,6 +45,8 @@ All new logic lives in these files, so upstream merges stay cheap.
 | `app/imports/api/engine/action/applyProperties/applyDamageMultipliers.test.ts` | Resistance, vulnerability and immunity change the damage a creature takes |
 | `app/imports/api/creature/creatureProperties/methods/itemEquipping.test.ts` | Equipping and unequipping move an item between the Equipment and Carried folders |
 | `app/imports/client/ui/creature/slots/getSlotFillerConditionError.js` | Checks a slot filler's condition, awaiting the async resolver (from faultoverload/DiceCloud) |
+| `app/imports/api/utility/methodArguments.ts` | `checkId` and `checkPath`: an `_id` must be a string and a path a list of plain keys, for methods that take them from the client |
+| `app/imports/api/utility/frenchForkFixes.test.ts` | Tests for the fixes found by JPugetGil/DiceCloud: method arguments, nested lists, archive log trimming, NOT tags on buff removers, library creation and copying to a library |
 | `RA_FORK_CHANGES.md` | This file |
 
 ## Modified upstream files
@@ -60,6 +62,18 @@ All new logic lives in these files, so upstream merges stay cheap.
 - `client/ui/creature/slots/SlotFillDialog.vue`, `LevelUpDialog.vue` and `api/creature/creatures/CreatureVariables.ts`: **fixes an upstream bug**: the dialogs didn't await the async condition check, so every slot filler with a condition showed as unavailable; and a constant read through a variable link had no value. Ported from faultoverload/DiceCloud.
 - `api/creature/creatureProperties/methods/equipItem.js`: **fixes an upstream bug**: it called `organizeDoc`, which no longer exists, so equipping failed after marking the item. It now moves the item with `moveDocWithinRoot`. Ported from faultoverload/DiceCloud.
 - `api/engine/action/applyProperties/applyDamageProperty.ts` (again): **fixes an upstream bug**: `applyDamageMultipliers` read a creature id as if it were the creature, so no immunity, resistance or vulnerability applied. It now reads the target's variables. Found by JPugetGil/DiceCloud.
+- Fixes found by JPugetGil/DiceCloud, all tested in `frenchForkFixes.test.ts` unless noted:
+  - `api/library/Libraries.js` and `LibraryCollections.js`: **security**: creating a library or collection keeps only its name, description and libraries. Every other field the client sent was kept, so a library could make itself recommended, give itself subscribers, or set its own sharing.
+  - `server/rest/restLogin.js`: **security**: `/api/login` is rate limited per address and per account, and an unknown account gets the same answer as a wrong password. It was outside the DDP login limit and said which accounts existed. Not covered by a test.
+  - `api/creature/creatureProperties/methods/pushToProperty.js`, `pullFromProperty.js` and `api/library/LibraryNodes.ts`: **security**: push and pull check their `_id` and path (`methodArguments.ts`) and update the document whose permissions they checked.
+  - `api/engine/action/applyProperties/applyBuffRemoverProperty.ts`: a buff with any tag of a NOT group is kept. The check returned from inside a `forEach` and tested an array, so it never stopped a removal. `buffRemoverMatchTags` is exported for its test.
+  - `api/creature/creatureProperties/methods/copyPropertyToLibrary.js`: the copies are rooted in the library and the top one sits under the chosen node, as `insertPropertyFromLibraryNode.js` does the other way.
+  - `api/engine/computation/buildComputation/linkTypeDependencies.js`: tag-targeted effects reach property slots (the type is `propertySlot`, not `slot`). Not covered by a test.
+  - `api/engine/computation/utility/applyFnToKey.js`: walking nested lists carries on past an element without the nested list.
+  - `server/publications/searchLibraryNodes.js`: `selectedLibraryNodes` finds each node's library from its `root`; it read `ancestors`, which nested-set nodes don't have. Not covered by a test.
+  - `api/creature/archive/methods/restoreCreatureFromFile.js` and `api/creature/creatures/methods/importCharacterFromDiceCloudInstance.js`: the restored tree is rebuilt from the parents, since version 2 archives give left and right the same value. Not covered by a test.
+  - `api/creature/archive/methods/verifyArchiveSafety.js`: an archive's log entries are trimmed to the limit in place.
+  - `api/users/methods/deleteMyAccount.js`: the connection is signed out before the account is removed, so the client gets its answer instead of retrying into "No user". Not covered by a test.
 - `api/parenting/parentingFunctions.ts`: `getFilter.descendantsOfAllRoots([])` matches nothing instead of throwing, so library search and slot filling work for an account with no libraries.
 - `api/engine/action/applyProperties/applyActionProperty.ts`: `rollAttack` calls `rollCoreDice`. `applyCrits` uses `critBase − critChance`, and the default crit-miss target is now `-Infinity`.
 - `api/engine/action/applyProperties/applySavingThrowProperty.ts`: asks `advantage()` for each save, then rolls with `rollCoreDice`.

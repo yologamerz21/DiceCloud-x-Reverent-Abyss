@@ -90,7 +90,7 @@ function removeBuff(buff: any, prop, result: TaskResult) {
   });
 }
 
-function buffRemoverMatchTags(buffRemover, prop) {
+export function buffRemoverMatchTags(buffRemover, prop) {
   let matched = false;
   const propTags = getEffectivePropTags(prop);
   // RA: a buff with any tag of a NOT group is never removed. This was checked
