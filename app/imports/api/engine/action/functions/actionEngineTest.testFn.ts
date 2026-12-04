@@ -44,8 +44,11 @@ export async function createTestCreature(creature: TestCreature) {
     return CreatureProperties.insertAsync(prop);
   });
   await Promise.all(propsInserted);
+  // RA: compute before loading. Loading a still-dirty creature makes its observers
+  // schedule a debounced background compute (100ms later) that nobody awaits, which
+  // then raced the test's own actions and made the engine suites flaky.
+  await computeCreature(creature._id);
   loadCreature(creature._id, dummySubscription);
-  await computeCreature(creature._id,);
 }
 
 export type TestCreature = {
