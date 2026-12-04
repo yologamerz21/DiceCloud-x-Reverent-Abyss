@@ -4,6 +4,7 @@ import writeAlteredProperties from './computation/writeComputation/writeAlteredP
 import writeScope from './computation/writeComputation/writeScope';
 import writeErrorsAndPropCount from './computation/writeComputation/writeErrorsAndPropCount';
 import type CreatureComputation from './computation/CreatureComputation';
+import { enforceMortalityCap } from './computation/computeComputation/capHealthToMortality';
 
 export default async function computeCreature(creatureId: string) {
   if (Meteor.isClient) return;
@@ -15,6 +16,8 @@ export default async function computeCreature(creatureId: string) {
 async function computeComputation(computation: CreatureComputation, creatureId: string) {
   try {
     await computeCreatureComputation(computation);
+    // Reverent Abyss: current HP can never be above Mortality
+    computation = await enforceMortalityCap(computation);
     const writePromise = writeAlteredProperties(computation);
     const scopeWritePromise = writeScope(creatureId, computation);
     await Promise.all([writePromise, scopeWritePromise]);
