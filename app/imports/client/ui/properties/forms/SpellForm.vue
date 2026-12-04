@@ -43,6 +43,48 @@
         />
       </v-col>
     </v-row>
+    <!-- RA: charge spell lists -->
+    <v-row dense>
+      <v-col
+        cols="12"
+        md="4"
+      >
+        <computed-field
+          label="Charge cost"
+          hint="Charges spent when cast from a charge spell list. Can use ~x and ~empowered"
+          :model="model.chargeCost"
+          :error-messages="errors.chargeCost"
+          @change="({path, value, ack}) =>
+            $emit('change', {path: ['chargeCost', ...path], value, ack})"
+        />
+      </v-col>
+      <v-col
+        cols="12"
+        md="4"
+      >
+        <computed-field
+          label="Maximum X"
+          hint="Optional. Casting asks for X from 1 to this, available as ~x"
+          :model="model.maxX"
+          :error-messages="errors.maxX"
+          @change="({path, value, ack}) =>
+            $emit('change', {path: ['maxX', ...path], value, ack})"
+        />
+      </v-col>
+      <v-col
+        cols="12"
+        md="4"
+      >
+        <text-field
+          label="Unlocks at level"
+          type="number"
+          hint="Character level this spell unlocks at. Charge spell lists group spells by it"
+          :value="model.unlockLevel"
+          :error-messages="errors.unlockLevel"
+          @change="change('unlockLevel', ...arguments)"
+        />
+      </v-col>
+    </v-row>
     <v-row dense>
       <v-col
         cols="12"

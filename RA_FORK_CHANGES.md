@@ -13,6 +13,7 @@ Tier 1 (branch `ra/2d10-core`, based on upstream `develop` @ `88fc9c83`) replace
 - **Ability modifiers:** an ability score's modifier comes from the Reverent Abyss stat table, using the highest threshold it meets: 2–3 is −3, 7 is 0, 8 is +1, 9–10 is +2, up to 70+ at +15. Scores below 2 get −4. This replaces D&D's `floor((score − 10) / 2)`.
 - **Health with Mortality:** a new attribute type, **Mortality**, tracks current HP. Its base value is the True Maximum HP. It links by variable name (default `mortality`) to an ordinary attribute holding Mortality, which caps current HP: healing or setting HP stops at Mortality, losing Mortality below current HP pulls HP down to match (and it stays down), whatever lowered it, regaining Mortality never raises HP, and HP can go negative. Damage maths (mortality loss per blow, heavy blows), rests and death are left to libraries.
 - **Turn buttons:** every sheet has Start Turn and End Turn buttons beside the rest buttons, hidden by the same setting. They have no rules of their own: they reset properties whose Reset is Turn start or Turn end, and fire triggers on the new Turn start and Turn end events, so libraries can refill action points and charge start-of-turn costs. Rests don't reset turn properties, and turns don't reset rest properties.
+- **Charge spell lists:** a spell list can pay for its spells with charges instead of spell slots. Its casting mode is **Charges**, and it names the attributes it uses: a charges attribute, and optionally a "charges used" counter, a force counter (e.g. fatigue) and an empowering resource. Each spell has a **Charge cost** (a calculation), an optional **Maximum X** and an **Unlocks at level**. No rule numbers are in the code: max charges, regeneration, shrinking, fatigue penalties and upkeep are library properties. See "Setting up a charge spell list" below.
 - **Rest triggers (upstream bug):** triggers on Short rest, Long rest and Short or long rest never fired. The old rest method fired them, but upstream's new action engine (`c5f6ce81`, May 2024) dropped it and never wired them back up; the trigger form and docs still offered them. They fire again, and turn triggers use the same code. Before triggers fire before anything resets, and After and After Children triggers fire after.
 
 Dice tunables live in `app/imports/constants/RA_DICE.ts`, the stat table lives in `app/imports/constants/RA_ABILITY.ts`, and the Mortality type's helpers live in `app/imports/constants/RA_HEALTH.ts`.
@@ -51,6 +52,8 @@ All new logic lives in these files, so upstream merges stay cheap.
 | `app/imports/api/utility/frenchForkFixes.test.ts` | Tests for the fixes found by JPugetGil/DiceCloud: method arguments, nested lists, archive log trimming, NOT tags on buff removers, library creation and copying to a library |
 | `app/imports/api/library/methods/libraryArchive.ts` | Library export and import as a *TAC Library Archive* (`.json`): `getLibraryArchive`, `assertValidLibraryArchive`, `importLibraryArchive`, and the `libraries.exportArchive` / `libraries.importArchive` methods. An import creates a new library with fresh ids and keeps nothing if any node fails its schema |
 | `app/imports/api/library/methods/libraryArchive.test.ts` | Round trip, re-import, soft-removed nodes, and rejection of wrong files, schema versions and broken trees |
+| `app/imports/api/engine/action/functions/chargeCasting.ts` | Charge spell lists: `getChargeSpellList`, `applyChargeCost` (asks for X and empowering, then pays with charges or forces), `chooseChargePayment` and `toCost` |
+| `app/imports/api/engine/action/functions/chargeCasting.test.ts` | Paying, forcing, refusing, the force condition, cost Effects by tag, X, empowering, and spells outside charge lists |
 | `content/ra-core/build_ra_core.py` | Generates the RA Core library (`RA Core.json`) from the base blueprint |
 | `RA_FORK_CHANGES.md` | This file |
 
@@ -89,6 +92,9 @@ All new logic lives in these files, so upstream merges stay cheap.
 - `api/engine/action/applyProperties/applyDamageProperty.ts`: damage and healing reach the Mortality type like health bars (`isHealthBarType`). On a crit it sets the parser's `critKeepHighest` option instead of `doubleRolls`, works out the flat part by resolving the rolled formula with every dice result as 0, adds it to the total a second time, and logs it.
 - `api/engine/action/tasks/applyResetTask.ts`: titles for Turn Start and Turn End, and `applyEventTriggers` fires the creature's rest and turn triggers before and after the reset. Restored action uses are logged in their own result, so they show after the before triggers instead of next to the title.
 
+- `api/engine/action/applyProperties/applyActionProperty.ts` (again): calls `applyChargeCost` just before `spendResources`, so a spell in a charge spell list pays its cost first and stops if it can't.
+- `api/engine/action/tasks/applyCastSpellTask.ts`: a spell in a charge spell list doesn't need a slot.
+
 ### Parser
 
 - `parser/parseTree/roll.ts`: new `critKeepHighest` context option. It rolls double the dice and marks the lowest half as dropped, like `dropLowest`. Upstream's `doubleRolls` option still works but nothing sets it.
@@ -108,6 +114,10 @@ All new logic lives in these files, so upstream merges stay cheap.
 - `api/properties/Attributes.ts` (again): adds the `mortalityHealth` attribute type and the `mortalityVariableName` field.
 - `api/properties/Triggers.ts`: adds the `turnStart` and `turnEnd` events.
 
+- `api/properties/SpellLists.ts`: adds `castingMode`, `chargesVariable`, `chargesUsedVariable`, `forceVariable`, `forceAmount`, `canForce` and `empowerVariable`.
+- `api/properties/Spells.ts`: adds `chargeCost`, `maxX` and `unlockLevel`.
+- `api/engine/computation/buildComputation/linkTypeDependencies.js`: links those calculations, so Effects can target `chargeCost` by tag.
+
 ### UI
 
 - `client/ui/creature/actions/input/AdvantageInput.vue`: uses `AdvantageStepper` instead of the toggle, and the extra-hex offset uses `Math.sign`.
@@ -124,6 +134,9 @@ All new logic lives in these files, so upstream merges stay cheap.
 - `client/ui/components/ResetSelector.vue` and `client/ui/properties/forms/AttributeForm.vue`: Turn start and Turn end in the Reset list.
 - `client/ui/properties/viewers/AttributeViewer.vue` and `ActionViewer.vue`: "Reset at the start/end of each turn" labels.
 - `client/ui/properties/forms/TriggerForm.vue`: hides the tag fields for turn events, like rest events.
+- `client/ui/properties/forms/SpellListForm.vue` and `SpellForm.vue`: the charge spell list and charge cost fields.
+- `client/ui/properties/viewers/ActionViewer.vue`: casting a charge spell skips the slot picker. `SpellViewer.vue` shows the charge cost and unlock level instead of D&D level and school.
+- `client/ui/properties/components/spells/SpellListCard.vue`, `SpellList.vue` and `spellsWithSubheaders.js`: a charge spell list shows its charges, charges used, force counter and empowering resource, and groups spells by unlock level (marking levels the character hasn't reached).
 - `client/ui/pages/Library.vue`: an **Import library** button that reads a TAC Library Archive file.
 - `client/ui/library/SingleLibraryToolbar.vue`: a download button that exports the library to a file.
 - `api/library/methods/index.js`: loads `libraryArchive`.
@@ -222,6 +235,35 @@ Create two attributes on the character:
 - **Anything can lower Mortality.** Adjustments, Effects and changed base values all pull HP down to match. HP stays down if Mortality comes back up, for example when the Effect is removed. Adjustments are still the best way to *lose* Mortality, because the Mortality resource keeps the loss through rests.
 - **The pull-down doesn't fire damage triggers.** When losing Mortality pulls HP down, that HP change is written directly, so it can't set off "on damaged" triggers and loop with Mortality loss.
 - **Rests and death:** neither is built in. Write rest effects as rest triggers, and judge death at the table or in a library.
+
+## Setting up a charge spell list (for library authors)
+
+Everything here is ordinary sheet data, so it can be changed mid-session.
+
+**Attributes** (any names; these are examples):
+
+| Attribute | Settings |
+|---|---|
+| **Charges** | Resource, variable `charges`. Base value is the max, e.g. `spellCastingAbility + scm - floor(chargesUsed / 3)` for a shrinking max |
+| **Charges Used** | Utility, variable `chargesUsed`, base `0`, **Ignore upper limit** on, Reset Long rest. Only charges actually spent are added; forced casts aren't |
+| **Fatigue** | Utility, variable `fatigue`, base `0`, **Ignore upper limit** on. Forced casts add to it |
+| **Empowering Charges** | Resource, variable `empoweringCharges`, Reset Long rest |
+
+Regeneration (a Turn start trigger with an Adjustment of `-1` on `charges`), fatigue decay and fatigue tiers (toggles on `fatigue >= 5` etc.) are triggers, toggles and Effects as usual.
+
+**The spell list:** Casting mode **Charges**, Charges attribute `charges`, Charges used counter `chargesUsed`, Force counter `fatigue`, Can force `fatigue < 15`, Empowering resource `empoweringCharges`. Leave a field blank to turn that part off. Force amount defaults to the spell's cost.
+
+**Spells inside it:** set **Charge cost** (e.g. `4`) and **Unlocks at level**. When cast:
+
+1. If **Maximum X** is set, the caster picks X from 1 to it. It is `~x` (Flurry: cost `2 * ~x`).
+2. If the list has an empowering resource with at least 1 left, the caster picks **Cast normally** or **Empower**. Empowering spends 1 and sets `~empowered` to 1. Use it in branches for the Empowered effect, and in costs, e.g. Action Points `2 + ~empowered`.
+3. The cost is worked out (`~chargeCost`), never below 0. If there are enough charges, they're spent and added to charges used. If not and Can force is true, the spell is free and the force amount is added to fatigue. Otherwise the cast stops with "Not enough charges".
+
+**Cost reductions:** an Effect, operation Add, amount `-1`, targeting spells by tag with **Target field** `chargeCost` (Elemental Manipulation). Spells have no default target field, so the Target field must be set.
+
+**Refunds:** an Adjustment of `-1` on `charges` in the spell's miss branch.
+
+**Upkeep:** casting applies a Buff to the caster holding a Turn start trigger. Inside it, a choice branch offers Pay or End; Pay is a branch on `charges >= 1` with an Adjustment of `1` on `charges` (and `-1` on `chargesUsed`), otherwise `-1` on `fatigue` (forcing covers upkeep too); End is a Buff Remover.
 
 ## Behaviour notes
 
