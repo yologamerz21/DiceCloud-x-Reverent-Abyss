@@ -1,0 +1,5179 @@
+{
+  "meta": {
+    "type": "DiceCloud V2 Creature Archive",
+    "schemaVersion": 3,
+    "archiveDate": "2026-12-06T00:00:00.000Z"
+  },
+  "creature": {
+    "_id": "f3LGr5wDnq9hyxB8G",
+    "owner": "replacedOnRestore",
+    "name": "RA Starter - Ice Draconian",
+    "type": "pc",
+    "allowedLibraries": [],
+    "allowedLibraryCollections": [],
+    "deathSave": {
+      "pass": 0,
+      "fail": 0,
+      "canDeathSave": true,
+      "stable": false
+    },
+    "denormalizedStats": {
+      "xp": 0,
+      "milestoneLevels": 1
+    },
+    "damageMultipliers": {},
+    "settings": {
+      "showTreeTab": true
+    },
+    "readers": [],
+    "writers": [],
+    "public": false,
+    "dirty": true
+  },
+  "properties": [
+    {
+      "_id": "x3r9pYRZyg7uJbxbi",
+      "type": "folder",
+      "tags": [],
+      "name": "R.A: Character Base",
+      "description": {
+        "text": "The Reverent Abyss character base for The Abyssal Codex. Fill your Race, Traits, Class and Skills slots from the Character Setup folder."
+      },
+      "libraryNodeId": "A4DMKM7eRAz7keXYp",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 1,
+      "right": 508
+    },
+    {
+      "_id": "GFdegqYzCZTqoxrCL",
+      "type": "folder",
+      "tags": [],
+      "name": "Base System",
+      "parentId": "x3r9pYRZyg7uJbxbi",
+      "libraryNodeId": "soBsXMDfKfYdAmT4T",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 2,
+      "right": 261
+    },
+    {
+      "_id": "gAa52bS77tJMummQy",
+      "type": "folder",
+      "tags": [],
+      "name": "HP and Stamina",
+      "parentId": "GFdegqYzCZTqoxrCL",
+      "libraryNodeId": "tdZ4Y2gYCMLvgJKPJ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 3,
+      "right": 28
+    },
+    {
+      "_id": "eo9CLJAYKdg9rM2j7",
+      "type": "attribute",
+      "tags": [
+        "hitPoints"
+      ],
+      "name": "Hit Points",
+      "parentId": "gAa52bS77tJMummQy",
+      "variableName": "hitPoints",
+      "attributeType": "mortalityHealth",
+      "baseValue": {
+        "calculation": "trueMaxHp"
+      },
+      "description": {
+        "text": "Current health. It can go below 0 and never above your Mortality."
+      },
+      "reset": "longRest",
+      "mortalityVariableName": "mortality",
+      "libraryNodeId": "W69zXD9sMt7iNCLsL",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 4,
+      "right": 5
+    },
+    {
+      "_id": "QvDALpHX7QcrpWTpE",
+      "type": "attribute",
+      "tags": [],
+      "name": "Mortality",
+      "parentId": "gAa52bS77tJMummQy",
+      "variableName": "mortality",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "hitPoints.total"
+      },
+      "description": {
+        "text": "If Mortality reaches 0, you die. Lower it only with Adjustments."
+      },
+      "libraryNodeId": "uiZj46gx3bW97m2Gh",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 6,
+      "right": 7
+    },
+    {
+      "_id": "pRfch2nLufnR4QbKL",
+      "type": "attribute",
+      "tags": [],
+      "name": "Stamina Points",
+      "parentId": "gAa52bS77tJMummQy",
+      "variableName": "staminaPoints",
+      "attributeType": "healthBar",
+      "baseValue": {
+        "calculation": "trueMaxSTA"
+      },
+      "reset": "longRest",
+      "libraryNodeId": "TbwAGWSjiCbprMdF6",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 8,
+      "right": 9
+    },
+    {
+      "_id": "82TJLM4rTciMFgTsP",
+      "type": "attribute",
+      "tags": [],
+      "name": "Health Die",
+      "parentId": "gAa52bS77tJMummQy",
+      "variableName": "healthDie",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Set by your starting class (for example 8 for a D8)."
+      },
+      "libraryNodeId": "C4fACoPrFMxpEFtrh",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 10,
+      "right": 11
+    },
+    {
+      "_id": "swmrPvNyJFCBDXetj",
+      "type": "attribute",
+      "tags": [],
+      "name": "Stamina Die",
+      "parentId": "gAa52bS77tJMummQy",
+      "variableName": "staminaDie",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Set by your starting class (for example 12 for a D12)."
+      },
+      "libraryNodeId": "8D3hANyFPJieTpzcX",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 12,
+      "right": 13
+    },
+    {
+      "_id": "NkYy4uFxv9v6SXzCR",
+      "type": "attribute",
+      "tags": [],
+      "name": "True Max HP",
+      "parentId": "gAa52bS77tJMummQy",
+      "variableName": "trueMaxHp",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "25 + healthDie + vitality.modifier * level"
+      },
+      "libraryNodeId": "bNDtQQHrji46rica4",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 14,
+      "right": 15
+    },
+    {
+      "_id": "Hqp8GwA9EXTnXSQHS",
+      "type": "attribute",
+      "tags": [],
+      "name": "True Max STA",
+      "parentId": "gAa52bS77tJMummQy",
+      "variableName": "trueMaxSTA",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "30 + staminaDie + (vitality.modifier + athletics.modifier) * level"
+      },
+      "libraryNodeId": "yyB8Qx6uZn5Ah5cMb",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 16,
+      "right": 17
+    },
+    {
+      "_id": "zjCkzyGTQWuWW4C3S",
+      "type": "attribute",
+      "tags": [],
+      "name": "Rolled HP",
+      "parentId": "gAa52bS77tJMummQy",
+      "variableName": "rolledHP",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Add each health-die roll here when you level up (one per level after the first, rerolling 1s), on the die of the class you took that level in."
+      },
+      "ignoreUpperLimit": true,
+      "libraryNodeId": "XRJe3Cvdn3yBCN8bh",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 18,
+      "right": 21
+    },
+    {
+      "_id": "CghZBaui3tdrmMgQi",
+      "type": "effect",
+      "tags": [],
+      "name": "Rolled Hit Points",
+      "parentId": "zjCkzyGTQWuWW4C3S",
+      "operation": "add",
+      "amount": {
+        "calculation": "rolledHP"
+      },
+      "stats": [
+        "trueMaxHp"
+      ],
+      "libraryNodeId": "hhjFxfwLico2B49bT",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 19,
+      "right": 20
+    },
+    {
+      "_id": "DADx6RpHE89cN5P37",
+      "type": "attribute",
+      "tags": [],
+      "name": "Rolled STA",
+      "parentId": "gAa52bS77tJMummQy",
+      "variableName": "rolledSTA",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Add each stamina-die roll here when you level up (one per level after the first, rerolling 1s)."
+      },
+      "ignoreUpperLimit": true,
+      "libraryNodeId": "dL6iLtpfDcNXM6Njb",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 22,
+      "right": 25
+    },
+    {
+      "_id": "mXYDDfKcviCLzJS9R",
+      "type": "effect",
+      "tags": [],
+      "name": "Rolled Stamina Points",
+      "parentId": "DADx6RpHE89cN5P37",
+      "operation": "add",
+      "amount": {
+        "calculation": "rolledSTA"
+      },
+      "stats": [
+        "trueMaxSTA"
+      ],
+      "libraryNodeId": "2Laj9b8JyZoxmEaLc",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 23,
+      "right": 24
+    },
+    {
+      "_id": "rset4SrQjSMNm9dNM",
+      "type": "attribute",
+      "tags": [],
+      "name": "Max HP Damage Reduction",
+      "parentId": "gAa52bS77tJMummQy",
+      "variableName": "maxHpDamageReduction",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Mortality lost per blow is reduced by this much."
+      },
+      "libraryNodeId": "EqopKZaW626sFJ8Nz",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 26,
+      "right": 27
+    },
+    {
+      "_id": "3zThjb34cYQeafJM7",
+      "type": "folder",
+      "tags": [],
+      "name": "Long and Short Rests",
+      "parentId": "GFdegqYzCZTqoxrCL",
+      "libraryNodeId": "Rnb52hcafcrNitc9N",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 29,
+      "right": 44
+    },
+    {
+      "_id": "Gkg2s5kjSpwveaqLa",
+      "type": "trigger",
+      "tags": [],
+      "name": "Short Rest",
+      "parentId": "3zThjb34cYQeafJM7",
+      "event": "shortRest",
+      "timing": "after",
+      "silent": true,
+      "libraryNodeId": "txrWtRnbk5j6mgovz",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 30,
+      "right": 37
+    },
+    {
+      "_id": "pgsvneBdT7vMrYZf2",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "Gkg2s5kjSpwveaqLa",
+      "target": "self",
+      "stat": "hitPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "-max(level + 2 * vitality.modifier, 0)"
+      },
+      "libraryNodeId": "oTvk6ET9GHLBYpDs3",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 31,
+      "right": 32
+    },
+    {
+      "_id": "5BnfzKk55ffkoe3Fh",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "Gkg2s5kjSpwveaqLa",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "-max(level * (athletics.modifier + vitality.modifier), 0)"
+      },
+      "libraryNodeId": "oQ7YeDhzDvqHCYwhn",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 33,
+      "right": 34
+    },
+    {
+      "_id": "myo3uAjWMqZJhQB8R",
+      "type": "note",
+      "tags": [],
+      "parentId": "Gkg2s5kjSpwveaqLa",
+      "summary": {
+        "text": "You have regained {max(level + 2 * vitality.modifier, 0)} HP and {max(level * (athletics.modifier + vitality.modifier), 0)} Stamina"
+      },
+      "libraryNodeId": "8SzeY7DbZCsHRChWf",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 35,
+      "right": 36
+    },
+    {
+      "_id": "vKY34dsoCxjE3Wk4P",
+      "type": "trigger",
+      "tags": [],
+      "name": "Long Rest",
+      "parentId": "3zThjb34cYQeafJM7",
+      "event": "longRest",
+      "timing": "before",
+      "silent": true,
+      "libraryNodeId": "prazbQiiTuc6ezuhQ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 38,
+      "right": 43
+    },
+    {
+      "_id": "cqzmvTfr4WgTzzq35",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "vKY34dsoCxjE3Wk4P",
+      "target": "self",
+      "stat": "mortality",
+      "operation": "increment",
+      "amount": {
+        "calculation": "-max(floor(level / 2) + vitality.modifier, 3)"
+      },
+      "libraryNodeId": "QHg9v2hmD6Tk56gAD",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 39,
+      "right": 40
+    },
+    {
+      "_id": "oBNaydALu5c55TsrM",
+      "type": "note",
+      "tags": [],
+      "parentId": "vKY34dsoCxjE3Wk4P",
+      "summary": {
+        "text": "You have regained {max(floor(level / 2) + vitality.modifier, 3)} Mortality"
+      },
+      "libraryNodeId": "2zaMbLwwf9GtdNspx",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 41,
+      "right": 42
+    },
+    {
+      "_id": "qpXKT5guv7DAEwr2E",
+      "type": "toggle",
+      "tags": [],
+      "name": "Unconscious",
+      "parentId": "GFdegqYzCZTqoxrCL",
+      "variableName": "unconscious",
+      "condition": {
+        "calculation": "hitPoints.value <= 0"
+      },
+      "libraryNodeId": "JBPTNhESTLNeiBkQL",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 45,
+      "right": 56
+    },
+    {
+      "_id": "gygtAdTk2MMiPKCxL",
+      "type": "folder",
+      "tags": [],
+      "name": "You are unconscious",
+      "parentId": "qpXKT5guv7DAEwr2E",
+      "description": {
+        "text": "An ally can stabilise you with a major action and something to stabilise with, such as bandages. Until then you lose 4 Mortality and 4 HP at the start of each turn."
+      },
+      "libraryNodeId": "SwK96HxbF2D8fgBPu",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 46,
+      "right": 47
+    },
+    {
+      "_id": "5xvST3b5X38pKT6Tk",
+      "type": "trigger",
+      "tags": [],
+      "name": "Dying",
+      "parentId": "qpXKT5guv7DAEwr2E",
+      "event": "turnStart",
+      "timing": "after",
+      "libraryNodeId": "QSveTd5LLD5R6qQDP",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 48,
+      "right": 55
+    },
+    {
+      "_id": "EgtKT5r9eQdK22GXg",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "5xvST3b5X38pKT6Tk",
+      "target": "self",
+      "stat": "mortality",
+      "operation": "increment",
+      "amount": {
+        "calculation": "4"
+      },
+      "libraryNodeId": "onbmXFrEnpe4L6wiD",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 49,
+      "right": 50
+    },
+    {
+      "_id": "Dai8L2NCnm8bRARtd",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "5xvST3b5X38pKT6Tk",
+      "target": "self",
+      "stat": "hitPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "4"
+      },
+      "libraryNodeId": "ChRNPGnYrDyEogbto",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 51,
+      "right": 52
+    },
+    {
+      "_id": "uNFJe8sPk5mN8EMdS",
+      "type": "note",
+      "tags": [],
+      "parentId": "5xvST3b5X38pKT6Tk",
+      "summary": {
+        "text": "Dying: −4 Mortality and −4 HP."
+      },
+      "libraryNodeId": "QEqo87rzqtJGB3hJi",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 53,
+      "right": 54
+    },
+    {
+      "_id": "m6qcyHmDsa8nMT7cA",
+      "type": "trigger",
+      "tags": [],
+      "name": "Falling Unconscious",
+      "parentId": "GFdegqYzCZTqoxrCL",
+      "event": "damageProperty",
+      "timing": "after",
+      "condition": {
+        "calculation": "hitPoints.value <= 0 && hitPoints.value + ~damage.value > 0"
+      },
+      "targetTags": [
+        "hitPoints"
+      ],
+      "libraryNodeId": "pHv2xphkdC4HFbYXF",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 57,
+      "right": 64
+    },
+    {
+      "_id": "YMKyQjGAsBBGaGny3",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "m6qcyHmDsa8nMT7cA",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "25 + 2 * level"
+      },
+      "libraryNodeId": "YX36Aycq8ousnS2BJ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 58,
+      "right": 59
+    },
+    {
+      "_id": "hjJhM9QdsmtSaAZk8",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "m6qcyHmDsa8nMT7cA",
+      "target": "self",
+      "stat": "mortality",
+      "operation": "increment",
+      "amount": {
+        "calculation": "10 + floor(level / 2)"
+      },
+      "libraryNodeId": "aGHq83PFCjCBQvyps",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 60,
+      "right": 61
+    },
+    {
+      "_id": "wLCehimxuY8eee5J6",
+      "type": "note",
+      "tags": [],
+      "parentId": "m6qcyHmDsa8nMT7cA",
+      "summary": {
+        "text": "You fall unconscious: −{25 + 2 * level} Stamina and −{10 + floor(level / 2)} Mortality."
+      },
+      "libraryNodeId": "iFvvPnLTsWNpBwQHC",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 62,
+      "right": 63
+    },
+    {
+      "_id": "GKZ2sNW4BxGe8Fj9f",
+      "type": "folder",
+      "tags": [],
+      "name": "Stats, Modifiers and Saves",
+      "parentId": "GFdegqYzCZTqoxrCL",
+      "libraryNodeId": "Y7r22hZtsrnKwJ2Xm",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 65,
+      "right": 102
+    },
+    {
+      "_id": "xAiWJvjWL85Gset54",
+      "type": "pointBuy",
+      "tags": [],
+      "name": "Base Stat Selection",
+      "parentId": "GKZ2sNW4BxGe8Fj9f",
+      "min": {
+        "calculation": "2"
+      },
+      "max": {
+        "calculation": "12"
+      },
+      "values": [
+        {
+          "_id": "yEBExuJndGbf4G8ff",
+          "name": "Athletics",
+          "variableName": "athletics",
+          "value": 9
+        },
+        {
+          "_id": "h3ZcijBHB4AGsuhKP",
+          "name": "Agility",
+          "variableName": "agility",
+          "value": 7
+        },
+        {
+          "_id": "9yy55L4mehj7YeWAA",
+          "name": "Vitality",
+          "variableName": "vitality",
+          "value": 6
+        },
+        {
+          "_id": "3f3odEwGLjCbqbCiF",
+          "name": "Weapon Mastery",
+          "variableName": "weaponMastery",
+          "value": 11
+        },
+        {
+          "_id": "YbqwziDhhzH59WJio",
+          "name": "Intelligence",
+          "variableName": "intelligence",
+          "value": 7
+        },
+        {
+          "_id": "A7wjq527YLheGooQH",
+          "name": "Wisdom",
+          "variableName": "wisdom",
+          "value": 9
+        },
+        {
+          "_id": "Ak5qjjndkb33RbYjt",
+          "name": "Charisma",
+          "variableName": "charisma",
+          "value": 6
+        },
+        {
+          "_id": "ACwh438BHT5woakhY",
+          "name": "Spell Casting Ability",
+          "variableName": "spellCastingAbility",
+          "value": 8
+        }
+      ],
+      "libraryNodeId": "YQmvFJREhi6wH4CLQ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 66,
+      "right": 67
+    },
+    {
+      "_id": "3YfAogbdGJjwEq3am",
+      "type": "attribute",
+      "tags": [
+        "physicalStat"
+      ],
+      "name": "Athletics",
+      "parentId": "GKZ2sNW4BxGe8Fj9f",
+      "variableName": "athletics",
+      "attributeType": "ability",
+      "libraryNodeId": "icmQ68ztRJftdb7wE",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 68,
+      "right": 69
+    },
+    {
+      "_id": "pJAheYdfgPFej2ww3",
+      "type": "attribute",
+      "tags": [
+        "physicalStat"
+      ],
+      "name": "Agility",
+      "parentId": "GKZ2sNW4BxGe8Fj9f",
+      "variableName": "agility",
+      "attributeType": "ability",
+      "libraryNodeId": "fB8t9GfAGimRcWQg4",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 70,
+      "right": 71
+    },
+    {
+      "_id": "MQqxZMxG9vpnA26AY",
+      "type": "attribute",
+      "tags": [
+        "physicalStat"
+      ],
+      "name": "Vitality",
+      "parentId": "GKZ2sNW4BxGe8Fj9f",
+      "variableName": "vitality",
+      "attributeType": "ability",
+      "libraryNodeId": "YKRk524gDFxBuzo9C",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 72,
+      "right": 73
+    },
+    {
+      "_id": "DgeTdM6Ld6yvnDJkd",
+      "type": "attribute",
+      "tags": [
+        "physicalStat"
+      ],
+      "name": "Weapon Mastery",
+      "parentId": "GKZ2sNW4BxGe8Fj9f",
+      "variableName": "weaponMastery",
+      "attributeType": "ability",
+      "libraryNodeId": "vj2TiMwr4cofso38D",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 74,
+      "right": 75
+    },
+    {
+      "_id": "pC4cod78puWnqDxgi",
+      "type": "attribute",
+      "tags": [
+        "mentalStat"
+      ],
+      "name": "Intelligence",
+      "parentId": "GKZ2sNW4BxGe8Fj9f",
+      "variableName": "intelligence",
+      "attributeType": "ability",
+      "libraryNodeId": "qqqfW74hsxosdng2A",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 76,
+      "right": 77
+    },
+    {
+      "_id": "bM9XYk53Gp9KRRGRL",
+      "type": "attribute",
+      "tags": [
+        "mentalStat"
+      ],
+      "name": "Wisdom",
+      "parentId": "GKZ2sNW4BxGe8Fj9f",
+      "variableName": "wisdom",
+      "attributeType": "ability",
+      "libraryNodeId": "A38nXDmJJhPBSFKF6",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 78,
+      "right": 79
+    },
+    {
+      "_id": "ayxzNoDKvfeSmQXCc",
+      "type": "attribute",
+      "tags": [
+        "mentalStat"
+      ],
+      "name": "Charisma",
+      "parentId": "GKZ2sNW4BxGe8Fj9f",
+      "variableName": "charisma",
+      "attributeType": "ability",
+      "libraryNodeId": "HuwCrBoZoPPPjA6XR",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 80,
+      "right": 81
+    },
+    {
+      "_id": "fdqW6at9m29EXJep4",
+      "type": "attribute",
+      "tags": [
+        "mentalStat"
+      ],
+      "name": "Spell Casting Ability",
+      "parentId": "GKZ2sNW4BxGe8Fj9f",
+      "variableName": "spellCastingAbility",
+      "attributeType": "ability",
+      "libraryNodeId": "yTZG4Wdus78bmMoag",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 82,
+      "right": 83
+    },
+    {
+      "_id": "qfue8CmgokHDC5vuh",
+      "type": "folder",
+      "tags": [],
+      "name": "Saving Throws",
+      "parentId": "GKZ2sNW4BxGe8Fj9f",
+      "libraryNodeId": "bc8affHHjnC2sLjeL",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 84,
+      "right": 101
+    },
+    {
+      "_id": "uHvbJGadp3n2LqPBR",
+      "type": "skill",
+      "tags": [],
+      "name": "Athletics Save",
+      "parentId": "qfue8CmgokHDC5vuh",
+      "variableName": "athleticsSave",
+      "ability": "athletics",
+      "skillType": "save",
+      "libraryNodeId": "x6xsmjEroGg7m9Qwu",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 85,
+      "right": 86
+    },
+    {
+      "_id": "JYAyEcvpdn3iAj8yd",
+      "type": "skill",
+      "tags": [],
+      "name": "Agility Save",
+      "parentId": "qfue8CmgokHDC5vuh",
+      "variableName": "agilitySave",
+      "ability": "agility",
+      "skillType": "save",
+      "libraryNodeId": "kW7f8wfxx2wfkijAS",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 87,
+      "right": 88
+    },
+    {
+      "_id": "ESCcadsBD6ZTHwBpu",
+      "type": "skill",
+      "tags": [],
+      "name": "Vitality Save",
+      "parentId": "qfue8CmgokHDC5vuh",
+      "variableName": "vitalitySave",
+      "ability": "vitality",
+      "skillType": "save",
+      "libraryNodeId": "o2zNnCpSHBpyLzYeE",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 89,
+      "right": 90
+    },
+    {
+      "_id": "kcptgrHniXPjpt6J9",
+      "type": "skill",
+      "tags": [],
+      "name": "Weapon Mastery Save",
+      "parentId": "qfue8CmgokHDC5vuh",
+      "variableName": "weaponMasterySave",
+      "ability": "weaponMastery",
+      "skillType": "save",
+      "libraryNodeId": "Y3i4gFsRNXk9mfyiB",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 91,
+      "right": 92
+    },
+    {
+      "_id": "RsnriTHtGLZzLZpYq",
+      "type": "skill",
+      "tags": [],
+      "name": "Intelligence Save",
+      "parentId": "qfue8CmgokHDC5vuh",
+      "variableName": "intelligenceSave",
+      "ability": "intelligence",
+      "skillType": "save",
+      "libraryNodeId": "cBtoKfotcWmgd65x9",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 93,
+      "right": 94
+    },
+    {
+      "_id": "aksvDL3tc4jyXDRfs",
+      "type": "skill",
+      "tags": [],
+      "name": "Wisdom Save",
+      "parentId": "qfue8CmgokHDC5vuh",
+      "variableName": "wisdomSave",
+      "ability": "wisdom",
+      "skillType": "save",
+      "libraryNodeId": "JkweecuxzPme6b4FY",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 95,
+      "right": 96
+    },
+    {
+      "_id": "EtiZkAXGxkkeQReff",
+      "type": "skill",
+      "tags": [],
+      "name": "Charisma Save",
+      "parentId": "qfue8CmgokHDC5vuh",
+      "variableName": "charismaSave",
+      "ability": "charisma",
+      "skillType": "save",
+      "libraryNodeId": "DuzXmnTPquz9qbC8P",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 97,
+      "right": 98
+    },
+    {
+      "_id": "sLPqRKH4A6JvLjCTk",
+      "type": "skill",
+      "tags": [],
+      "name": "Spell Casting Ability Save",
+      "parentId": "qfue8CmgokHDC5vuh",
+      "variableName": "spellCastingAbilitySave",
+      "ability": "spellCastingAbility",
+      "skillType": "save",
+      "libraryNodeId": "32kGskXPKZdJicmfC",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 99,
+      "right": 100
+    },
+    {
+      "_id": "vRWm4bDS9ykxRtznN",
+      "type": "folder",
+      "tags": [],
+      "name": "Combat",
+      "parentId": "GFdegqYzCZTqoxrCL",
+      "libraryNodeId": "xWogZ3wPipfw3AoCF",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 103,
+      "right": 124
+    },
+    {
+      "_id": "RcCbZRWQ9qyS2WTKq",
+      "type": "attribute",
+      "tags": [],
+      "name": "Action Points",
+      "parentId": "vRWm4bDS9ykxRtznN",
+      "variableName": "actionPoints",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "3"
+      },
+      "description": {
+        "text": "Refills at the start of your turn. Unspent points carry past the end of your turn as reactions. Classes add +1s."
+      },
+      "reset": "turnStart",
+      "libraryNodeId": "eaeB8hkaetB2FjH7j",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 104,
+      "right": 105
+    },
+    {
+      "_id": "fogiHuLFx8Hf6LLdj",
+      "type": "attribute",
+      "tags": [],
+      "name": "Speed",
+      "parentId": "vRWm4bDS9ykxRtznN",
+      "variableName": "speed",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "5 + floor(athletics.modifier / 2)"
+      },
+      "libraryNodeId": "3kcrQqGBKi7mJMtC9",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 106,
+      "right": 107
+    },
+    {
+      "_id": "mD4pvcXSuEFb6TzmA",
+      "type": "attribute",
+      "tags": [],
+      "name": "Initiative Bonus",
+      "parentId": "vRWm4bDS9ykxRtznN",
+      "variableName": "initiative",
+      "attributeType": "modifier",
+      "baseValue": {
+        "calculation": "agility.modifier + wisdom.modifier"
+      },
+      "libraryNodeId": "wMdY5TX2eKDWo3BkL",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 108,
+      "right": 109
+    },
+    {
+      "_id": "bQkGwqPWJuDh4neRd",
+      "type": "attribute",
+      "tags": [],
+      "name": "Hit Bonus",
+      "parentId": "vRWm4bDS9ykxRtznN",
+      "variableName": "toHit",
+      "attributeType": "modifier",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Added to every attack roll."
+      },
+      "libraryNodeId": "eivMHYHu54g5wPFQs",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 110,
+      "right": 111
+    },
+    {
+      "_id": "2LzsAT6okzYpYCtEn",
+      "type": "attribute",
+      "tags": [],
+      "name": "Crit Chance",
+      "parentId": "vRWm4bDS9ykxRtznN",
+      "variableName": "critChance",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Each point lowers your crit target by 1 from 20."
+      },
+      "libraryNodeId": "B3JJxn2tfryztmn47",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 112,
+      "right": 113
+    },
+    {
+      "_id": "yS6MBsT684zXmeAK7",
+      "type": "attribute",
+      "tags": [],
+      "name": "Attack Stamina Surcharge",
+      "parentId": "vRWm4bDS9ykxRtznN",
+      "variableName": "attackStaminaSurcharge",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Added to the stamina cost of every weapon attack."
+      },
+      "libraryNodeId": "KSoc8PwQMEenunxK7",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 114,
+      "right": 115
+    },
+    {
+      "_id": "gXXn4F8iopHdNAsGG",
+      "type": "folder",
+      "tags": [],
+      "name": "Spellcasting",
+      "parentId": "vRWm4bDS9ykxRtznN",
+      "libraryNodeId": "4T9bs8YmJoL2yXii5",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 116,
+      "right": 121
+    },
+    {
+      "_id": "QgPSPFWQWCgCqASLX",
+      "type": "attribute",
+      "tags": [],
+      "name": "Spell Casting Modifier",
+      "parentId": "gXXn4F8iopHdNAsGG",
+      "variableName": "scm",
+      "attributeType": "modifier",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Set by your class (for example to wisdom.modifier)."
+      },
+      "libraryNodeId": "cmcSod5Mh2dNezZeP",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 117,
+      "right": 118
+    },
+    {
+      "_id": "8gSHR9R4KJ4LYz4xz",
+      "type": "attribute",
+      "tags": [],
+      "name": "Spell Save DC",
+      "parentId": "gXXn4F8iopHdNAsGG",
+      "variableName": "spellSaveDC",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "10 + scm"
+      },
+      "libraryNodeId": "zW2zzeobJSWPzBhiB",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 119,
+      "right": 120
+    },
+    {
+      "_id": "aXKmnNkTH67a5Nkbo",
+      "type": "attribute",
+      "tags": [],
+      "name": "Mounted",
+      "parentId": "vRWm4bDS9ykxRtznN",
+      "variableName": "mounted",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "1 while the Mounted buff is on."
+      },
+      "libraryNodeId": "QHC9tSXSTDzYsHpuu",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 122,
+      "right": 123
+    },
+    {
+      "_id": "heZkBMvGq5hGYFzni",
+      "type": "folder",
+      "tags": [],
+      "name": "Defensive Stats",
+      "parentId": "GFdegqYzCZTqoxrCL",
+      "libraryNodeId": "Tp9uopvtQEcFwBFQW",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 125,
+      "right": 144
+    },
+    {
+      "_id": "bp8LnNRC2ryFRoGhy",
+      "type": "attribute",
+      "tags": [],
+      "name": "Empty Hands",
+      "parentId": "heZkBMvGq5hGYFzni",
+      "variableName": "emptyHands",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "max(hands - handsUsed, 0)"
+      },
+      "libraryNodeId": "6fGeCDpCXg9wvDoNG",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 126,
+      "right": 127
+    },
+    {
+      "_id": "nKHvMxWX9T2HTyvxi",
+      "type": "attribute",
+      "tags": [],
+      "name": "Evasion",
+      "parentId": "heZkBMvGq5hGYFzni",
+      "variableName": "evasion",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "4 + agility.modifier + 2 * emptyHands"
+      },
+      "libraryNodeId": "nxrZLeSQ268D7KPvL",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 128,
+      "right": 129
+    },
+    {
+      "_id": "n9ERezZmqHiukKJfq",
+      "type": "attribute",
+      "tags": [],
+      "name": "Parry Ability Modifier",
+      "parentId": "heZkBMvGq5hGYFzni",
+      "variableName": "parryAbilityMod",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "weaponMastery.modifier"
+      },
+      "libraryNodeId": "zfiRKRopcL8Bz6Yuv",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 130,
+      "right": 131
+    },
+    {
+      "_id": "trr8yrDZGFhwRfvEa",
+      "type": "attribute",
+      "tags": [],
+      "name": "Parry Weapons Held",
+      "parentId": "heZkBMvGq5hGYFzni",
+      "variableName": "parryWeaponsHeld",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "aYEbsykYXZ2bbft4z",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 132,
+      "right": 133
+    },
+    {
+      "_id": "dJnuf453mk49cFDWk",
+      "type": "attribute",
+      "tags": [],
+      "name": "Can Parry",
+      "parentId": "heZkBMvGq5hGYFzni",
+      "variableName": "canParry",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "kG2cwc9jf4KZ9ATsK",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 134,
+      "right": 135
+    },
+    {
+      "_id": "CHZcszwuvZEncM3gz",
+      "type": "attribute",
+      "tags": [],
+      "name": "Parry",
+      "parentId": "heZkBMvGq5hGYFzni",
+      "variableName": "parry",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "evasion + (parryWeaponsHeld > 0 ? parryAbilityMod : 0)"
+      },
+      "libraryNodeId": "zLYXfPaQcz2AZZmSc",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 136,
+      "right": 137
+    },
+    {
+      "_id": "sigWL4XXNRG9XQTzT",
+      "type": "attribute",
+      "tags": [],
+      "name": "Partial Parry",
+      "parentId": "heZkBMvGq5hGYFzni",
+      "variableName": "partialParry",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "parry"
+      },
+      "libraryNodeId": "AeQFG6Dx2E5fdJKoQ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 138,
+      "right": 139
+    },
+    {
+      "_id": "yQ4yovkDX3WfmcHzF",
+      "type": "toggle",
+      "tags": [],
+      "name": "No Parry Stat",
+      "parentId": "heZkBMvGq5hGYFzni",
+      "condition": {
+        "calculation": "canParry == 0"
+      },
+      "libraryNodeId": "DNJkriJDFZ2rEFCzi",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 140,
+      "right": 143
+    },
+    {
+      "_id": "vZe9QqtEHqw78gjKD",
+      "type": "folder",
+      "tags": [],
+      "name": "No parry stat",
+      "parentId": "yQ4yovkDX3WfmcHzF",
+      "description": {
+        "text": "You have no parry stat: attacks that clear your Evasion go straight to Partial Parry."
+      },
+      "libraryNodeId": "H2tKmCxFMu55QYzWE",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 141,
+      "right": 142
+    },
+    {
+      "_id": "qRcvv49v32rS3XTWY",
+      "type": "attribute",
+      "tags": [],
+      "name": "Prepared",
+      "parentId": "GFdegqYzCZTqoxrCL",
+      "variableName": "prepareStacks",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "max(floor(weaponMastery.modifier / 2), 0)"
+      },
+      "description": {
+        "text": "Prepare actions left this turn."
+      },
+      "reset": "turnStart",
+      "libraryNodeId": "jvDKxGRwzebsuiz7j",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 145,
+      "right": 148
+    },
+    {
+      "_id": "CuTa8tLT5YWrjtXTf",
+      "type": "effect",
+      "tags": [],
+      "name": "Prepared",
+      "parentId": "qRcvv49v32rS3XTWY",
+      "operation": "add",
+      "amount": {
+        "calculation": "2 * (prepareStacks.total - prepareStacks.value)"
+      },
+      "stats": [
+        "parry"
+      ],
+      "libraryNodeId": "TbXX3wvt43zojS22R",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 146,
+      "right": 147
+    },
+    {
+      "_id": "vGEtv9Pz3ab347FAk",
+      "type": "folder",
+      "tags": [],
+      "name": "General Actions",
+      "parentId": "GFdegqYzCZTqoxrCL",
+      "libraryNodeId": "neDib8gntxzD9Hp8L",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 149,
+      "right": 162
+    },
+    {
+      "_id": "Ysmi2S8tfYzJGbCxQ",
+      "type": "action",
+      "tags": [],
+      "name": "Move",
+      "parentId": "vGEtv9Pz3ab347FAk",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [
+          {
+            "_id": "rZ68szaQycspMJ6ju",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "1"
+            }
+          }
+        ],
+        "conditions": []
+      },
+      "summary": {
+        "text": "Move up to {speed} hexes."
+      },
+      "uses": {
+        "calculation": "3"
+      },
+      "reset": "turnStart",
+      "libraryNodeId": "Qxx643nT4C72b3Q5m",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 150,
+      "right": 151
+    },
+    {
+      "_id": "YCZyuNbPEJYrqXLfk",
+      "type": "action",
+      "tags": [],
+      "name": "Disengage",
+      "parentId": "vGEtv9Pz3ab347FAk",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [
+          {
+            "_id": "46dfZr3KEYYfQYP8K",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "1"
+            }
+          }
+        ],
+        "conditions": []
+      },
+      "summary": {
+        "text": "+3 Evasion against opportunity attacks for this move."
+      },
+      "libraryNodeId": "W9bSJsE8xXMepQqhP",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 152,
+      "right": 153
+    },
+    {
+      "_id": "x4rJNetTX9jThX4c3",
+      "type": "action",
+      "tags": [],
+      "name": "Prepare",
+      "parentId": "vGEtv9Pz3ab347FAk",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [
+          {
+            "_id": "JTxysmo4fMvN9xdxj",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "1"
+            }
+          },
+          {
+            "_id": "BfochqdkPWReeLq2t",
+            "variableName": "prepareStacks",
+            "quantity": {
+              "calculation": "1"
+            }
+          }
+        ],
+        "conditions": []
+      },
+      "summary": {
+        "text": "+2 Parry and Partial Parry until your next turn."
+      },
+      "libraryNodeId": "PDGbNRZAxABu3vzJt",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 154,
+      "right": 155
+    },
+    {
+      "_id": "aEAPDL2AvDHJLH48Z",
+      "type": "action",
+      "tags": [],
+      "name": "Draw or Stow",
+      "parentId": "vGEtv9Pz3ab347FAk",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [
+          {
+            "_id": "G7XgCuP4tjpELYRoQ",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "1"
+            }
+          }
+        ],
+        "conditions": []
+      },
+      "summary": {
+        "text": "Draw or stow one weapon or shield, then flip its equip switch."
+      },
+      "libraryNodeId": "ksd46FALvLR7n2a6T",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 156,
+      "right": 157
+    },
+    {
+      "_id": "kozLoLcbui3WEdbFk",
+      "type": "action",
+      "tags": [],
+      "name": "Control",
+      "parentId": "vGEtv9Pz3ab347FAk",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [
+          {
+            "_id": "uReneeoermm9BJP8o",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "1"
+            }
+          }
+        ],
+        "conditions": []
+      },
+      "summary": {
+        "text": "Contested Weapon Mastery check. On a success the target's action count drops by 1, and if your next action attacks it or moves, it can't opportunity attack you. Up to 2 allies attacking it may attack twice, the second for 1 action less."
+      },
+      "libraryNodeId": "c3mgpgEL2f6enj9Zj",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 158,
+      "right": 159
+    },
+    {
+      "_id": "sJ3CcQmmqcNnDq82T",
+      "type": "action",
+      "tags": [],
+      "name": "Dual-Wield Follow-up",
+      "parentId": "vGEtv9Pz3ab347FAk",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [],
+        "conditions": [
+          {
+            "_id": "JJHmo84KriefpSZKz",
+            "condition": {
+              "calculation": "weaponsHeld >= 2"
+            },
+            "conditionNote": "You need two weapons in hand."
+          }
+        ]
+      },
+      "summary": {
+        "text": "Attack with your second weapon as a minor action, its cost reduced by 1 (minimum 1). Until the start of your next turn, enemies with melee weapons have +3 to hit you, unless you succeeded a Control action against them."
+      },
+      "libraryNodeId": "GZ64JcHfjDeus9dYS",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 160,
+      "right": 161
+    },
+    {
+      "_id": "TJEwXzgensochuuAF",
+      "type": "folder",
+      "tags": [],
+      "name": "Wielding",
+      "parentId": "GFdegqYzCZTqoxrCL",
+      "libraryNodeId": "i4ohpQwPLZDYysZFy",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 163,
+      "right": 182
+    },
+    {
+      "_id": "dWjFiQfBpkX9TQRQN",
+      "type": "attribute",
+      "tags": [],
+      "name": "Hands",
+      "parentId": "TJEwXzgensochuuAF",
+      "variableName": "hands",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "2"
+      },
+      "libraryNodeId": "BQbCvNFckZptJZTSW",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 164,
+      "right": 165
+    },
+    {
+      "_id": "7FEJhRFEFLbSg6XKK",
+      "type": "attribute",
+      "tags": [],
+      "name": "Hands Used",
+      "parentId": "TJEwXzgensochuuAF",
+      "variableName": "handsUsed",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "Fo7tq4StnAPwDdk8w",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 166,
+      "right": 167
+    },
+    {
+      "_id": "PnCiDiKGNC8kNTvqs",
+      "type": "attribute",
+      "tags": [],
+      "name": "Weapons Held",
+      "parentId": "TJEwXzgensochuuAF",
+      "variableName": "weaponsHeld",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "X5rHwZRWqENAbtnkM",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 168,
+      "right": 169
+    },
+    {
+      "_id": "6CqjruWThpdzNjY9v",
+      "type": "attribute",
+      "tags": [],
+      "name": "Light Weapons Held",
+      "parentId": "TJEwXzgensochuuAF",
+      "variableName": "lightWeaponsHeld",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "FdAgRrd2quxGnphvL",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 170,
+      "right": 171
+    },
+    {
+      "_id": "u5dDGNydsfANfZ8J3",
+      "type": "attribute",
+      "tags": [],
+      "name": "Body Armour Worn",
+      "parentId": "TJEwXzgensochuuAF",
+      "variableName": "bodyArmourWorn",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "zhg8fRNpRPki46dwZ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 172,
+      "right": 173
+    },
+    {
+      "_id": "aK7q5rofnKepTv5Sm",
+      "type": "toggle",
+      "tags": [],
+      "name": "Too Many Hands",
+      "parentId": "TJEwXzgensochuuAF",
+      "condition": {
+        "calculation": "handsUsed > hands"
+      },
+      "libraryNodeId": "zqsJx9nhFTp436hWv",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 174,
+      "right": 177
+    },
+    {
+      "_id": "2W6nLbiuuTsvcrKyL",
+      "type": "folder",
+      "tags": [],
+      "name": "Too many hands",
+      "parentId": "aK7q5rofnKepTv5Sm",
+      "description": {
+        "text": "You are holding more than you have hands for."
+      },
+      "libraryNodeId": "icZurHCHhxkGxkbbP",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 175,
+      "right": 176
+    },
+    {
+      "_id": "qNYdRebsX2NRDoznn",
+      "type": "toggle",
+      "tags": [],
+      "name": "Too Much Armour",
+      "parentId": "TJEwXzgensochuuAF",
+      "condition": {
+        "calculation": "bodyArmourWorn > 1"
+      },
+      "libraryNodeId": "9bajZpcgDDm7NAPce",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 178,
+      "right": 181
+    },
+    {
+      "_id": "JC3WD8GxoP5M5ArbP",
+      "type": "folder",
+      "tags": [],
+      "name": "Too much armour",
+      "parentId": "qNYdRebsX2NRDoznn",
+      "description": {
+        "text": "You are wearing more than one body armour."
+      },
+      "libraryNodeId": "Ha7JZwbd7Hgb8tHYu",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 179,
+      "right": 180
+    },
+    {
+      "_id": "KtEhpK5oXGkmYmYzG",
+      "type": "folder",
+      "tags": [],
+      "name": "Damage Engine",
+      "parentId": "GFdegqYzCZTqoxrCL",
+      "description": {
+        "text": "Enter the damage in Incoming Damage, then press the button for what happened."
+      },
+      "libraryNodeId": "cACG7m3Khayft5mzu",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 183,
+      "right": 260
+    },
+    {
+      "_id": "ugsbB26QLFzvaXx5Q",
+      "type": "attribute",
+      "tags": [],
+      "name": "Incoming Damage",
+      "parentId": "KtEhpK5oXGkmYmYzG",
+      "variableName": "incomingDamage",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "ignoreUpperLimit": true,
+      "libraryNodeId": "dXDRfuyXERT5d8afc",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 184,
+      "right": 185
+    },
+    {
+      "_id": "7AXsAQkZ77fR5fwC7",
+      "type": "attribute",
+      "tags": [],
+      "name": "Parry Stamina Reduction",
+      "parentId": "KtEhpK5oXGkmYmYzG",
+      "variableName": "parryStaminaReduction",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "yXntXRhNxhrX8CFLh",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 186,
+      "right": 187
+    },
+    {
+      "_id": "5d9JJaW25wYncHpSx",
+      "type": "attribute",
+      "tags": [],
+      "name": "Parry Stamina Floor",
+      "parentId": "KtEhpK5oXGkmYmYzG",
+      "variableName": "parryStaminaFloor",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "uR42n877Er6JMhJQg",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 188,
+      "right": 189
+    },
+    {
+      "_id": "6i3MjsGuA6LybQnjb",
+      "type": "attribute",
+      "tags": [],
+      "name": "Partial Parry HP Reduction",
+      "parentId": "KtEhpK5oXGkmYmYzG",
+      "variableName": "partialParryHpReduction",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "KgRDDtEXuXj43L5RH",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 190,
+      "right": 191
+    },
+    {
+      "_id": "RzHtPe28hcEDeYC4v",
+      "type": "attribute",
+      "tags": [],
+      "name": "HP Damage Reduction",
+      "parentId": "KtEhpK5oXGkmYmYzG",
+      "variableName": "hpDamageReduction",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "KKFMtiPnM6PhLMqtL",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 192,
+      "right": 193
+    },
+    {
+      "_id": "P4g2n75J7Fp6yRcLo",
+      "type": "action",
+      "tags": [],
+      "name": "Evaded",
+      "parentId": "KtEhpK5oXGkmYmYzG",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [],
+        "conditions": []
+      },
+      "libraryNodeId": "ApYwvBaSHvociWowv",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 194,
+      "right": 199
+    },
+    {
+      "_id": "3aycZFPBMeNA97vmW",
+      "type": "note",
+      "tags": [],
+      "parentId": "P4g2n75J7Fp6yRcLo",
+      "summary": {
+        "text": "Evaded: no effect."
+      },
+      "libraryNodeId": "NpX2dmsnjMPhueMAT",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 195,
+      "right": 196
+    },
+    {
+      "_id": "GRY36ktGFLHZPJYR5",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "P4g2n75J7Fp6yRcLo",
+      "target": "self",
+      "stat": "incomingDamage",
+      "operation": "set",
+      "amount": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "WW3bgdGxoBTXckk9Q",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 197,
+      "right": 198
+    },
+    {
+      "_id": "qei8ZB72yqW3RWcs2",
+      "type": "action",
+      "tags": [],
+      "name": "PARRY",
+      "parentId": "KtEhpK5oXGkmYmYzG",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [],
+        "conditions": []
+      },
+      "libraryNodeId": "aKhLNoGnBhcsqf4Mw",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 200,
+      "right": 213
+    },
+    {
+      "_id": "CdNFnvhACkHorfozP",
+      "type": "roll",
+      "tags": [],
+      "name": "Damage",
+      "parentId": "qei8ZB72yqW3RWcs2",
+      "variableName": "dmg",
+      "roll": {
+        "calculation": "incomingDamage"
+      },
+      "silent": true,
+      "libraryNodeId": "tynQZtCcyAX8bQ7a3",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 201,
+      "right": 202
+    },
+    {
+      "_id": "AXh5upzev8Lr6wJ8p",
+      "type": "roll",
+      "tags": [],
+      "name": "Half",
+      "parentId": "qei8ZB72yqW3RWcs2",
+      "variableName": "half",
+      "roll": {
+        "calculation": "floor(dmg / 2)"
+      },
+      "silent": true,
+      "libraryNodeId": "Ziq7WackZAxbhpa6G",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 203,
+      "right": 204
+    },
+    {
+      "_id": "CHR7gifAXTRQfqt89",
+      "type": "roll",
+      "tags": [],
+      "name": "Stamina Lost",
+      "parentId": "qei8ZB72yqW3RWcs2",
+      "variableName": "stamTaken",
+      "roll": {
+        "calculation": "max(half - parryStaminaReduction, min(half, parryStaminaFloor))"
+      },
+      "silent": true,
+      "libraryNodeId": "CGPisRwy5HGjQWjsr",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 205,
+      "right": 206
+    },
+    {
+      "_id": "LdiXpisQAMBKoW4z6",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "qei8ZB72yqW3RWcs2",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "stamTaken"
+      },
+      "libraryNodeId": "Gh9ZkmFM7n4RWmsHf",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 207,
+      "right": 208
+    },
+    {
+      "_id": "evW9fFKtabN3ww4Eh",
+      "type": "note",
+      "tags": [],
+      "parentId": "qei8ZB72yqW3RWcs2",
+      "summary": {
+        "text": "Parried: Stamina −{stamTaken}"
+      },
+      "libraryNodeId": "SaanBLa6sP9R4XbRD",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 209,
+      "right": 210
+    },
+    {
+      "_id": "KFr7XNiheJqpPFuzu",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "qei8ZB72yqW3RWcs2",
+      "target": "self",
+      "stat": "incomingDamage",
+      "operation": "set",
+      "amount": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "sKDy63EYbFgGirhAr",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 211,
+      "right": 212
+    },
+    {
+      "_id": "goi6ncDo74uAZZR8F",
+      "type": "action",
+      "tags": [],
+      "name": "Partial Parry",
+      "parentId": "KtEhpK5oXGkmYmYzG",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [],
+        "conditions": []
+      },
+      "libraryNodeId": "suZZKe33mk7LqADFg",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 214,
+      "right": 239
+    },
+    {
+      "_id": "gkZTbAGggK93auQay",
+      "type": "roll",
+      "tags": [],
+      "name": "Damage",
+      "parentId": "goi6ncDo74uAZZR8F",
+      "variableName": "dmg",
+      "roll": {
+        "calculation": "incomingDamage"
+      },
+      "silent": true,
+      "libraryNodeId": "sBHbTdFLA77wwgsci",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 215,
+      "right": 216
+    },
+    {
+      "_id": "Jkd52gucZ7PutRRWX",
+      "type": "roll",
+      "tags": [],
+      "name": "Half",
+      "parentId": "goi6ncDo74uAZZR8F",
+      "variableName": "half",
+      "roll": {
+        "calculation": "floor(dmg / 2)"
+      },
+      "silent": true,
+      "libraryNodeId": "mLWTmMmdyyQAiqwK9",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 217,
+      "right": 218
+    },
+    {
+      "_id": "HWYzvinnAacNBfkc9",
+      "type": "roll",
+      "tags": [],
+      "name": "Stamina Lost",
+      "parentId": "goi6ncDo74uAZZR8F",
+      "variableName": "stamTaken",
+      "roll": {
+        "calculation": "max(half - parryStaminaReduction, min(half, parryStaminaFloor))"
+      },
+      "silent": true,
+      "libraryNodeId": "zAENRcFmPyLtegkRZ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 219,
+      "right": 220
+    },
+    {
+      "_id": "uYjbyQnxxq6abgksj",
+      "type": "roll",
+      "tags": [],
+      "name": "HP Lost",
+      "parentId": "goi6ncDo74uAZZR8F",
+      "variableName": "hpTaken",
+      "roll": {
+        "calculation": "max(half - partialParryHpReduction - hpDamageReduction, 0)"
+      },
+      "silent": true,
+      "libraryNodeId": "w9FtMBmJ2x78mEnhM",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 221,
+      "right": 222
+    },
+    {
+      "_id": "uwzmM9QwSR6b7FSjk",
+      "type": "roll",
+      "tags": [],
+      "name": "Mortality Lost",
+      "parentId": "goi6ncDo74uAZZR8F",
+      "variableName": "maxHpLoss",
+      "roll": {
+        "calculation": "max(floor(half / 5) + (half >= hitPoints.total / 2 ? max(10, floor(half / 5)) : 0) - maxHpDamageReduction, 0)"
+      },
+      "silent": true,
+      "libraryNodeId": "FWGz9iXoYqSrWj3gc",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 223,
+      "right": 224
+    },
+    {
+      "_id": "jkvG5hBG3S5ENNyZz",
+      "type": "branch",
+      "tags": [],
+      "parentId": "goi6ncDo74uAZZR8F",
+      "branchType": "if",
+      "condition": {
+        "calculation": "half >= hitPoints.total / 2"
+      },
+      "libraryNodeId": "M2Qcm9qJ59fPJZAZ3",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 225,
+      "right": 228
+    },
+    {
+      "_id": "uhZzqmE4Pt7HB5dw3",
+      "type": "note",
+      "tags": [],
+      "name": "HEAVY BLOW",
+      "parentId": "jkvG5hBG3S5ENNyZz",
+      "libraryNodeId": "Ap3h4dti2s75dkZy6",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 226,
+      "right": 227
+    },
+    {
+      "_id": "ASfFZTYxr2H5xDtrT",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "goi6ncDo74uAZZR8F",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "stamTaken"
+      },
+      "libraryNodeId": "GHD6TiME35KZ5QjhE",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 229,
+      "right": 230
+    },
+    {
+      "_id": "tzkg4BgLp4B6LgsRr",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "goi6ncDo74uAZZR8F",
+      "target": "self",
+      "stat": "hitPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "hpTaken"
+      },
+      "libraryNodeId": "R4Axp3BLjE4nurgdN",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 231,
+      "right": 232
+    },
+    {
+      "_id": "S8tZ6WT7BWKdoKa2Q",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "goi6ncDo74uAZZR8F",
+      "target": "self",
+      "stat": "mortality",
+      "operation": "increment",
+      "amount": {
+        "calculation": "maxHpLoss"
+      },
+      "libraryNodeId": "76ELq6dQGqPZWFFwh",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 233,
+      "right": 234
+    },
+    {
+      "_id": "YpyqyvwivmNXfgfj3",
+      "type": "note",
+      "tags": [],
+      "parentId": "goi6ncDo74uAZZR8F",
+      "summary": {
+        "text": "Partial Parry: Stamina −{stamTaken}, HP −{hpTaken}, Mortality −{maxHpLoss}"
+      },
+      "libraryNodeId": "7FxqxCgf2b9DKkLJs",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 235,
+      "right": 236
+    },
+    {
+      "_id": "PzxuiZJPqQaQGB32C",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "goi6ncDo74uAZZR8F",
+      "target": "self",
+      "stat": "incomingDamage",
+      "operation": "set",
+      "amount": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "CFJo2hBdHqrBpwxW5",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 237,
+      "right": 238
+    },
+    {
+      "_id": "9Mk2DXDFHbzWpTsmd",
+      "type": "action",
+      "tags": [],
+      "name": "Hit",
+      "parentId": "KtEhpK5oXGkmYmYzG",
+      "actionType": "action",
+      "target": "self",
+      "resources": {
+        "itemsConsumed": [],
+        "attributesConsumed": [],
+        "conditions": []
+      },
+      "libraryNodeId": "WR3ec4YCvFgKCjY5m",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 240,
+      "right": 259
+    },
+    {
+      "_id": "4gFCt7qiFazvtaqkA",
+      "type": "roll",
+      "tags": [],
+      "name": "Damage",
+      "parentId": "9Mk2DXDFHbzWpTsmd",
+      "variableName": "dmg",
+      "roll": {
+        "calculation": "incomingDamage"
+      },
+      "silent": true,
+      "libraryNodeId": "W83NdFMG7zb6FA8GK",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 241,
+      "right": 242
+    },
+    {
+      "_id": "dwFH7tq9LoD8XX7kZ",
+      "type": "roll",
+      "tags": [],
+      "name": "HP Lost",
+      "parentId": "9Mk2DXDFHbzWpTsmd",
+      "variableName": "hpTaken",
+      "roll": {
+        "calculation": "max(dmg - hpDamageReduction, 0)"
+      },
+      "silent": true,
+      "libraryNodeId": "JL5MRtJzLn8k2k4gS",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 243,
+      "right": 244
+    },
+    {
+      "_id": "N8yFJ9CE5FZXCvztL",
+      "type": "roll",
+      "tags": [],
+      "name": "Mortality Lost",
+      "parentId": "9Mk2DXDFHbzWpTsmd",
+      "variableName": "maxHpLoss",
+      "roll": {
+        "calculation": "max(floor(dmg / 5) + (dmg >= hitPoints.total / 2 ? max(10, floor(dmg / 5)) : 0) - maxHpDamageReduction, 0)"
+      },
+      "silent": true,
+      "libraryNodeId": "xLXbXy7MBKddFWFWu",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 245,
+      "right": 246
+    },
+    {
+      "_id": "ZkNFxCF6sZYDdumGF",
+      "type": "branch",
+      "tags": [],
+      "parentId": "9Mk2DXDFHbzWpTsmd",
+      "branchType": "if",
+      "condition": {
+        "calculation": "dmg >= hitPoints.total / 2"
+      },
+      "libraryNodeId": "E3unnSJ4f2wNqAxzX",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 247,
+      "right": 250
+    },
+    {
+      "_id": "sA6Fc9uLZAqSPnN2z",
+      "type": "note",
+      "tags": [],
+      "name": "HEAVY BLOW",
+      "parentId": "ZkNFxCF6sZYDdumGF",
+      "libraryNodeId": "NF3X4Es9LReupZf5J",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 248,
+      "right": 249
+    },
+    {
+      "_id": "L65GrStJayqtwyxzJ",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "9Mk2DXDFHbzWpTsmd",
+      "target": "self",
+      "stat": "hitPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "hpTaken"
+      },
+      "libraryNodeId": "WtcByPh4yHSjHpRWz",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 251,
+      "right": 252
+    },
+    {
+      "_id": "6CAofzJvfGTdXHsAJ",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "9Mk2DXDFHbzWpTsmd",
+      "target": "self",
+      "stat": "mortality",
+      "operation": "increment",
+      "amount": {
+        "calculation": "maxHpLoss"
+      },
+      "libraryNodeId": "nYBeaCXNyJaHnKFxr",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 253,
+      "right": 254
+    },
+    {
+      "_id": "RkqkRenzhjMXqf7YC",
+      "type": "note",
+      "tags": [],
+      "parentId": "9Mk2DXDFHbzWpTsmd",
+      "summary": {
+        "text": "Hit: HP −{hpTaken}, Mortality −{maxHpLoss}"
+      },
+      "libraryNodeId": "7eB5tCJ6LNcGL5dNr",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 255,
+      "right": 256
+    },
+    {
+      "_id": "5CWcrexEzPsSaCTjM",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "9Mk2DXDFHbzWpTsmd",
+      "target": "self",
+      "stat": "incomingDamage",
+      "operation": "set",
+      "amount": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "HDR9ekuPmqa5ZLEiK",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 257,
+      "right": 258
+    },
+    {
+      "_id": "Ax4ovGArMQxw82Tq6",
+      "type": "folder",
+      "tags": [],
+      "name": "Character Setup",
+      "parentId": "x3r9pYRZyg7uJbxbi",
+      "libraryNodeId": "TgteEagAXFPdS7r8g",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 262,
+      "right": 409
+    },
+    {
+      "_id": "tsExLZCtqi2gtvp7k",
+      "type": "propertySlot",
+      "tags": [],
+      "name": "Race",
+      "parentId": "Ax4ovGArMQxw82Tq6",
+      "slotTags": [
+        "race",
+        "reverentAbyss"
+      ],
+      "quantityExpected": {
+        "calculation": "1"
+      },
+      "unique": "uniqueInSlot",
+      "libraryNodeId": "9fAaXhTcmyqr4Lzdc",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 263,
+      "right": 264
+    },
+    {
+      "_id": "NeyvxfuJyCMFpt8dA",
+      "type": "propertySlot",
+      "tags": [],
+      "name": "Traits",
+      "parentId": "Ax4ovGArMQxw82Tq6",
+      "slotTags": [
+        "characterTrait"
+      ],
+      "quantityExpected": {
+        "calculation": "level >= 18 ? 6 : level >= 12 ? 5 : level >= 6 ? 4 : 3"
+      },
+      "unique": "uniqueInSlot",
+      "libraryNodeId": "DGrJaWa4NvDoLuMpy",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 265,
+      "right": 266
+    },
+    {
+      "_id": "GwrgtCu9cXFj7ukst",
+      "type": "propertySlot",
+      "tags": [],
+      "name": "Class",
+      "parentId": "Ax4ovGArMQxw82Tq6",
+      "slotTags": [
+        "reverentAbyss",
+        "class"
+      ],
+      "quantityExpected": {
+        "calculation": "0"
+      },
+      "slotType": "class",
+      "unique": "uniqueInSlot",
+      "libraryNodeId": "ZGy3hzjbGYtcHtBii",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 267,
+      "right": 406
+    },
+    {
+      "_id": "Au9ADPnuQvTvaMfeF",
+      "type": "propertySlot",
+      "tags": [],
+      "name": "Skills",
+      "parentId": "Ax4ovGArMQxw82Tq6",
+      "slotTags": [
+        "raSkill"
+      ],
+      "quantityExpected": {
+        "calculation": "level >= 24 ? 8 : level >= 18 ? 7 : level >= 12 ? 6 : level >= 6 ? 5 : 4"
+      },
+      "libraryNodeId": "HzyRwrR6oH65bTnZa",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 407,
+      "right": 408
+    },
+    {
+      "_id": "J6o9gt45ycKJvpDJr",
+      "type": "folder",
+      "tags": [],
+      "name": "Persona",
+      "parentId": "x3r9pYRZyg7uJbxbi",
+      "libraryNodeId": "Nua8hFSqwCj5qGH4J",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 410,
+      "right": 421
+    },
+    {
+      "_id": "xdW2p5xWgmfiprwNr",
+      "type": "note",
+      "tags": [],
+      "name": "Description",
+      "parentId": "J6o9gt45ycKJvpDJr",
+      "libraryNodeId": "vSpp8r73cesqBp2T6",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 411,
+      "right": 412
+    },
+    {
+      "_id": "pWfHibWM62bY2kHCx",
+      "type": "note",
+      "tags": [],
+      "name": "Personality Traits",
+      "parentId": "J6o9gt45ycKJvpDJr",
+      "libraryNodeId": "gfYGS6k7ofG7ewnnb",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 413,
+      "right": 414
+    },
+    {
+      "_id": "N4hk9BHGjD6j9pev9",
+      "type": "note",
+      "tags": [],
+      "name": "Ideals",
+      "parentId": "J6o9gt45ycKJvpDJr",
+      "libraryNodeId": "Jnsd5wtwxCgqbgqhf",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 415,
+      "right": 416
+    },
+    {
+      "_id": "j8HXqwDRbKw3MB66d",
+      "type": "note",
+      "tags": [],
+      "name": "Bonds",
+      "parentId": "J6o9gt45ycKJvpDJr",
+      "libraryNodeId": "YJ6JHBg4drNq8FYGG",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 417,
+      "right": 418
+    },
+    {
+      "_id": "yGjtDyfd4YZdLsy8h",
+      "type": "note",
+      "tags": [],
+      "name": "Flaws",
+      "parentId": "J6o9gt45ycKJvpDJr",
+      "libraryNodeId": "EodpwYt22g48AHecJ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 419,
+      "right": 420
+    },
+    {
+      "_id": "mn8NRquaNmpLYJARW",
+      "type": "folder",
+      "tags": [],
+      "name": "System Debuffs and Buffs",
+      "parentId": "x3r9pYRZyg7uJbxbi",
+      "libraryNodeId": "SciWDwsZ7XQQdCtqR",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 422,
+      "right": 485
+    },
+    {
+      "_id": "pFzuvHZHLFS5gaY6n",
+      "type": "attribute",
+      "tags": [],
+      "name": "Low Stamina Multiplier",
+      "parentId": "mn8NRquaNmpLYJARW",
+      "variableName": "lowStaminaMultiplier",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "1"
+      },
+      "libraryNodeId": "jRFumm9S6cNWzDSPa",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 423,
+      "right": 424
+    },
+    {
+      "_id": "LdBzxMeayK4HadFF5",
+      "type": "toggle",
+      "tags": [],
+      "name": "Tired",
+      "parentId": "mn8NRquaNmpLYJARW",
+      "variableName": "tiredCheck",
+      "condition": {
+        "calculation": "(staminaPoints.value <= staminaPoints.total / 2) && (staminaPoints.value > 0)"
+      },
+      "libraryNodeId": "woMWZ4XZxyW2JTx5t",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 425,
+      "right": 436
+    },
+    {
+      "_id": "56xHXKARPgCQoHj7N",
+      "type": "effect",
+      "tags": [],
+      "name": "Tired",
+      "parentId": "LdBzxMeayK4HadFF5",
+      "operation": "add",
+      "amount": {
+        "calculation": "-2 * lowStaminaMultiplier"
+      },
+      "stats": [
+        "evasion",
+        "parry",
+        "toHit",
+        "speed"
+      ],
+      "libraryNodeId": "B2q6Fkp7XsxJpnnPW",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 426,
+      "right": 427
+    },
+    {
+      "_id": "3pbS3mAvW9yiikevY",
+      "type": "effect",
+      "tags": [],
+      "name": "Tired (skill)",
+      "parentId": "LdBzxMeayK4HadFF5",
+      "operation": "add",
+      "amount": {
+        "calculation": "-2 * lowStaminaMultiplier"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "skill"
+      ],
+      "libraryNodeId": "HXgjzY7YFGJMkWxeR",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 428,
+      "right": 429
+    },
+    {
+      "_id": "taC8DfPhRQGGgZiD9",
+      "type": "effect",
+      "tags": [],
+      "name": "Tired (save)",
+      "parentId": "LdBzxMeayK4HadFF5",
+      "operation": "add",
+      "amount": {
+        "calculation": "-2 * lowStaminaMultiplier"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "save"
+      ],
+      "libraryNodeId": "pXKMxwbQscAcMq5T3",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 430,
+      "right": 431
+    },
+    {
+      "_id": "uhJFFxig2TqiPP2WB",
+      "type": "effect",
+      "tags": [],
+      "name": "Tired (check)",
+      "parentId": "LdBzxMeayK4HadFF5",
+      "operation": "add",
+      "amount": {
+        "calculation": "-2 * lowStaminaMultiplier"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "check"
+      ],
+      "libraryNodeId": "TxQZBoJeqwwZuH6dR",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 432,
+      "right": 433
+    },
+    {
+      "_id": "CBjdXeWddTXwMdbMw",
+      "type": "folder",
+      "tags": [],
+      "name": "You are tired",
+      "parentId": "LdBzxMeayK4HadFF5",
+      "description": {
+        "text": "−2 also applies to plain ability checks: subtract it by hand."
+      },
+      "libraryNodeId": "KrZPbTPufqcFdcyC7",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 434,
+      "right": 435
+    },
+    {
+      "_id": "aFcqzcaspp6xPZYai",
+      "type": "toggle",
+      "tags": [],
+      "name": "Exhausted",
+      "parentId": "mn8NRquaNmpLYJARW",
+      "variableName": "exhausted",
+      "condition": {
+        "calculation": "staminaPoints.value <= 0"
+      },
+      "libraryNodeId": "bq7Q7rB6Mz4tJLKki",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 437,
+      "right": 458
+    },
+    {
+      "_id": "R2kmpKsb2S6As5tHT",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted",
+      "parentId": "aFcqzcaspp6xPZYai",
+      "operation": "add",
+      "amount": {
+        "calculation": "-4 * lowStaminaMultiplier"
+      },
+      "stats": [
+        "evasion",
+        "parry",
+        "toHit"
+      ],
+      "libraryNodeId": "wgpxGAEc4C7BhbicJ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 438,
+      "right": 439
+    },
+    {
+      "_id": "gJEtm8xvKBJFhqb3g",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted speed",
+      "parentId": "aFcqzcaspp6xPZYai",
+      "operation": "add",
+      "amount": {
+        "calculation": "-3 * lowStaminaMultiplier"
+      },
+      "stats": [
+        "speed"
+      ],
+      "libraryNodeId": "KX8zPCCwFhc98zsFf",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 440,
+      "right": 441
+    },
+    {
+      "_id": "DS5PHpgkoy8mtGRDk",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted (skill)",
+      "parentId": "aFcqzcaspp6xPZYai",
+      "operation": "add",
+      "amount": {
+        "calculation": "-4 * lowStaminaMultiplier"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "skill"
+      ],
+      "libraryNodeId": "HzuerCL73DCK6cMth",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 442,
+      "right": 443
+    },
+    {
+      "_id": "p6E7p3Fmf7ycdkWgr",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted (save)",
+      "parentId": "aFcqzcaspp6xPZYai",
+      "operation": "add",
+      "amount": {
+        "calculation": "-4 * lowStaminaMultiplier"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "save"
+      ],
+      "libraryNodeId": "ZW2uTfdpXvT6jdLRY",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 444,
+      "right": 445
+    },
+    {
+      "_id": "Au4ni8Am5gTJdoGyq",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted (check)",
+      "parentId": "aFcqzcaspp6xPZYai",
+      "operation": "add",
+      "amount": {
+        "calculation": "-4 * lowStaminaMultiplier"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "check"
+      ],
+      "libraryNodeId": "v3ubCsz4C33Ty75NM",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 446,
+      "right": 447
+    },
+    {
+      "_id": "qXreYpfXGoajoHTGj",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted",
+      "parentId": "aFcqzcaspp6xPZYai",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "attackRoll"
+      ],
+      "targetField": "attackRoll",
+      "libraryNodeId": "3cn5JQ7HKFEhseDcb",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 448,
+      "right": 449
+    },
+    {
+      "_id": "PSJYKnDwRzWRwjQaL",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted (skill)",
+      "parentId": "aFcqzcaspp6xPZYai",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "skill"
+      ],
+      "libraryNodeId": "Keo6mmpHAywTxzGyJ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 450,
+      "right": 451
+    },
+    {
+      "_id": "ejdGTrNdiWYPFZoKL",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted (save)",
+      "parentId": "aFcqzcaspp6xPZYai",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "save"
+      ],
+      "libraryNodeId": "5T54Fi5K4ij7ZcBvg",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 452,
+      "right": 453
+    },
+    {
+      "_id": "jsk6RAH4ztEJGrmM5",
+      "type": "effect",
+      "tags": [],
+      "name": "Exhausted (check)",
+      "parentId": "aFcqzcaspp6xPZYai",
+      "operation": "disadvantage",
+      "amount": {
+        "calculation": "1"
+      },
+      "targetByTags": true,
+      "targetTags": [
+        "check"
+      ],
+      "libraryNodeId": "KMfspQnzLedQTPhvX",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 454,
+      "right": 455
+    },
+    {
+      "_id": "ZQyrFNKxCNXNSGbLd",
+      "type": "folder",
+      "tags": [],
+      "name": "You are exhausted",
+      "parentId": "aFcqzcaspp6xPZYai",
+      "description": {
+        "text": "Apply −4 and disadvantage to plain ability checks by hand."
+      },
+      "libraryNodeId": "PHeSFNDL3A4SH7Puj",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 456,
+      "right": 457
+    },
+    {
+      "_id": "JSvTB6woKczG4T3mP",
+      "type": "folder",
+      "tags": [],
+      "name": "Conditions",
+      "parentId": "mn8NRquaNmpLYJARW",
+      "libraryNodeId": "WRXKYssSA29kH6Rzt",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 459,
+      "right": 484
+    },
+    {
+      "_id": "eyqJzoQamX8M2C6C5",
+      "type": "attribute",
+      "tags": [],
+      "name": "Prone",
+      "parentId": "JSvTB6woKczG4T3mP",
+      "variableName": "prone",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "1 while the Prone buff is on."
+      },
+      "libraryNodeId": "QFYZHe8eenKDzajaj",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 460,
+      "right": 461
+    },
+    {
+      "_id": "zebpR6FWCccmghT9Z",
+      "type": "attribute",
+      "tags": [],
+      "name": "Scorched",
+      "parentId": "JSvTB6woKczG4T3mP",
+      "variableName": "scorched",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Scorched stacks (one per Scorched buff)."
+      },
+      "libraryNodeId": "Cqo4mqPYidrJr6kqC",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 462,
+      "right": 471
+    },
+    {
+      "_id": "MYjohdfq9FrXGehN3",
+      "type": "trigger",
+      "tags": [],
+      "name": "Scorched damage",
+      "parentId": "zebpR6FWCccmghT9Z",
+      "event": "turnStart",
+      "timing": "after",
+      "condition": {
+        "calculation": "scorched.value > 0"
+      },
+      "libraryNodeId": "9Gqo6r5AG35LpeSy3",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 463,
+      "right": 470
+    },
+    {
+      "_id": "q6Xchfmeh4sqSTMAc",
+      "type": "roll",
+      "tags": [],
+      "name": "Scorched Damage",
+      "parentId": "MYjohdfq9FrXGehN3",
+      "variableName": "scorchedDamage",
+      "roll": {
+        "calculation": "(min(scorched.value, 10))d6"
+      },
+      "libraryNodeId": "4uumy6Nxaa8qmbYxm",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 464,
+      "right": 465
+    },
+    {
+      "_id": "F88gNWTosAjugr7Ei",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "MYjohdfq9FrXGehN3",
+      "target": "self",
+      "stat": "hitPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "scorchedDamage"
+      },
+      "libraryNodeId": "sXeaTc3sso6iKZorq",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 466,
+      "right": 467
+    },
+    {
+      "_id": "NALoTiBbu7X7p5RdM",
+      "type": "note",
+      "tags": [],
+      "parentId": "MYjohdfq9FrXGehN3",
+      "summary": {
+        "text": "Scorched: {scorchedDamage} damage. Spend a major action to remove a stack, or make a Vitality save at the end of your turn. Water ends it."
+      },
+      "libraryNodeId": "f94A9tb4z8A2nZxaq",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 468,
+      "right": 469
+    },
+    {
+      "_id": "ChCHQyA3pWT52breQ",
+      "type": "attribute",
+      "tags": [],
+      "name": "Slowed",
+      "parentId": "JSvTB6woKczG4T3mP",
+      "variableName": "slowed",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Slowed stacks (one per Slowed buff)."
+      },
+      "libraryNodeId": "jw2agmea2Qi9wFaNT",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 472,
+      "right": 475
+    },
+    {
+      "_id": "FB3KG6yazBgQQPJX5",
+      "type": "effect",
+      "tags": [],
+      "name": "Slowed",
+      "parentId": "ChCHQyA3pWT52breQ",
+      "operation": "add",
+      "amount": {
+        "calculation": "-min(slowed.value, 5)"
+      },
+      "stats": [
+        "evasion",
+        "toHit",
+        "speed"
+      ],
+      "libraryNodeId": "tDSTRyAQBeQQaotLh",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 473,
+      "right": 474
+    },
+    {
+      "_id": "zaYxu94GoRXKsBDdZ",
+      "type": "attribute",
+      "tags": [],
+      "name": "Stunned",
+      "parentId": "JSvTB6woKczG4T3mP",
+      "variableName": "stunned",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Stunned stacks (one per Stunned buff)."
+      },
+      "libraryNodeId": "DThgfKGx7iTDaR5jf",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 476,
+      "right": 483
+    },
+    {
+      "_id": "Q5GRJsFf5JMrCWEh6",
+      "type": "trigger",
+      "tags": [],
+      "name": "Stunned",
+      "parentId": "zaYxu94GoRXKsBDdZ",
+      "event": "turnStart",
+      "timing": "after",
+      "condition": {
+        "calculation": "stunned.value > 0"
+      },
+      "libraryNodeId": "JN7iP4B34NzkxX2by",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 477,
+      "right": 482
+    },
+    {
+      "_id": "Q4HfRqHy3e3LvpxMv",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "Q5GRJsFf5JMrCWEh6",
+      "target": "self",
+      "stat": "actionPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "stunned.value"
+      },
+      "libraryNodeId": "nWvR2HeJei3DSw9yD",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 478,
+      "right": 479
+    },
+    {
+      "_id": "j3W8t3robzKLmqy9d",
+      "type": "note",
+      "tags": [],
+      "parentId": "Q5GRJsFf5JMrCWEh6",
+      "summary": {
+        "text": "Stunned: −{stunned.value} actions this turn. Remove one Stunned buff per action it took; any left carry over."
+      },
+      "libraryNodeId": "PsmSBjAYBLguARh6u",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 480,
+      "right": 481
+    },
+    {
+      "_id": "znA2tbPHZ4dF6WXJJ",
+      "type": "folder",
+      "tags": [],
+      "name": "Weapon Type Passives",
+      "parentId": "x3r9pYRZyg7uJbxbi",
+      "libraryNodeId": "mFhJ8bP5cJmEYNQpu",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 486,
+      "right": 507
+    },
+    {
+      "_id": "wEb5PWKYAPg8bHXbL",
+      "type": "attribute",
+      "tags": [],
+      "name": "Weapon Length",
+      "parentId": "znA2tbPHZ4dF6WXJJ",
+      "variableName": "weaponLength",
+      "attributeType": "stat",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "L4dpx9HKCtNa85dpu",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 487,
+      "right": 488
+    },
+    {
+      "_id": "roAmcRR6Txj8hyzwt",
+      "type": "attribute",
+      "tags": [],
+      "name": "Polearms Held",
+      "parentId": "znA2tbPHZ4dF6WXJJ",
+      "variableName": "polearmsHeld",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "hqCeJCMtGwYHytPvg",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 489,
+      "right": 490
+    },
+    {
+      "_id": "dBo8oDm2vve4Jq3gC",
+      "type": "attribute",
+      "tags": [],
+      "name": "Heavy Piercing Held",
+      "parentId": "znA2tbPHZ4dF6WXJJ",
+      "variableName": "heavyPiercingHeld",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "PkENwidjeEK3LhQRx",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 491,
+      "right": 492
+    },
+    {
+      "_id": "iDGuQ3zbdgmgy7kkp",
+      "type": "attribute",
+      "tags": [],
+      "name": "Bludgeoning Held",
+      "parentId": "znA2tbPHZ4dF6WXJJ",
+      "variableName": "bludgeoningHeld",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "libraryNodeId": "j3Nx3vgseRWsgWaTr",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 493,
+      "right": 494
+    },
+    {
+      "_id": "hDQ4FQ7vXoFSc3jsF",
+      "type": "toggle",
+      "tags": [],
+      "name": "Polearms",
+      "parentId": "znA2tbPHZ4dF6WXJJ",
+      "condition": {
+        "calculation": "polearmsHeld > 0"
+      },
+      "libraryNodeId": "JuQrBY7A5byE2e5pT",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 495,
+      "right": 498
+    },
+    {
+      "_id": "rZfbSmaYJD6D7dgdS",
+      "type": "note",
+      "tags": [],
+      "name": "Polearm passive",
+      "parentId": "hDQ4FQ7vXoFSc3jsF",
+      "summary": {
+        "text": "TODO: copy the Polearm: Defensive Manoeuvre action from Character Base v2."
+      },
+      "libraryNodeId": "pZ8YrrXfe9xyzQJqM",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 496,
+      "right": 497
+    },
+    {
+      "_id": "TTSKBdjZcdYvApFNh",
+      "type": "toggle",
+      "tags": [],
+      "name": "Heavy Piercing",
+      "parentId": "znA2tbPHZ4dF6WXJJ",
+      "condition": {
+        "calculation": "heavyPiercingHeld > 0"
+      },
+      "libraryNodeId": "iRB2ZAeK6MGSJC5Ga",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 499,
+      "right": 502
+    },
+    {
+      "_id": "Lch6ZjnDrbmq6WJ9v",
+      "type": "note",
+      "tags": [],
+      "name": "Heavy piercing passive",
+      "parentId": "TTSKBdjZcdYvApFNh",
+      "summary": {
+        "text": "TODO: copy the two heavy-piercing triggers from Character Base v2."
+      },
+      "libraryNodeId": "h3CQ6CiqaF5gMfJBj",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 500,
+      "right": 501
+    },
+    {
+      "_id": "SrL8uZ3HGEdwiTuM4",
+      "type": "toggle",
+      "tags": [],
+      "name": "Bludgeoning",
+      "parentId": "znA2tbPHZ4dF6WXJJ",
+      "condition": {
+        "calculation": "bludgeoningHeld > 0"
+      },
+      "libraryNodeId": "TEELLun8woSK484aT",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 503,
+      "right": 506
+    },
+    {
+      "_id": "mZhrbN237M2zHcRrB",
+      "type": "note",
+      "tags": [],
+      "name": "Bludgeoning passive",
+      "parentId": "SrL8uZ3HGEdwiTuM4",
+      "summary": {
+        "text": "TODO: copy the bludgeoning trigger from Character Base v2."
+      },
+      "libraryNodeId": "CoWqjnTjy7vbBGkkb",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 504,
+      "right": 505
+    },
+    {
+      "_id": "K47h9bfDDyeR8HYac",
+      "type": "class",
+      "tags": [],
+      "name": "Draconian Descendant",
+      "variableName": "draconian",
+      "color": "#0277bd",
+      "description": {
+        "text": "Draconian Descendant, Ice element. Level 1 is included; add later levels from this library with the class's level-up button."
+      },
+      "parentId": "GwrgtCu9cXFj7ukst",
+      "libraryNodeId": "iy6tKmNewQSsH3Zkx",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 268,
+      "right": 405
+    },
+    {
+      "_id": "HS6vkkAzobxgbWrAL",
+      "type": "classLevel",
+      "tags": [
+        "reverentAbyss",
+        "draconian"
+      ],
+      "name": "Draconian Descendant",
+      "parentId": "K47h9bfDDyeR8HYac",
+      "variableName": "draconian",
+      "level": 1,
+      "color": "#0277bd",
+      "libraryNodeId": "M5ZbmNzkkBrTqvcyq",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 269,
+      "right": 404
+    },
+    {
+      "_id": "PE252PvkpX7ouHtLW",
+      "type": "feature",
+      "tags": [],
+      "name": "Draconian Bloodline",
+      "parentId": "HS6vkkAzobxgbWrAL",
+      "description": {
+        "text": "D8 health die, D12 stamina die. +1 Athletics, +2 Vitality, +1 SCA."
+      },
+      "libraryNodeId": "oMTFFzC6pKASomQd2",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 270,
+      "right": 281
+    },
+    {
+      "_id": "q43chZxztrLE7njfN",
+      "type": "effect",
+      "tags": [],
+      "name": "D8 Health Die",
+      "parentId": "PE252PvkpX7ouHtLW",
+      "operation": "base",
+      "amount": {
+        "calculation": "8"
+      },
+      "stats": [
+        "healthDie"
+      ],
+      "libraryNodeId": "a3rkGDhKcccteEzLq",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 271,
+      "right": 272
+    },
+    {
+      "_id": "kggeTJLED42buv8hL",
+      "type": "effect",
+      "tags": [],
+      "name": "D12 Stamina Die",
+      "parentId": "PE252PvkpX7ouHtLW",
+      "operation": "base",
+      "amount": {
+        "calculation": "12"
+      },
+      "stats": [
+        "staminaDie"
+      ],
+      "libraryNodeId": "smdn6Ea6fxu7sp9X8",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 273,
+      "right": 274
+    },
+    {
+      "_id": "kdmJxf2bxHqkfGkzs",
+      "type": "effect",
+      "tags": [],
+      "name": "+1 Athletics",
+      "parentId": "PE252PvkpX7ouHtLW",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "athletics"
+      ],
+      "libraryNodeId": "MaTYSrD3y3Bg35twK",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 275,
+      "right": 276
+    },
+    {
+      "_id": "KdHJHivYNkyWqRdFA",
+      "type": "effect",
+      "tags": [],
+      "name": "+2 Vitality",
+      "parentId": "PE252PvkpX7ouHtLW",
+      "operation": "add",
+      "amount": {
+        "calculation": "2"
+      },
+      "stats": [
+        "vitality"
+      ],
+      "libraryNodeId": "E9aNZ8Q9r5xBn5x8i",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 277,
+      "right": 278
+    },
+    {
+      "_id": "LnF4RadxJcEtDpECx",
+      "type": "effect",
+      "tags": [],
+      "name": "+1 Spell Casting Ability",
+      "parentId": "PE252PvkpX7ouHtLW",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "spellCastingAbility"
+      ],
+      "libraryNodeId": "A2YYktGBWHxStjPb9",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 279,
+      "right": 280
+    },
+    {
+      "_id": "3CzQ56kewBfmnRao9",
+      "type": "folder",
+      "tags": [],
+      "name": "Action Sizes",
+      "parentId": "HS6vkkAzobxgbWrAL",
+      "description": {
+        "text": "Action Points each action size costs. Spells read these. Minor is 1 (rulebook p78); moderate, major and epic are a best guess, so check them."
+      },
+      "libraryNodeId": "DbHReE2FZSivvpXfX",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 282,
+      "right": 291
+    },
+    {
+      "_id": "jFwDTNh9vRk6A6tr6",
+      "type": "attribute",
+      "tags": [],
+      "name": "Minor Action Cost",
+      "parentId": "3CzQ56kewBfmnRao9",
+      "variableName": "minorActionCost",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "1"
+      },
+      "libraryNodeId": "HjdtthsA95gFSes24",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 283,
+      "right": 284
+    },
+    {
+      "_id": "cEkvuiWdbnjqEfCWs",
+      "type": "attribute",
+      "tags": [],
+      "name": "Moderate Action Cost",
+      "parentId": "3CzQ56kewBfmnRao9",
+      "variableName": "moderateActionCost",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "2"
+      },
+      "libraryNodeId": "ooT2dZhcYSR2pNRPM",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 285,
+      "right": 286
+    },
+    {
+      "_id": "QoMcxiLosrJfanqre",
+      "type": "attribute",
+      "tags": [],
+      "name": "Major Action Cost",
+      "parentId": "3CzQ56kewBfmnRao9",
+      "variableName": "majorActionCost",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "3"
+      },
+      "libraryNodeId": "fecPtteeQaYia9cvn",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 287,
+      "right": 288
+    },
+    {
+      "_id": "WuKXozAQcNkYni6YF",
+      "type": "attribute",
+      "tags": [],
+      "name": "Epic Action Cost",
+      "parentId": "3CzQ56kewBfmnRao9",
+      "variableName": "epicActionCost",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "4"
+      },
+      "libraryNodeId": "uhvBX5ddkeauWwyF9",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 289,
+      "right": 290
+    },
+    {
+      "_id": "XzEQHSFzCdZpwa84R",
+      "type": "feature",
+      "tags": [],
+      "name": "Spell Casting",
+      "parentId": "HS6vkkAzobxgbWrAL",
+      "description": {
+        "text": "You have charges equal to your SCA + SCM. Every {chargeShrinkRate} charges you spend lowers your max by 1 until a long rest. Prepared spells: your default actions + SCA."
+      },
+      "libraryNodeId": "i76R6tj9LHACKCijE",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 292,
+      "right": 393
+    },
+    {
+      "_id": "SrDpjHAAG6dc9zivR",
+      "type": "folder",
+      "tags": [],
+      "name": "Charge Stats",
+      "parentId": "XzEQHSFzCdZpwa84R",
+      "libraryNodeId": "Nnvx5A8hxNbEbZg9L",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 293,
+      "right": 314
+    },
+    {
+      "_id": "ySW75ZeSqD2ysNLY3",
+      "type": "attribute",
+      "tags": [],
+      "name": "Charge Shrink Rate",
+      "parentId": "SrDpjHAAG6dc9zivR",
+      "variableName": "chargeShrinkRate",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "3"
+      },
+      "description": {
+        "text": "Charges spent per 1 lost from your max. Casters raise this as they level."
+      },
+      "libraryNodeId": "cHZ32Cbj5CxkyQJLk",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 294,
+      "right": 295
+    },
+    {
+      "_id": "PFqLYyXZ4h8GHCqNn",
+      "type": "attribute",
+      "tags": [],
+      "name": "Charges Used",
+      "parentId": "SrDpjHAAG6dc9zivR",
+      "variableName": "chargesUsed",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Charges actually spent since your last long rest. Casting adds to it; forcing does not."
+      },
+      "ignoreUpperLimit": true,
+      "reset": "longRest",
+      "libraryNodeId": "Bzsimhtqqzd6KzooN",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 296,
+      "right": 297
+    },
+    {
+      "_id": "StSYGraix6F9fkw6a",
+      "type": "attribute",
+      "tags": [],
+      "name": "Charges",
+      "parentId": "SrDpjHAAG6dc9zivR",
+      "variableName": "charges",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "max(spellCastingAbility.modifier + scm - floor(chargesUsed / chargeShrinkRate), 0)"
+      },
+      "description": {
+        "text": "Max = SCA + SCM, minus 1 for every Charge Shrink Rate charges spent."
+      },
+      "libraryNodeId": "Q99Pkh9u9qom8MGvc",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 298,
+      "right": 299
+    },
+    {
+      "_id": "QK7bT86YvhdsrcJsW",
+      "type": "attribute",
+      "tags": [],
+      "name": "Charge Regen",
+      "parentId": "SrDpjHAAG6dc9zivR",
+      "variableName": "chargeRegen",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "level >= 30 ? 3 : level >= 20 ? 3 : level >= 10 ? 2 : 1"
+      },
+      "description": {
+        "text": "Charges regained at the start of your turn (2 at L10, 3 at L20)."
+      },
+      "libraryNodeId": "uF6PoLizNS46PqBs8",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 300,
+      "right": 301
+    },
+    {
+      "_id": "G2uG8GJ6KvLcaYqSx",
+      "type": "attribute",
+      "tags": [],
+      "name": "Empowering Charges",
+      "parentId": "SrDpjHAAG6dc9zivR",
+      "variableName": "empoweringCharges",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "level >= 30 ? 3 : level >= 20 ? 2 : level >= 10 ? 1 : 0"
+      },
+      "description": {
+        "text": "Spend one as you cast to empower the spell (1 at L10, +1 at L20 and L30). Regained on a long rest."
+      },
+      "reset": "longRest",
+      "libraryNodeId": "57nKfFtjdGLQmHG2E",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 302,
+      "right": 303
+    },
+    {
+      "_id": "a7my6g5hMYKDSPAqh",
+      "type": "attribute",
+      "tags": [],
+      "name": "Fatigue",
+      "parentId": "SrDpjHAAG6dc9zivR",
+      "variableName": "fatigue",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "From forced casting. Drops by Fatigue Decay each turn start."
+      },
+      "ignoreUpperLimit": true,
+      "libraryNodeId": "NQngF5fCrzvcuizpq",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 304,
+      "right": 305
+    },
+    {
+      "_id": "qh3oHshi5d9XSi4g9",
+      "type": "attribute",
+      "tags": [],
+      "name": "Fatigue Decay",
+      "parentId": "SrDpjHAAG6dc9zivR",
+      "variableName": "fatigueDecay",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "level >= 30 ? 3 : level >= 20 ? 3 : level >= 10 ? 2 : 1"
+      },
+      "libraryNodeId": "nwyfdqf5w4c8tG6kD",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 306,
+      "right": 307
+    },
+    {
+      "_id": "iqdBCyphz2YPGhJrC",
+      "type": "attribute",
+      "tags": [],
+      "name": "Forced Casting",
+      "parentId": "SrDpjHAAG6dc9zivR",
+      "variableName": "forcedCasting",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "1 if your casting method lets you force casts. Set by Forced Frost."
+      },
+      "libraryNodeId": "LNiWdcadF8Ac6THJr",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 308,
+      "right": 309
+    },
+    {
+      "_id": "uqnNjHb4pCM7KXjTq",
+      "type": "attribute",
+      "tags": [],
+      "name": "Casting Method Bonus",
+      "parentId": "SrDpjHAAG6dc9zivR",
+      "variableName": "castingMethodBonus",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Added to spell hit and spell DC. Set by Flow of Frost."
+      },
+      "libraryNodeId": "mCMLFjgAvJd9QCiTx",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 310,
+      "right": 311
+    },
+    {
+      "_id": "R5yr5LrmXhYeJWtNa",
+      "type": "attribute",
+      "tags": [],
+      "name": "Prepared Spells",
+      "parentId": "SrDpjHAAG6dc9zivR",
+      "variableName": "preparedSpells",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "3 + floor(level / 5) + spellCastingAbility.modifier"
+      },
+      "libraryNodeId": "kE5kHanrBYSMTqcPa",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 312,
+      "right": 313
+    },
+    {
+      "_id": "gv9XnSiurhLPFLF73",
+      "type": "trigger",
+      "tags": [],
+      "name": "Recharge",
+      "parentId": "XzEQHSFzCdZpwa84R",
+      "event": "turnStart",
+      "timing": "after",
+      "condition": {
+        "calculation": "fatigue.value < 10"
+      },
+      "silent": true,
+      "libraryNodeId": "wK45wQannhoqmqjzZ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 315,
+      "right": 318
+    },
+    {
+      "_id": "qBkt8gredynyxuwMd",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "gv9XnSiurhLPFLF73",
+      "target": "self",
+      "stat": "charges",
+      "operation": "increment",
+      "amount": {
+        "calculation": "-chargeRegen"
+      },
+      "libraryNodeId": "w6G48t7yo7SiNhqh2",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 316,
+      "right": 317
+    },
+    {
+      "_id": "tNTCu7uP8hwuFQogm",
+      "type": "trigger",
+      "tags": [],
+      "name": "Fatigue Decay",
+      "parentId": "XzEQHSFzCdZpwa84R",
+      "event": "turnStart",
+      "timing": "after",
+      "condition": {
+        "calculation": "fatigue.value > 0"
+      },
+      "silent": true,
+      "libraryNodeId": "zy6zMQzgvurGrr9WJ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 319,
+      "right": 322
+    },
+    {
+      "_id": "wfPtBKhZ7fo82CTTr",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "tNTCu7uP8hwuFQogm",
+      "target": "self",
+      "stat": "fatigue",
+      "operation": "increment",
+      "amount": {
+        "calculation": "min(fatigueDecay, fatigue.value)"
+      },
+      "libraryNodeId": "GdpZjM7S9j99jz5qR",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 320,
+      "right": 321
+    },
+    {
+      "_id": "Cy3NANHbQydxFABJA",
+      "type": "toggle",
+      "tags": [],
+      "name": "Fatigue 1+",
+      "parentId": "XzEQHSFzCdZpwa84R",
+      "condition": {
+        "calculation": "fatigue.value >= 1 && fatigue.value < 5"
+      },
+      "libraryNodeId": "Jh7j2PTQ69C8fPPHp",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 323,
+      "right": 330
+    },
+    {
+      "_id": "F6AwZnNv8Q3tErcDB",
+      "type": "effect",
+      "tags": [],
+      "name": "-1 Speed",
+      "parentId": "Cy3NANHbQydxFABJA",
+      "operation": "add",
+      "amount": {
+        "calculation": "-1"
+      },
+      "stats": [
+        "speed"
+      ],
+      "libraryNodeId": "PEu3hrzpqk8Npiw4k",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 324,
+      "right": 325
+    },
+    {
+      "_id": "62BFodvNmynzZSLMd",
+      "type": "trigger",
+      "tags": [],
+      "name": "Fatigue: stamina loss",
+      "parentId": "Cy3NANHbQydxFABJA",
+      "event": "turnStart",
+      "timing": "after",
+      "silent": true,
+      "libraryNodeId": "pDAkxeHRBkxibQR6h",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 326,
+      "right": 329
+    },
+    {
+      "_id": "XREDr6KoN4BzxbKQg",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "62BFodvNmynzZSLMd",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "2"
+      },
+      "libraryNodeId": "MoAdnfm8mtbZpJFs4",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 327,
+      "right": 328
+    },
+    {
+      "_id": "hP95ZSL2WZFunNn25",
+      "type": "toggle",
+      "tags": [],
+      "name": "Fatigue 5+",
+      "parentId": "XzEQHSFzCdZpwa84R",
+      "condition": {
+        "calculation": "fatigue.value >= 5 && fatigue.value < 10"
+      },
+      "libraryNodeId": "FvtGYFZnGEbHG3XDf",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 331,
+      "right": 338
+    },
+    {
+      "_id": "Nj6qrqu2nHCGGnciL",
+      "type": "effect",
+      "tags": [],
+      "name": "-2 Speed",
+      "parentId": "hP95ZSL2WZFunNn25",
+      "operation": "add",
+      "amount": {
+        "calculation": "-2"
+      },
+      "stats": [
+        "speed"
+      ],
+      "libraryNodeId": "saLFkcLWsXK2kduam",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 332,
+      "right": 333
+    },
+    {
+      "_id": "iJBX5fxWfFesn4xDp",
+      "type": "trigger",
+      "tags": [],
+      "name": "Fatigue: stamina loss",
+      "parentId": "hP95ZSL2WZFunNn25",
+      "event": "turnStart",
+      "timing": "after",
+      "silent": true,
+      "libraryNodeId": "bWDbSearwWwyomtwZ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 334,
+      "right": 337
+    },
+    {
+      "_id": "HmzXqLr5SnWGr2MZ8",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "iJBX5fxWfFesn4xDp",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "4"
+      },
+      "libraryNodeId": "JStxbWECEqLMTDNmS",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 335,
+      "right": 336
+    },
+    {
+      "_id": "QuE2JqMK84DKg4WEp",
+      "type": "toggle",
+      "tags": [],
+      "name": "Fatigue 10+",
+      "parentId": "XzEQHSFzCdZpwa84R",
+      "condition": {
+        "calculation": "fatigue.value >= 10 && fatigue.value < 15"
+      },
+      "libraryNodeId": "WC7jWkubnLogGLYty",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 339,
+      "right": 348
+    },
+    {
+      "_id": "NwYajovEv5FepJnrc",
+      "type": "effect",
+      "tags": [],
+      "name": "-3 Speed",
+      "parentId": "QuE2JqMK84DKg4WEp",
+      "operation": "add",
+      "amount": {
+        "calculation": "-3"
+      },
+      "stats": [
+        "speed"
+      ],
+      "libraryNodeId": "Mnp4ZZfyK5nzbCHGf",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 340,
+      "right": 341
+    },
+    {
+      "_id": "Tk4YdpkedsJsScSfM",
+      "type": "effect",
+      "tags": [],
+      "name": "-1 Action Point",
+      "parentId": "QuE2JqMK84DKg4WEp",
+      "operation": "add",
+      "amount": {
+        "calculation": "-1"
+      },
+      "stats": [
+        "actionPoints"
+      ],
+      "libraryNodeId": "Q4tsEFtyhDEqxvy6M",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 342,
+      "right": 343
+    },
+    {
+      "_id": "d9v7rspQ6umpRWFJM",
+      "type": "trigger",
+      "tags": [],
+      "name": "Fatigue: stamina loss",
+      "parentId": "QuE2JqMK84DKg4WEp",
+      "event": "turnStart",
+      "timing": "after",
+      "silent": true,
+      "libraryNodeId": "Y6ZXum5z5wqALYr3v",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 344,
+      "right": 347
+    },
+    {
+      "_id": "5WcacAAhjzfhJinbK",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "d9v7rspQ6umpRWFJM",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "6"
+      },
+      "libraryNodeId": "yoRSJoZPyn8ixDgWS",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 345,
+      "right": 346
+    },
+    {
+      "_id": "CpSDLvooCvqEddmj9",
+      "type": "toggle",
+      "tags": [],
+      "name": "Fatigue 15+",
+      "parentId": "XzEQHSFzCdZpwa84R",
+      "condition": {
+        "calculation": "fatigue.value >= 15"
+      },
+      "libraryNodeId": "vTv5Fzr86hpyAWarD",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 349,
+      "right": 358
+    },
+    {
+      "_id": "DA6nkLTj4ZhHtyMyS",
+      "type": "effect",
+      "tags": [],
+      "name": "-4 Speed",
+      "parentId": "CpSDLvooCvqEddmj9",
+      "operation": "add",
+      "amount": {
+        "calculation": "-4"
+      },
+      "stats": [
+        "speed"
+      ],
+      "libraryNodeId": "tSwiYAKhkyQy2YMHi",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 350,
+      "right": 351
+    },
+    {
+      "_id": "BLz3juXSAkva3Rpac",
+      "type": "effect",
+      "tags": [],
+      "name": "-2 Action Points",
+      "parentId": "CpSDLvooCvqEddmj9",
+      "operation": "add",
+      "amount": {
+        "calculation": "-2"
+      },
+      "stats": [
+        "actionPoints"
+      ],
+      "libraryNodeId": "NAKPvWMSAnZ4QTJXv",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 352,
+      "right": 353
+    },
+    {
+      "_id": "BK9iSZchxzuoCr8Xp",
+      "type": "trigger",
+      "tags": [],
+      "name": "Fatigue: stamina loss",
+      "parentId": "CpSDLvooCvqEddmj9",
+      "event": "turnStart",
+      "timing": "after",
+      "silent": true,
+      "libraryNodeId": "E5ToqixgaZxhdhtkx",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 354,
+      "right": 357
+    },
+    {
+      "_id": "f8JtNkzxioaBaDbKj",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "BK9iSZchxzuoCr8Xp",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "8"
+      },
+      "libraryNodeId": "234TDvxgLs4AR2dc7",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 355,
+      "right": 356
+    },
+    {
+      "_id": "kbdKaAt5C8FLB8Hov",
+      "type": "spellList",
+      "tags": [],
+      "name": "Ice Spells",
+      "parentId": "XzEQHSFzCdZpwa84R",
+      "castingMode": "charges",
+      "ability": "spellCastingAbility",
+      "chargesVariable": "charges",
+      "chargesUsedVariable": "chargesUsed",
+      "forceVariable": "fatigue",
+      "canForce": {
+        "calculation": "forcedCasting > 0 && fatigue.value < 15"
+      },
+      "empowerVariable": "empoweringCharges",
+      "maxPrepared": {
+        "calculation": "preparedSpells"
+      },
+      "attackRollBonus": {
+        "calculation": "scm + castingMethodBonus"
+      },
+      "dc": {
+        "calculation": "spellSaveDC + castingMethodBonus"
+      },
+      "description": {
+        "text": "Ice spells cost charges. With Forced Frost you can force a cast you cannot afford and gain fatigue instead."
+      },
+      "libraryNodeId": "r2KmKwGAPDM8Sf2uK",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 359,
+      "right": 392
+    },
+    {
+      "_id": "WdbYF7RMjR4uMe9xP",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Snowball",
+      "parentId": "kbdKaAt5C8FLB8Hov",
+      "unlockLevel": 1,
+      "chargeCost": {
+        "calculation": "0"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "zeupJuS3zNmnkB3k5",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "moderateActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "Range 5 + Athletics. 1D8 + SCM cold."
+      },
+      "libraryNodeId": "zfatBAhxkjy4k2R7N",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 360,
+      "right": 363
+    },
+    {
+      "_id": "RZmgvL8Ca4yMpdNuo",
+      "type": "damage",
+      "tags": [],
+      "parentId": "WdbYF7RMjR4uMe9xP",
+      "amount": {
+        "calculation": "1d8 + scm"
+      },
+      "damageType": "cold",
+      "target": "target",
+      "libraryNodeId": "NYex3HeAyN8QRgBsD",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 361,
+      "right": 362
+    },
+    {
+      "_id": "dDNBe2fQ2vcdbPnsY",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Ice Shard",
+      "parentId": "kbdKaAt5C8FLB8Hov",
+      "unlockLevel": 1,
+      "chargeCost": {
+        "calculation": "4"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "pDM4rfia8u89Foiq3",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "moderateActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "10 effective range, 15 max. 5D6 + SCM."
+      },
+      "libraryNodeId": "GsHFYDEcLQXqEkkCS",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 364,
+      "right": 367
+    },
+    {
+      "_id": "tStwXZDGzChiHcGMm",
+      "type": "damage",
+      "tags": [],
+      "parentId": "dDNBe2fQ2vcdbPnsY",
+      "amount": {
+        "calculation": "5d6 + scm"
+      },
+      "damageType": "cold",
+      "target": "target",
+      "libraryNodeId": "9das6RaCmMu4kiC3p",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 365,
+      "right": 366
+    },
+    {
+      "_id": "WJHrJvrXgoR2a492j",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Chill Breath",
+      "parentId": "kbdKaAt5C8FLB8Hov",
+      "unlockLevel": 1,
+      "chargeCost": {
+        "calculation": "2"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "twDGZ7xe9AWWteLb9",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "moderateActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "Wide cone, 4 range. Vit save. Fail: Slowed 2 and 2D6 damage. Success: Slowed 1."
+      },
+      "libraryNodeId": "kWLyin3siGA7SyjbL",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 368,
+      "right": 371
+    },
+    {
+      "_id": "cBqKHF6xopTRmm6gH",
+      "type": "damage",
+      "tags": [],
+      "parentId": "WJHrJvrXgoR2a492j",
+      "amount": {
+        "calculation": "2d6"
+      },
+      "damageType": "cold",
+      "target": "target",
+      "libraryNodeId": "DYFyh9ofywtTegGEe",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 369,
+      "right": 370
+    },
+    {
+      "_id": "jgWWgbjR4Xxy4dtcW",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Freeze Weapon",
+      "parentId": "kbdKaAt5C8FLB8Hov",
+      "unlockLevel": 1,
+      "chargeCost": {
+        "calculation": "2"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "summary": {
+        "text": "Imbuement for a weapon attack, before you know the result. On a hit or better, Slowed 1. With an Ice Blade weapon you may cast it after the result."
+      },
+      "libraryNodeId": "3bmFm68Au94Je9Mxh",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 372,
+      "right": 373
+    },
+    {
+      "_id": "aShJop4PJdey3LooB",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Freeze Water",
+      "parentId": "kbdKaAt5C8FLB8Hov",
+      "unlockLevel": 1,
+      "chargeCost": {
+        "calculation": "2"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "oTsE6Q4hYGZh6t8h6",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "moderateActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "Freeze water within 3 range of a target hex (same body of water) for up to 5 minutes. Recast on the ice to add 5 minutes."
+      },
+      "libraryNodeId": "8SfMFHhoAhid7RiMZ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 374,
+      "right": 375
+    },
+    {
+      "_id": "yhexoKjPuTSLyNLTq",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Imbue Cold",
+      "parentId": "kbdKaAt5C8FLB8Hov",
+      "unlockLevel": 2,
+      "chargeCost": {
+        "calculation": "1"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "JtvMzgGvyfCjYzT9q",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "minorActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "Range 8. Afflict the target with Slowed 1."
+      },
+      "libraryNodeId": "Jb56NPsoYAo7ouHcr",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 376,
+      "right": 377
+    },
+    {
+      "_id": "AaTJqoTHs5Eap58nK",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Frozen Touch",
+      "parentId": "kbdKaAt5C8FLB8Hov",
+      "unlockLevel": 2,
+      "chargeCost": {
+        "calculation": "2"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "jiuH2JPcEtW2YqpvT",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "moderateActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "Melee attack (Ath + Agi) that ignores partial parries and deals no stamina damage. On hit: 3D8 + SCM cold and Slowed 1."
+      },
+      "libraryNodeId": "bQe5R8AmLCdGAPGEb",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 378,
+      "right": 383
+    },
+    {
+      "_id": "sHtifLiKvqh8CvqbJ",
+      "type": "damage",
+      "tags": [],
+      "parentId": "AaTJqoTHs5Eap58nK",
+      "amount": {
+        "calculation": "3d8 + scm"
+      },
+      "damageType": "cold",
+      "target": "target",
+      "libraryNodeId": "cR5rJ4xZZuGegXxuJ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 379,
+      "right": 380
+    },
+    {
+      "_id": "vmwnJ6uhEJdRBAwMq",
+      "type": "note",
+      "tags": [],
+      "name": "Refund on a miss",
+      "parentId": "AaTJqoTHs5Eap58nK",
+      "summary": {
+        "text": "If you score less than a hit, gain back 1 charge(s) with the + button on Charges."
+      },
+      "libraryNodeId": "wfqnMRTwY4Lzfe8AB",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 381,
+      "right": 382
+    },
+    {
+      "_id": "cpvmH2gNrdXSetupX",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Freeze Ground",
+      "parentId": "kbdKaAt5C8FLB8Hov",
+      "unlockLevel": 2,
+      "chargeCost": {
+        "calculation": "2"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "GTHYk28FNpJtvKHXA",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "moderateActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "Freeze ground 2 range around a point within 4 + SCM. Moving onto it: Agi save or prone and 1D4."
+      },
+      "libraryNodeId": "Wo7oSEPbpe2zBW6X2",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 384,
+      "right": 385
+    },
+    {
+      "_id": "n8PkhQc38REXsjDih",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Shield",
+      "parentId": "kbdKaAt5C8FLB8Hov",
+      "unlockLevel": 3,
+      "chargeCost": {
+        "calculation": "3"
+      },
+      "actionType": "action",
+      "target": "self",
+      "summary": {
+        "text": "Minor reaction, before you know the outcome (unless WM 13+). +3 parry and partial parry (+4 at SCM 13-18, +5 at 19+). 1 less with an Ice Blade shield."
+      },
+      "libraryNodeId": "LTwZNZZzpPtHKDmFs",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 386,
+      "right": 387
+    },
+    {
+      "_id": "kmK2FGsHY9GRvzGyq",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Cone Of Cold",
+      "parentId": "kbdKaAt5C8FLB8Hov",
+      "unlockLevel": 3,
+      "chargeCost": {
+        "calculation": "3"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "dA9PWatNYmjBYMcZS",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "minorActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "Narrow cone, range 5. Auto-hits targets not on the edge without cover. 2D6 + SCM piercing."
+      },
+      "libraryNodeId": "jfhvvkGN2Z98FyQPa",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 388,
+      "right": 391
+    },
+    {
+      "_id": "jC5mMkDmQgzeofyQz",
+      "type": "damage",
+      "tags": [],
+      "parentId": "kmK2FGsHY9GRvzGyq",
+      "amount": {
+        "calculation": "2d6 + scm"
+      },
+      "damageType": "piercing",
+      "target": "target",
+      "libraryNodeId": "MoFfeGw3ehvLrneeY",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 389,
+      "right": 390
+    },
+    {
+      "_id": "nW8D9qXqme7JFq8dv",
+      "type": "propertySlot",
+      "tags": [],
+      "name": "Casting Method",
+      "parentId": "HS6vkkAzobxgbWrAL",
+      "slotTags": [
+        "draconianCastingMethod"
+      ],
+      "quantityExpected": {
+        "calculation": "1"
+      },
+      "unique": "uniqueInSlot",
+      "hideWhenFull": true,
+      "description": {
+        "text": "Choose Flow of Frost or Forced Frost from the Draconian library."
+      },
+      "libraryNodeId": "pzgupHWLhQ2tPLdgH",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 394,
+      "right": 403
+    },
+    {
+      "_id": "MRm4iFk3oHhD88g8x",
+      "type": "folder",
+      "tags": [],
+      "name": "Casting Method: Flow of Frost",
+      "parentId": "nW8D9qXqme7JFq8dv",
+      "libraryNodeId": "vZYdZtMry636pbss4",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 395,
+      "right": 402
+    },
+    {
+      "_id": "eD37HCQbtY3GfqsHN",
+      "type": "feature",
+      "tags": [],
+      "name": "Flow of Frost",
+      "parentId": "MRm4iFk3oHhD88g8x",
+      "description": {
+        "text": "Your SCM is Wisdom. +1/+2/+3/+5 to spell hit and DC at L1/10/20/30. Once per turn (twice at L10, 3 times at L20) when you damage a slowed enemy, roll a D6 + their slowed stacks: on 7+ regain 1 charge."
+      },
+      "libraryNodeId": "ZbvkBYcRvQDrZJGcZ",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 396,
+      "right": 401
+    },
+    {
+      "_id": "cR7ytrkKbsYHxvNDZ",
+      "type": "effect",
+      "tags": [],
+      "name": "SCM = Wisdom",
+      "parentId": "eD37HCQbtY3GfqsHN",
+      "operation": "base",
+      "amount": {
+        "calculation": "wisdom.modifier"
+      },
+      "stats": [
+        "scm"
+      ],
+      "libraryNodeId": "Ba7xK5mKQC62FjCQy",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 397,
+      "right": 398
+    },
+    {
+      "_id": "zmPHqqGjkkrAzJsbN",
+      "type": "effect",
+      "tags": [],
+      "name": "Flow bonus",
+      "parentId": "eD37HCQbtY3GfqsHN",
+      "operation": "base",
+      "amount": {
+        "calculation": "level >= 30 ? 5 : level >= 20 ? 3 : level >= 10 ? 2 : 1"
+      },
+      "stats": [
+        "castingMethodBonus"
+      ],
+      "libraryNodeId": "TK9iRz8DKoc8JxQaB",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 399,
+      "right": 400
+    },
+    {
+      "_id": "Dgjh4wSXkDBTeFxpF",
+      "type": "folder",
+      "name": "Inventory",
+      "tags": [],
+      "libraryNodeId": "FBdjhKBNHwHRf5DXK",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 509,
+      "right": 514
+    },
+    {
+      "_id": "9ox8zvbqoRAx3Lcs7",
+      "type": "folder",
+      "name": "Equipment",
+      "tags": [],
+      "parentId": "Dgjh4wSXkDBTeFxpF",
+      "libraryNodeId": "cpXi9HsW989uQvkAn",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 510,
+      "right": 511
+    },
+    {
+      "_id": "C9aoeHrLvR8kb5L4A",
+      "type": "folder",
+      "name": "Carried",
+      "tags": [],
+      "parentId": "Dgjh4wSXkDBTeFxpF",
+      "libraryNodeId": "Zk2iFopsyH6s8nRtP",
+      "root": {
+        "collection": "creatures",
+        "id": "f3LGr5wDnq9hyxB8G"
+      },
+      "left": 512,
+      "right": 513
+    }
+  ],
+  "experiences": [],
+  "logs": []
+}
