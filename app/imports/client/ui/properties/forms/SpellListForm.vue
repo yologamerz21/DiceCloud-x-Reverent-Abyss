@@ -55,6 +55,106 @@
       </v-col>
     </v-row>
 
+    <!-- RA: charge spell lists. Every name and formula here is editable sheet data -->
+    <v-row dense>
+      <v-col
+        cols="12"
+        md="6"
+      >
+        <smart-select
+          label="Casting mode"
+          :items="castingModes"
+          :value="model.castingMode || 'slots'"
+          :error-messages="errors.castingMode"
+          :menu-props="{auto: true, lazy: true}"
+          hint="Spell slots, or charges spent from an attribute"
+          @change="change('castingMode', ...arguments)"
+        />
+      </v-col>
+    </v-row>
+    <v-row
+      v-if="model.castingMode === 'charges'"
+      dense
+    >
+      <v-col
+        cols="12"
+        md="6"
+      >
+        <text-field
+          label="Charges attribute"
+          hint="Variable name of the attribute spells spend charges from"
+          placeholder="charges"
+          :value="model.chargesVariable"
+          :error-messages="errors.chargesVariable"
+          @change="change('chargesVariable', ...arguments)"
+        />
+      </v-col>
+      <v-col
+        cols="12"
+        md="6"
+      >
+        <text-field
+          label="Charges used counter"
+          hint="Optional. Variable name of a counter that charges spent are added to (forced casts don't count). Give it Ignore upper limit"
+          :value="model.chargesUsedVariable"
+          :error-messages="errors.chargesUsedVariable"
+          @change="change('chargesUsedVariable', ...arguments)"
+        />
+      </v-col>
+      <v-col
+        cols="12"
+        md="6"
+      >
+        <text-field
+          label="Force counter"
+          hint="Optional. Variable name of the counter forced casts add to, e.g. fatigue. Blank means this list can't force. Give it Ignore upper limit"
+          :value="model.forceVariable"
+          :error-messages="errors.forceVariable"
+          @change="change('forceVariable', ...arguments)"
+        />
+      </v-col>
+      <v-col
+        cols="12"
+        md="6"
+      >
+        <text-field
+          label="Empowering resource"
+          hint="Optional. Variable name of the resource that empowering a spell spends 1 of. Blank means no empowering"
+          :value="model.empowerVariable"
+          :error-messages="errors.empowerVariable"
+          @change="change('empowerVariable', ...arguments)"
+        />
+      </v-col>
+      <v-col
+        v-if="model.forceVariable"
+        cols="12"
+        md="6"
+      >
+        <computed-field
+          label="Can force"
+          hint="Optional. When forcing is allowed, e.g. fatigue < 15. Blank means always"
+          :model="model.canForce"
+          :error-messages="errors.canForce"
+          @change="({path, value, ack}) =>
+            $emit('change', {path: ['canForce', ...path], value, ack})"
+        />
+      </v-col>
+      <v-col
+        v-if="model.forceVariable"
+        cols="12"
+        md="6"
+      >
+        <computed-field
+          label="Force amount"
+          hint="Optional. How much a forced cast adds to the force counter. Blank means the spell's cost (~chargeCost)"
+          :model="model.forceAmount"
+          :error-messages="errors.forceAmount"
+          @change="({path, value, ack}) =>
+            $emit('change', {path: ['forceAmount', ...path], value, ack})"
+        />
+      </v-col>
+    </v-row>
+
     <inline-computation-field
       label="Description"
       :model="model.description"
@@ -78,6 +178,14 @@ import createListOfProperties from '/imports/client/ui/properties/forms/shared/l
 
 export default {
   mixins: [propertyFormMixin],
+  data() {
+    return {
+      castingModes: [
+        { text: 'Spell slots', value: 'slots' },
+        { text: 'Charges', value: 'charges' },
+      ],
+    };
+  },
   meteor: {
     abilityScoreList() {
       return createListOfProperties({
