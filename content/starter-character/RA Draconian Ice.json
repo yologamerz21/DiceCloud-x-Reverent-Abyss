@@ -1,0 +1,1112 @@
+{
+  "meta": {
+    "type": "TAC Library Archive",
+    "schemaVersion": 3
+  },
+  "library": {
+    "name": "RA Draconian Ice",
+    "description": "Draconian Descendant (Ice): class level 1, casting methods and level 1-3 Ice spells."
+  },
+  "nodes": [
+    {
+      "_id": "iy6tKmNewQSsH3Zkx",
+      "type": "class",
+      "tags": [],
+      "name": "Draconian Descendant",
+      "variableName": "draconian",
+      "color": "#0277bd",
+      "fillSlots": true,
+      "searchable": true,
+      "libraryTags": [
+        "reverentAbyss",
+        "class"
+      ],
+      "description": {
+        "text": "Draconian Descendant, Ice element. Level 1 is included; add later levels from this library with the class's level-up button."
+      }
+    },
+    {
+      "_id": "M5ZbmNzkkBrTqvcyq",
+      "type": "classLevel",
+      "tags": [
+        "reverentAbyss",
+        "draconian"
+      ],
+      "name": "Draconian Descendant",
+      "parentId": "iy6tKmNewQSsH3Zkx",
+      "variableName": "draconian",
+      "level": 1,
+      "color": "#0277bd",
+      "fillSlots": true,
+      "searchable": true,
+      "libraryTags": [
+        "reverentAbyss",
+        "draconian"
+      ]
+    },
+    {
+      "_id": "oMTFFzC6pKASomQd2",
+      "type": "feature",
+      "tags": [],
+      "name": "Draconian Bloodline",
+      "parentId": "M5ZbmNzkkBrTqvcyq",
+      "description": {
+        "text": "D8 health die, D12 stamina die. +1 Athletics, +2 Vitality, +1 SCA."
+      }
+    },
+    {
+      "_id": "a3rkGDhKcccteEzLq",
+      "type": "effect",
+      "tags": [],
+      "name": "D8 Health Die",
+      "parentId": "oMTFFzC6pKASomQd2",
+      "operation": "base",
+      "amount": {
+        "calculation": "8"
+      },
+      "stats": [
+        "healthDie"
+      ]
+    },
+    {
+      "_id": "smdn6Ea6fxu7sp9X8",
+      "type": "effect",
+      "tags": [],
+      "name": "D12 Stamina Die",
+      "parentId": "oMTFFzC6pKASomQd2",
+      "operation": "base",
+      "amount": {
+        "calculation": "12"
+      },
+      "stats": [
+        "staminaDie"
+      ]
+    },
+    {
+      "_id": "MaTYSrD3y3Bg35twK",
+      "type": "effect",
+      "tags": [],
+      "name": "+1 Athletics",
+      "parentId": "oMTFFzC6pKASomQd2",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "athletics"
+      ]
+    },
+    {
+      "_id": "E9aNZ8Q9r5xBn5x8i",
+      "type": "effect",
+      "tags": [],
+      "name": "+2 Vitality",
+      "parentId": "oMTFFzC6pKASomQd2",
+      "operation": "add",
+      "amount": {
+        "calculation": "2"
+      },
+      "stats": [
+        "vitality"
+      ]
+    },
+    {
+      "_id": "A2YYktGBWHxStjPb9",
+      "type": "effect",
+      "tags": [],
+      "name": "+1 Spell Casting Ability",
+      "parentId": "oMTFFzC6pKASomQd2",
+      "operation": "add",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "spellCastingAbility"
+      ]
+    },
+    {
+      "_id": "DbHReE2FZSivvpXfX",
+      "type": "folder",
+      "tags": [],
+      "name": "Action Sizes",
+      "parentId": "M5ZbmNzkkBrTqvcyq",
+      "description": {
+        "text": "Action Points each action size costs. Spells read these. Minor is 1 (rulebook p78); moderate, major and epic are a best guess, so check them."
+      }
+    },
+    {
+      "_id": "HjdtthsA95gFSes24",
+      "type": "attribute",
+      "tags": [],
+      "name": "Minor Action Cost",
+      "parentId": "DbHReE2FZSivvpXfX",
+      "variableName": "minorActionCost",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "1"
+      }
+    },
+    {
+      "_id": "ooT2dZhcYSR2pNRPM",
+      "type": "attribute",
+      "tags": [],
+      "name": "Moderate Action Cost",
+      "parentId": "DbHReE2FZSivvpXfX",
+      "variableName": "moderateActionCost",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "2"
+      }
+    },
+    {
+      "_id": "fecPtteeQaYia9cvn",
+      "type": "attribute",
+      "tags": [],
+      "name": "Major Action Cost",
+      "parentId": "DbHReE2FZSivvpXfX",
+      "variableName": "majorActionCost",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "3"
+      }
+    },
+    {
+      "_id": "uhvBX5ddkeauWwyF9",
+      "type": "attribute",
+      "tags": [],
+      "name": "Epic Action Cost",
+      "parentId": "DbHReE2FZSivvpXfX",
+      "variableName": "epicActionCost",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "4"
+      }
+    },
+    {
+      "_id": "i76R6tj9LHACKCijE",
+      "type": "feature",
+      "tags": [],
+      "name": "Spell Casting",
+      "parentId": "M5ZbmNzkkBrTqvcyq",
+      "description": {
+        "text": "You have charges equal to your SCA + SCM. Every {chargeShrinkRate} charges you spend lowers your max by 1 until a long rest. Prepared spells: your default actions + SCA."
+      }
+    },
+    {
+      "_id": "Nnvx5A8hxNbEbZg9L",
+      "type": "folder",
+      "tags": [],
+      "name": "Charge Stats",
+      "parentId": "i76R6tj9LHACKCijE"
+    },
+    {
+      "_id": "cHZ32Cbj5CxkyQJLk",
+      "type": "attribute",
+      "tags": [],
+      "name": "Charge Shrink Rate",
+      "parentId": "Nnvx5A8hxNbEbZg9L",
+      "variableName": "chargeShrinkRate",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "3"
+      },
+      "description": {
+        "text": "Charges spent per 1 lost from your max. Casters raise this as they level."
+      }
+    },
+    {
+      "_id": "Bzsimhtqqzd6KzooN",
+      "type": "attribute",
+      "tags": [],
+      "name": "Charges Used",
+      "parentId": "Nnvx5A8hxNbEbZg9L",
+      "variableName": "chargesUsed",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Charges actually spent since your last long rest. Casting adds to it; forcing does not."
+      },
+      "ignoreUpperLimit": true,
+      "reset": "longRest"
+    },
+    {
+      "_id": "Q99Pkh9u9qom8MGvc",
+      "type": "attribute",
+      "tags": [],
+      "name": "Charges",
+      "parentId": "Nnvx5A8hxNbEbZg9L",
+      "variableName": "charges",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "max(spellCastingAbility.modifier + scm - floor(chargesUsed / chargeShrinkRate), 0)"
+      },
+      "description": {
+        "text": "Max = SCA + SCM, minus 1 for every Charge Shrink Rate charges spent."
+      }
+    },
+    {
+      "_id": "uF6PoLizNS46PqBs8",
+      "type": "attribute",
+      "tags": [],
+      "name": "Charge Regen",
+      "parentId": "Nnvx5A8hxNbEbZg9L",
+      "variableName": "chargeRegen",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "level >= 30 ? 3 : level >= 20 ? 3 : level >= 10 ? 2 : 1"
+      },
+      "description": {
+        "text": "Charges regained at the start of your turn (2 at L10, 3 at L20)."
+      }
+    },
+    {
+      "_id": "57nKfFtjdGLQmHG2E",
+      "type": "attribute",
+      "tags": [],
+      "name": "Empowering Charges",
+      "parentId": "Nnvx5A8hxNbEbZg9L",
+      "variableName": "empoweringCharges",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "level >= 30 ? 3 : level >= 20 ? 2 : level >= 10 ? 1 : 0"
+      },
+      "description": {
+        "text": "Spend one as you cast to empower the spell (1 at L10, +1 at L20 and L30). Regained on a long rest."
+      },
+      "reset": "longRest"
+    },
+    {
+      "_id": "NQngF5fCrzvcuizpq",
+      "type": "attribute",
+      "tags": [],
+      "name": "Fatigue",
+      "parentId": "Nnvx5A8hxNbEbZg9L",
+      "variableName": "fatigue",
+      "attributeType": "resource",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "From forced casting. Drops by Fatigue Decay each turn start."
+      },
+      "ignoreUpperLimit": true
+    },
+    {
+      "_id": "nwyfdqf5w4c8tG6kD",
+      "type": "attribute",
+      "tags": [],
+      "name": "Fatigue Decay",
+      "parentId": "Nnvx5A8hxNbEbZg9L",
+      "variableName": "fatigueDecay",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "level >= 30 ? 3 : level >= 20 ? 3 : level >= 10 ? 2 : 1"
+      }
+    },
+    {
+      "_id": "LNiWdcadF8Ac6THJr",
+      "type": "attribute",
+      "tags": [],
+      "name": "Forced Casting",
+      "parentId": "Nnvx5A8hxNbEbZg9L",
+      "variableName": "forcedCasting",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "1 if your casting method lets you force casts. Set by Forced Frost."
+      }
+    },
+    {
+      "_id": "mCMLFjgAvJd9QCiTx",
+      "type": "attribute",
+      "tags": [],
+      "name": "Casting Method Bonus",
+      "parentId": "Nnvx5A8hxNbEbZg9L",
+      "variableName": "castingMethodBonus",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "0"
+      },
+      "description": {
+        "text": "Added to spell hit and spell DC. Set by Flow of Frost."
+      }
+    },
+    {
+      "_id": "kE5kHanrBYSMTqcPa",
+      "type": "attribute",
+      "tags": [],
+      "name": "Prepared Spells",
+      "parentId": "Nnvx5A8hxNbEbZg9L",
+      "variableName": "preparedSpells",
+      "attributeType": "utility",
+      "baseValue": {
+        "calculation": "3 + floor(level / 5) + spellCastingAbility.modifier"
+      }
+    },
+    {
+      "_id": "wK45wQannhoqmqjzZ",
+      "type": "trigger",
+      "tags": [],
+      "name": "Recharge",
+      "parentId": "i76R6tj9LHACKCijE",
+      "event": "turnStart",
+      "timing": "after",
+      "condition": {
+        "calculation": "fatigue.value < 10"
+      },
+      "silent": true
+    },
+    {
+      "_id": "w6G48t7yo7SiNhqh2",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "wK45wQannhoqmqjzZ",
+      "target": "self",
+      "stat": "charges",
+      "operation": "increment",
+      "amount": {
+        "calculation": "-chargeRegen"
+      }
+    },
+    {
+      "_id": "zy6zMQzgvurGrr9WJ",
+      "type": "trigger",
+      "tags": [],
+      "name": "Fatigue Decay",
+      "parentId": "i76R6tj9LHACKCijE",
+      "event": "turnStart",
+      "timing": "after",
+      "condition": {
+        "calculation": "fatigue.value > 0"
+      },
+      "silent": true
+    },
+    {
+      "_id": "GdpZjM7S9j99jz5qR",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "zy6zMQzgvurGrr9WJ",
+      "target": "self",
+      "stat": "fatigue",
+      "operation": "increment",
+      "amount": {
+        "calculation": "min(fatigueDecay, fatigue.value)"
+      }
+    },
+    {
+      "_id": "Jh7j2PTQ69C8fPPHp",
+      "type": "toggle",
+      "tags": [],
+      "name": "Fatigue 1+",
+      "parentId": "i76R6tj9LHACKCijE",
+      "condition": {
+        "calculation": "fatigue.value >= 1 && fatigue.value < 5"
+      }
+    },
+    {
+      "_id": "PEu3hrzpqk8Npiw4k",
+      "type": "effect",
+      "tags": [],
+      "name": "-1 Speed",
+      "parentId": "Jh7j2PTQ69C8fPPHp",
+      "operation": "add",
+      "amount": {
+        "calculation": "-1"
+      },
+      "stats": [
+        "speed"
+      ]
+    },
+    {
+      "_id": "pDAkxeHRBkxibQR6h",
+      "type": "trigger",
+      "tags": [],
+      "name": "Fatigue: stamina loss",
+      "parentId": "Jh7j2PTQ69C8fPPHp",
+      "event": "turnStart",
+      "timing": "after",
+      "silent": true
+    },
+    {
+      "_id": "MoAdnfm8mtbZpJFs4",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "pDAkxeHRBkxibQR6h",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "2"
+      }
+    },
+    {
+      "_id": "FvtGYFZnGEbHG3XDf",
+      "type": "toggle",
+      "tags": [],
+      "name": "Fatigue 5+",
+      "parentId": "i76R6tj9LHACKCijE",
+      "condition": {
+        "calculation": "fatigue.value >= 5 && fatigue.value < 10"
+      }
+    },
+    {
+      "_id": "saLFkcLWsXK2kduam",
+      "type": "effect",
+      "tags": [],
+      "name": "-2 Speed",
+      "parentId": "FvtGYFZnGEbHG3XDf",
+      "operation": "add",
+      "amount": {
+        "calculation": "-2"
+      },
+      "stats": [
+        "speed"
+      ]
+    },
+    {
+      "_id": "bWDbSearwWwyomtwZ",
+      "type": "trigger",
+      "tags": [],
+      "name": "Fatigue: stamina loss",
+      "parentId": "FvtGYFZnGEbHG3XDf",
+      "event": "turnStart",
+      "timing": "after",
+      "silent": true
+    },
+    {
+      "_id": "JStxbWECEqLMTDNmS",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "bWDbSearwWwyomtwZ",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "4"
+      }
+    },
+    {
+      "_id": "WC7jWkubnLogGLYty",
+      "type": "toggle",
+      "tags": [],
+      "name": "Fatigue 10+",
+      "parentId": "i76R6tj9LHACKCijE",
+      "condition": {
+        "calculation": "fatigue.value >= 10 && fatigue.value < 15"
+      }
+    },
+    {
+      "_id": "Mnp4ZZfyK5nzbCHGf",
+      "type": "effect",
+      "tags": [],
+      "name": "-3 Speed",
+      "parentId": "WC7jWkubnLogGLYty",
+      "operation": "add",
+      "amount": {
+        "calculation": "-3"
+      },
+      "stats": [
+        "speed"
+      ]
+    },
+    {
+      "_id": "Q4tsEFtyhDEqxvy6M",
+      "type": "effect",
+      "tags": [],
+      "name": "-1 Action Point",
+      "parentId": "WC7jWkubnLogGLYty",
+      "operation": "add",
+      "amount": {
+        "calculation": "-1"
+      },
+      "stats": [
+        "actionPoints"
+      ]
+    },
+    {
+      "_id": "Y6ZXum5z5wqALYr3v",
+      "type": "trigger",
+      "tags": [],
+      "name": "Fatigue: stamina loss",
+      "parentId": "WC7jWkubnLogGLYty",
+      "event": "turnStart",
+      "timing": "after",
+      "silent": true
+    },
+    {
+      "_id": "yoRSJoZPyn8ixDgWS",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "Y6ZXum5z5wqALYr3v",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "6"
+      }
+    },
+    {
+      "_id": "vTv5Fzr86hpyAWarD",
+      "type": "toggle",
+      "tags": [],
+      "name": "Fatigue 15+",
+      "parentId": "i76R6tj9LHACKCijE",
+      "condition": {
+        "calculation": "fatigue.value >= 15"
+      }
+    },
+    {
+      "_id": "tSwiYAKhkyQy2YMHi",
+      "type": "effect",
+      "tags": [],
+      "name": "-4 Speed",
+      "parentId": "vTv5Fzr86hpyAWarD",
+      "operation": "add",
+      "amount": {
+        "calculation": "-4"
+      },
+      "stats": [
+        "speed"
+      ]
+    },
+    {
+      "_id": "NAKPvWMSAnZ4QTJXv",
+      "type": "effect",
+      "tags": [],
+      "name": "-2 Action Points",
+      "parentId": "vTv5Fzr86hpyAWarD",
+      "operation": "add",
+      "amount": {
+        "calculation": "-2"
+      },
+      "stats": [
+        "actionPoints"
+      ]
+    },
+    {
+      "_id": "E5ToqixgaZxhdhtkx",
+      "type": "trigger",
+      "tags": [],
+      "name": "Fatigue: stamina loss",
+      "parentId": "vTv5Fzr86hpyAWarD",
+      "event": "turnStart",
+      "timing": "after",
+      "silent": true
+    },
+    {
+      "_id": "234TDvxgLs4AR2dc7",
+      "type": "adjustment",
+      "tags": [],
+      "parentId": "E5ToqixgaZxhdhtkx",
+      "target": "self",
+      "stat": "staminaPoints",
+      "operation": "increment",
+      "amount": {
+        "calculation": "8"
+      }
+    },
+    {
+      "_id": "r2KmKwGAPDM8Sf2uK",
+      "type": "spellList",
+      "tags": [],
+      "name": "Ice Spells",
+      "parentId": "i76R6tj9LHACKCijE",
+      "castingMode": "charges",
+      "ability": "spellCastingAbility",
+      "chargesVariable": "charges",
+      "chargesUsedVariable": "chargesUsed",
+      "forceVariable": "fatigue",
+      "canForce": {
+        "calculation": "forcedCasting > 0 && fatigue.value < 15"
+      },
+      "empowerVariable": "empoweringCharges",
+      "maxPrepared": {
+        "calculation": "preparedSpells"
+      },
+      "attackRollBonus": {
+        "calculation": "scm + castingMethodBonus"
+      },
+      "dc": {
+        "calculation": "spellSaveDC + castingMethodBonus"
+      },
+      "description": {
+        "text": "Ice spells cost charges. With Forced Frost you can force a cast you cannot afford and gain fatigue instead."
+      }
+    },
+    {
+      "_id": "zfatBAhxkjy4k2R7N",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Snowball",
+      "parentId": "r2KmKwGAPDM8Sf2uK",
+      "unlockLevel": 1,
+      "chargeCost": {
+        "calculation": "0"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "zeupJuS3zNmnkB3k5",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "moderateActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "Range 5 + Athletics. 1D8 + SCM cold."
+      }
+    },
+    {
+      "_id": "NYex3HeAyN8QRgBsD",
+      "type": "damage",
+      "tags": [],
+      "parentId": "zfatBAhxkjy4k2R7N",
+      "amount": {
+        "calculation": "1d8 + scm"
+      },
+      "damageType": "cold",
+      "target": "target"
+    },
+    {
+      "_id": "GsHFYDEcLQXqEkkCS",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Ice Shard",
+      "parentId": "r2KmKwGAPDM8Sf2uK",
+      "unlockLevel": 1,
+      "chargeCost": {
+        "calculation": "4"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "pDM4rfia8u89Foiq3",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "moderateActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "10 effective range, 15 max. 5D6 + SCM."
+      }
+    },
+    {
+      "_id": "9das6RaCmMu4kiC3p",
+      "type": "damage",
+      "tags": [],
+      "parentId": "GsHFYDEcLQXqEkkCS",
+      "amount": {
+        "calculation": "5d6 + scm"
+      },
+      "damageType": "cold",
+      "target": "target"
+    },
+    {
+      "_id": "kWLyin3siGA7SyjbL",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Chill Breath",
+      "parentId": "r2KmKwGAPDM8Sf2uK",
+      "unlockLevel": 1,
+      "chargeCost": {
+        "calculation": "2"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "twDGZ7xe9AWWteLb9",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "moderateActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "Wide cone, 4 range. Vit save. Fail: Slowed 2 and 2D6 damage. Success: Slowed 1."
+      }
+    },
+    {
+      "_id": "DYFyh9ofywtTegGEe",
+      "type": "damage",
+      "tags": [],
+      "parentId": "kWLyin3siGA7SyjbL",
+      "amount": {
+        "calculation": "2d6"
+      },
+      "damageType": "cold",
+      "target": "target"
+    },
+    {
+      "_id": "3bmFm68Au94Je9Mxh",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Freeze Weapon",
+      "parentId": "r2KmKwGAPDM8Sf2uK",
+      "unlockLevel": 1,
+      "chargeCost": {
+        "calculation": "2"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "summary": {
+        "text": "Imbuement for a weapon attack, before you know the result. On a hit or better, Slowed 1. With an Ice Blade weapon you may cast it after the result."
+      }
+    },
+    {
+      "_id": "8SfMFHhoAhid7RiMZ",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Freeze Water",
+      "parentId": "r2KmKwGAPDM8Sf2uK",
+      "unlockLevel": 1,
+      "chargeCost": {
+        "calculation": "2"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "oTsE6Q4hYGZh6t8h6",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "moderateActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "Freeze water within 3 range of a target hex (same body of water) for up to 5 minutes. Recast on the ice to add 5 minutes."
+      }
+    },
+    {
+      "_id": "Jb56NPsoYAo7ouHcr",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Imbue Cold",
+      "parentId": "r2KmKwGAPDM8Sf2uK",
+      "unlockLevel": 2,
+      "chargeCost": {
+        "calculation": "1"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "JtvMzgGvyfCjYzT9q",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "minorActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "Range 8. Afflict the target with Slowed 1."
+      }
+    },
+    {
+      "_id": "bQe5R8AmLCdGAPGEb",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Frozen Touch",
+      "parentId": "r2KmKwGAPDM8Sf2uK",
+      "unlockLevel": 2,
+      "chargeCost": {
+        "calculation": "2"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "jiuH2JPcEtW2YqpvT",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "moderateActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "Melee attack (Ath + Agi) that ignores partial parries and deals no stamina damage. On hit: 3D8 + SCM cold and Slowed 1."
+      }
+    },
+    {
+      "_id": "cR5rJ4xZZuGegXxuJ",
+      "type": "damage",
+      "tags": [],
+      "parentId": "bQe5R8AmLCdGAPGEb",
+      "amount": {
+        "calculation": "3d8 + scm"
+      },
+      "damageType": "cold",
+      "target": "target"
+    },
+    {
+      "_id": "wfqnMRTwY4Lzfe8AB",
+      "type": "note",
+      "tags": [],
+      "name": "Refund on a miss",
+      "parentId": "bQe5R8AmLCdGAPGEb",
+      "summary": {
+        "text": "If you score less than a hit, gain back 1 charge(s) with the + button on Charges."
+      }
+    },
+    {
+      "_id": "Wo7oSEPbpe2zBW6X2",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Freeze Ground",
+      "parentId": "r2KmKwGAPDM8Sf2uK",
+      "unlockLevel": 2,
+      "chargeCost": {
+        "calculation": "2"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "GTHYk28FNpJtvKHXA",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "moderateActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "Freeze ground 2 range around a point within 4 + SCM. Moving onto it: Agi save or prone and 1D4."
+      }
+    },
+    {
+      "_id": "LTwZNZZzpPtHKDmFs",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Shield",
+      "parentId": "r2KmKwGAPDM8Sf2uK",
+      "unlockLevel": 3,
+      "chargeCost": {
+        "calculation": "3"
+      },
+      "actionType": "action",
+      "target": "self",
+      "summary": {
+        "text": "Minor reaction, before you know the outcome (unless WM 13+). +3 parry and partial parry (+4 at SCM 13-18, +5 at 19+). 1 less with an Ice Blade shield."
+      }
+    },
+    {
+      "_id": "jfhvvkGN2Z98FyQPa",
+      "type": "spell",
+      "tags": [
+        "iceSpell",
+        "draconianSpell"
+      ],
+      "name": "Cone Of Cold",
+      "parentId": "r2KmKwGAPDM8Sf2uK",
+      "unlockLevel": 3,
+      "chargeCost": {
+        "calculation": "3"
+      },
+      "actionType": "action",
+      "target": "singleTarget",
+      "resources": {
+        "itemsConsumed": [],
+        "conditions": [],
+        "attributesConsumed": [
+          {
+            "_id": "dA9PWatNYmjBYMcZS",
+            "variableName": "actionPoints",
+            "quantity": {
+              "calculation": "minorActionCost"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "text": "Narrow cone, range 5. Auto-hits targets not on the edge without cover. 2D6 + SCM piercing."
+      }
+    },
+    {
+      "_id": "MoFfeGw3ehvLrneeY",
+      "type": "damage",
+      "tags": [],
+      "parentId": "jfhvvkGN2Z98FyQPa",
+      "amount": {
+        "calculation": "2d6 + scm"
+      },
+      "damageType": "piercing",
+      "target": "target"
+    },
+    {
+      "_id": "pzgupHWLhQ2tPLdgH",
+      "type": "propertySlot",
+      "tags": [],
+      "name": "Casting Method",
+      "parentId": "M5ZbmNzkkBrTqvcyq",
+      "slotTags": [
+        "draconianCastingMethod"
+      ],
+      "quantityExpected": {
+        "calculation": "1"
+      },
+      "unique": "uniqueInSlot",
+      "hideWhenFull": true,
+      "description": {
+        "text": "Choose Flow of Frost or Forced Frost from the Draconian library."
+      }
+    },
+    {
+      "_id": "vZYdZtMry636pbss4",
+      "type": "folder",
+      "tags": [],
+      "name": "Casting Method: Flow of Frost",
+      "fillSlots": true,
+      "searchable": true,
+      "libraryTags": [
+        "draconianCastingMethod"
+      ]
+    },
+    {
+      "_id": "ZbvkBYcRvQDrZJGcZ",
+      "type": "feature",
+      "tags": [],
+      "name": "Flow of Frost",
+      "parentId": "vZYdZtMry636pbss4",
+      "description": {
+        "text": "Your SCM is Wisdom. +1/+2/+3/+5 to spell hit and DC at L1/10/20/30. Once per turn (twice at L10, 3 times at L20) when you damage a slowed enemy, roll a D6 + their slowed stacks: on 7+ regain 1 charge."
+      }
+    },
+    {
+      "_id": "Ba7xK5mKQC62FjCQy",
+      "type": "effect",
+      "tags": [],
+      "name": "SCM = Wisdom",
+      "parentId": "ZbvkBYcRvQDrZJGcZ",
+      "operation": "base",
+      "amount": {
+        "calculation": "wisdom.modifier"
+      },
+      "stats": [
+        "scm"
+      ]
+    },
+    {
+      "_id": "TK9iRz8DKoc8JxQaB",
+      "type": "effect",
+      "tags": [],
+      "name": "Flow bonus",
+      "parentId": "ZbvkBYcRvQDrZJGcZ",
+      "operation": "base",
+      "amount": {
+        "calculation": "level >= 30 ? 5 : level >= 20 ? 3 : level >= 10 ? 2 : 1"
+      },
+      "stats": [
+        "castingMethodBonus"
+      ]
+    },
+    {
+      "_id": "JRdurvb3h3FDEaYRy",
+      "type": "folder",
+      "tags": [],
+      "name": "Casting Method: Forced Frost",
+      "fillSlots": true,
+      "searchable": true,
+      "libraryTags": [
+        "draconianCastingMethod"
+      ]
+    },
+    {
+      "_id": "sqrPGAvfjMTpS2vSq",
+      "type": "feature",
+      "tags": [],
+      "name": "Forced Frost",
+      "parentId": "JRdurvb3h3FDEaYRy",
+      "description": {
+        "text": "Cast spells you cannot afford: the spell is free and you gain fatigue equal to its cost. Not at fatigue 15+. Fatigue drops each turn start."
+      }
+    },
+    {
+      "_id": "hBbtnzTcZS79cALDZ",
+      "type": "effect",
+      "tags": [],
+      "name": "Can force casts",
+      "parentId": "sqrPGAvfjMTpS2vSq",
+      "operation": "base",
+      "amount": {
+        "calculation": "1"
+      },
+      "stats": [
+        "forcedCasting"
+      ]
+    },
+    {
+      "_id": "5phbMNRym2j4YvAs3",
+      "type": "note",
+      "tags": [],
+      "name": "SCM",
+      "parentId": "sqrPGAvfjMTpS2vSq",
+      "summary": {
+        "text": "Set your Spell Casting Modifier with an effect here once the rules for Forced SCM are settled."
+      }
+    }
+  ]
+}
