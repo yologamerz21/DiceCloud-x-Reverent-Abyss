@@ -10,7 +10,7 @@
         :key="`${spell.level}-header`"
         class="item"
       >
-        {{ subheaderText(spell.level) }}
+        {{ spell.level === 0 ? 'Cantrips' : `Level ${spell.level}` }}
       </v-subheader>
       <spell-list-tile
         v-else
@@ -43,16 +43,6 @@ export default {
       default: () => [],
     },
     preparingSpells: Boolean,
-    // RA: group by 'level' (D&D spell level) or 'unlockLevel' (character level)
-    groupBy: {
-      type: String,
-      default: 'level',
-    },
-    // RA: the character's level, to mark groups that haven't unlocked yet
-    characterLevel: {
-      type: Number,
-      default: undefined,
-    },
   },
   computed: {
     levels() {
@@ -61,18 +51,10 @@ export default {
       return levels;
     },
     computedSpells() {
-      return spellsWithSubheaders(this.spells, this.groupBy);
+      return spellsWithSubheaders(this.spells);
     },
   },
   methods: {
-    subheaderText(level) {
-      if (this.groupBy === 'unlockLevel') {
-        if (!level) return 'Any level';
-        const locked = Number.isFinite(this.characterLevel) && level > this.characterLevel;
-        return `Level ${level}${locked ? ' (locked)' : ''}`;
-      }
-      return level === 0 ? 'Cantrips' : `Level ${level}`;
-    },
     clickProperty(_id) {
       this.$store.commit('pushDialogStack', {
         component: 'creature-property-dialog',

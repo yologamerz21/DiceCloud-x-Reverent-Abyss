@@ -3,27 +3,14 @@
     :model="model"
     class="spell-viewer"
   >
-    <template v-if="inChargeList">
-      <property-field
-        name="Charge cost"
-        :calculation="model.chargeCost"
-      />
-      <property-field
-        v-if="model.unlockLevel"
-        name="Unlocks at"
-        :value="`Level ${model.unlockLevel}`"
-      />
-    </template>
-    <template v-else>
-      <property-field
-        name="School"
-        :value="model.school"
-      />
-      <property-field
-        name="Level"
-        :value="levelText"
-      />
-    </template>
+    <property-field
+      name="School"
+      :value="model.school"
+    />
+    <property-field
+      name="Level"
+      :value="levelText"
+    />
     <property-field
       name="Casting time"
       :value="model.castingTime"
@@ -46,7 +33,6 @@
 <script lang="js">
 import propertyViewerMixin from '/imports/client/ui/properties/viewers/shared/propertyViewerMixin';
 import ActionViewer from './ActionViewer.vue';
-import { getChargeSpellList } from '/imports/api/engine/action/functions/chargeCasting';
 
 const levelText = [
   'cantrip', '1st-level', '2nd-level', '3rd-level', '4th-level', '5th-level',
@@ -58,13 +44,6 @@ export default {
     ActionViewer,
   },
   mixins: [propertyViewerMixin],
-  meteor: {
-    // RA: charge spell lists show the charge cost instead of D&D level and school
-    inChargeList() {
-      if (!this.model?.root?.id) return false;
-      return !!getChargeSpellList(this.model.root.id, this.model);
-    },
-  },
   computed: {
     levelText() {
       return levelText[this.model.level]
