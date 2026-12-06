@@ -10,12 +10,12 @@ import { insertPropertyFromNode } from '/imports/api/creature/creatureProperties
 if (Meteor.isServer) {
   describe('Insert property from library node', function () {
     // Inserting the library is slow on a cold test server
-    this.timeout(8000);
+    this.timeout(20000); // RA: this suite runs early, while the cold test server is still starting
     let libraryId;
     const creatureId = Random.id();
     const root = { collection: 'creatures', id: creatureId };
 
-    before(function () {
+    before(async function () {
       libraryId = Libraries.insert({
         name: 'Insert Test', owner: Random.id(), readers: [], writers: [], public: false,
       });
@@ -32,7 +32,8 @@ if (Meteor.isServer) {
       ].forEach((doc, index) => {
         LibraryNodes.insert({ ...doc, root: libRoot, left: index * 2 + 1, right: index * 2 + 2 });
       });
-      rebuildNestedSets(LibraryNodes, libraryId);
+      // RA: wait for the rebuild to be written, or the tests can find Base with no children
+      await rebuildNestedSets(LibraryNodes, libraryId);
     });
 
     after(function () {
