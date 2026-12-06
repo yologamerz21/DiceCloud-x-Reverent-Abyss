@@ -5,6 +5,7 @@ import InputProvider from '/imports/api/engine/action/functions/userInput/InputP
 import { getSingleProperty } from '/imports/api/engine/loadCreatures';
 import applyTask from '/imports/api/engine/action/tasks/applyTask';
 import applyActionProperty from '../applyProperties/applyActionProperty';
+import { getChargeSpellList } from '/imports/api/engine/action/functions/chargeCasting';
 
 export default async function applySpellProperty(
   task: CastSpellTask, action: EngineAction, result: TaskResult, userInput: InputProvider
@@ -23,7 +24,10 @@ export default async function applySpellProperty(
   let slotLevel = prop.level || 0;
   let message = '';
 
-  if (task.params.withoutSpellSlot) {
+  // Reverent Abyss: spells in a charge spell list don't use slots, they pay charges as they run
+  if (getChargeSpellList(action.creatureId, prop)) {
+    message = 'Casting from a charge spell list';
+  } else if (task.params.withoutSpellSlot) {
     message = `Casting at level ${slotLevel}`
   } else if (task.params.ritual) {
     message = `Ritual casting at level ${slotLevel}`

@@ -43,6 +43,11 @@ function linkAction(dependencyGraph, prop, { propsById }) {
   // The action depends on its attack roll and uses calculations
   dependOnCalc({ dependencyGraph, prop, key: 'attackRoll' });
   dependOnCalc({ dependencyGraph, prop, key: 'uses' });
+  // RA: a spell's charge cost and max X
+  if (prop.type === 'spell') {
+    dependOnCalc({ dependencyGraph, prop, key: 'chargeCost' });
+    dependOnCalc({ dependencyGraph, prop, key: 'maxX' });
+  }
 
   // Link the resources the action uses
   if (!prop.resources) return;
@@ -359,6 +364,9 @@ function linkSpellList(dependencyGraph, prop) {
   dependOnCalc({ dependencyGraph, prop, key: 'maxPrepared' });
   dependOnCalc({ dependencyGraph, prop, key: 'attackRollBonus' });
   dependOnCalc({ dependencyGraph, prop, key: 'dc' });
+  // RA: charge spell lists
+  dependOnCalc({ dependencyGraph, prop, key: 'forceAmount' });
+  dependOnCalc({ dependencyGraph, prop, key: 'canForce' });
 }
 
 function linkToggle(dependencyGraph, prop) {

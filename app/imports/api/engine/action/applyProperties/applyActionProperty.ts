@@ -15,6 +15,7 @@ import applyResetTask from '/imports/api/engine/action/tasks/applyResetTask';
 import { CreaturePropertyTypes } from '/imports/api/creature/creatureProperties/CreatureProperties';
 import rollCoreDice, { advantageSuffix, writeCoreDiceScope } from '/imports/api/engine/action/functions/rollCoreDice';
 import RA_DICE from '/imports/constants/RA_DICE';
+import { applyChargeCost } from '/imports/api/engine/action/functions/chargeCasting';
 
 export default async function applyActionProperty(
   task: PropTask, action: EngineAction, result: TaskResult, userInput: InputProvider
@@ -65,6 +66,9 @@ export default async function applyActionProperty(
     }, targetIds);
     return;
   }
+
+  // Reverent Abyss: spells in a charge spell list pay their charge cost (or force) first
+  if (!(await applyChargeCost(action, prop, result, userInput))) return;
 
   await spendResources(action, prop, targetIds, result, userInput);
 
