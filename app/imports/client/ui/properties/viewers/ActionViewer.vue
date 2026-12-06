@@ -126,6 +126,7 @@ import PropertyIcon from '/imports/client/ui/properties/shared/PropertyIcon.vue'
 import updateCreatureProperty from '/imports/api/creature/creatureProperties/methods/updateCreatureProperty';
 import { snackbar } from '/imports/client/ui/components/snackbars/SnackbarQueue';
 import doAction from '/imports/client/ui/creature/actions/doAction';
+import { getChargeSpellList } from '/imports/api/engine/action/functions/chargeCasting';
 
 export default {
   components: {
@@ -191,7 +192,8 @@ export default {
   },
   methods: {
     doAction() {
-      if (this.model.type === 'spell') {
+      // RA: spells in a charge spell list skip the slot picker and pay charges as they run
+      if (this.model.type === 'spell' && !getChargeSpellList(this.model.root.id, this.model)) {
         return this.$store.commit('pushDialogStack', {
           component: 'cast-spell-with-slot-dialog',
           elementId: 'cast-spell',
