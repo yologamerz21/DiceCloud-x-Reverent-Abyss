@@ -4,7 +4,21 @@ import STORAGE_LIMITS from '/imports/constants/STORAGE_LIMITS';
 import createPropertySchema from '/imports/api/properties/subSchemas/createPropertySchema';
 import { TypedSimpleSchema } from '/imports/api/utility/TypedSimpleSchema';
 
-const SpellSchema = createPropertySchema({})
+// RA: calculation fields must be declared through createPropertySchema, which adds the
+// `calculation` sub-fields; declared anywhere else, the formula is stripped on save
+const SpellSchema = createPropertySchema({
+  // RA: charges this spell costs when it is in a charge spell list. A calculation, so
+  // Effects can change it by tag (target field `chargeCost`). Costs below 0 count as 0
+  chargeCost: {
+    type: 'fieldToCompute' as const,
+    optional: true,
+  },
+  // RA: if set, casting asks for X from 1 to this number first, and the cost can use `~x`
+  maxX: {
+    type: 'fieldToCompute' as const,
+    optional: true,
+  },
+})
   .extend(ActionSchema)
   .extend(TypedSimpleSchema.from({
     name: {
@@ -67,17 +81,6 @@ const SpellSchema = createPropertySchema({})
     },
     ritual: {
       type: Boolean,
-      optional: true,
-    },
-    // RA: charges this spell costs when it is in a charge spell list. A calculation, so
-    // Effects can change it by tag (target field `chargeCost`). Costs below 0 count as 0
-    chargeCost: {
-      type: 'fieldToCompute' as const,
-      optional: true,
-    },
-    // RA: if set, casting asks for X from 1 to this number first, and the cost can use `~x`
-    maxX: {
-      type: 'fieldToCompute' as const,
       optional: true,
     },
     // RA: the character level this spell unlocks at. Spell lists group spells by it

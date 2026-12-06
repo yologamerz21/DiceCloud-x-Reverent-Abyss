@@ -325,9 +325,6 @@ function linkProficiencies(dependencyGraph, prop, computation) {
 
 function linkSavingThrow(dependencyGraph, prop) {
   dependOnCalc({ dependencyGraph, prop, key: 'dc' });
-  // RA: charge spell lists
-  dependOnCalc({ dependencyGraph, prop, key: 'forceAmount' });
-  dependOnCalc({ dependencyGraph, prop, key: 'canForce' });
 }
 
 function linkSkill(dependencyGraph, prop, computation) {
@@ -367,6 +364,9 @@ function linkSpellList(dependencyGraph, prop) {
   dependOnCalc({ dependencyGraph, prop, key: 'maxPrepared' });
   dependOnCalc({ dependencyGraph, prop, key: 'attackRollBonus' });
   dependOnCalc({ dependencyGraph, prop, key: 'dc' });
+  // RA: charge spell lists
+  dependOnCalc({ dependencyGraph, prop, key: 'forceAmount' });
+  dependOnCalc({ dependencyGraph, prop, key: 'canForce' });
 }
 
 function linkToggle(dependencyGraph, prop) {
