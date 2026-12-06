@@ -51,28 +51,9 @@
         <v-icon>mdi-check</v-icon>
       </v-btn>
     </template>
-    <!-- RA: charge spell lists show their resources above the spells -->
-    <div
-      v-if="isChargeList && chargeStats.length"
-      class="charge-stats d-flex flex-wrap px-4 pt-2"
-    >
-      <div
-        v-for="stat in chargeStats"
-        :key="stat.label"
-        class="charge-stat mr-6 mb-1"
-        :data-id="`charge-stat-${stat.variableName}`"
-      >
-        <span class="text-caption">{{ stat.label }}</span>
-        <div class="text-h6">
-          {{ stat.text }}
-        </div>
-      </div>
-    </div>
     <spell-list
       :spells="spells"
       :preparing-spells="preparingSpells"
-      :group-by="isChargeList ? 'unlockLevel' : 'level'"
-      :character-level="characterLevel"
     />
   </toolbar-card>
 </template>
@@ -82,7 +63,6 @@ import ToolbarCard from '/imports/client/ui/components/ToolbarCard.vue';
 import SpellList from '/imports/client/ui/properties/components/spells/SpellList.vue';
 import CreatureProperties from '/imports/api/creature/creatureProperties/CreatureProperties';
 import { getFilter } from '/imports/api/parenting/parentingFunctions';
-import CreatureVariables from '/imports/api/creature/creatures/CreatureVariables';
 
 export default {
   components: {
@@ -101,48 +81,7 @@ export default {
       preparingSpells: false,
     }
   },
-  computed: {
-    isChargeList() {
-      return this.model.castingMode === 'charges';
-    },
-  },
   meteor: {
-    // RA: the attributes a charge spell list names, as shown on its card
-    chargeStats() {
-      if (this.model.castingMode !== 'charges') return [];
-      const stats = [];
-      const add = (variableName, fallbackLabel, showTotal) => {
-        if (!variableName) return;
-        const prop = CreatureProperties.findOne({
-          ...getFilter.descendantsOfRoot(this.model.root.id),
-          type: 'attribute',
-          variableName,
-          removed: { $ne: true },
-          inactive: { $ne: true },
-          overridden: { $ne: true },
-        });
-        if (!prop) return;
-        const value = prop.value ?? 0;
-        const total = prop.total ?? 0;
-        stats.push({
-          variableName,
-          label: prop.name || fallbackLabel,
-          text: showTotal ? `${value} / ${total}` : `${value}`,
-        });
-      };
-      add(this.model.chargesVariable, 'Charges', true);
-      add(this.model.chargesUsedVariable, 'Charges used', false);
-      add(this.model.forceVariable, 'Fatigue', false);
-      add(this.model.empowerVariable, 'Empowering', true);
-      return stats;
-    },
-    characterLevel() {
-      if (this.model.castingMode !== 'charges') return undefined;
-      const variables = CreatureVariables.findOne({ _creatureId: this.model.root.id });
-      const level = variables?.level;
-      const value = level?._propId ? CreatureProperties.findOne(level._propId)?.value : level?.value;
-      return Number.isFinite(value) ? value : undefined;
-    },
     spells() {
       let filter = {
         ...getFilter.descendants(this.model),
@@ -156,10 +95,7 @@ export default {
         filter.inactive = { $ne: true };
       }
       return CreatureProperties.find(filter, {
-        sort: this.model.castingMode === 'charges' ? {
-          unlockLevel: 1,
-          left: 1,
-        } : {
+        sort: {
           level: 1,
           left: 1,
         }

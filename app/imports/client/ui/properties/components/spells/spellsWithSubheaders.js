@@ -1,16 +1,13 @@
-// RA: `key` picks what spells are grouped by: D&D spell `level` (upstream) or the
-// character level a spell unlocks at, `unlockLevel` (charge spell lists)
-export default function spellsWithSubheaders(spells = [], key = 'level'){
+export default function spellsWithSubheaders(spells = []){
   let result = [];
   let lastSpell = undefined;
-  const groupOf = spell => spell[key] || 0;
-  let sortedSpells = [...spells].sort((a, b) => groupOf(a) - groupOf(b))
+  let sortedSpells = [...spells].sort((a, b) => a.level - b.level)
   sortedSpells.forEach(spell => {
     if (spell.isSubheader) return;
-    if (!lastSpell || groupOf(spell) > groupOf(lastSpell)){
+    if (!lastSpell || spell.level > lastSpell.level){
       result.push({
         isSubheader: true,
-        level: groupOf(spell),
+        level: spell.level,
       });
     }
     result.push(spell);
