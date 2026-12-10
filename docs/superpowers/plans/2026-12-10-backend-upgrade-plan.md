@@ -1,6 +1,6 @@
 # Backend upgrade plan (Meteor 2.16 → 3.x) with a live hotfix line
 
-Status: proposal, 2026-12-10. Nothing here has been done yet except this document.
+Status: agreed 2026-12-10 (option C). `ra-upgrade` exists; Phase 1 is in progress.
 
 ## Why upgrade
 
@@ -46,6 +46,7 @@ ra-upgrade  ●──up──up───●──up──up──●──up─�
 
 ### Phase 1: go async while still on Meteor 2.16 (on `ra-main`, ships live, medium risk)
 Meteor 2.16 already has `findOneAsync`, `insertAsync`, `updateAsync`, `fetchAsync`, `countAsync` and async methods/publications. This is the path Meteor recommends, and it means most of the risky server work ships and gets tested live in small pieces instead of piling up on a branch.
+- **First, upgrade `aldeed:collection2` from 3.5.0 to 4.x (still on Meteor 2.16).** 3.5.0 only wraps `insert` and `update`, so `insertAsync` / `updateAsync` skip schema cleaning, autoValues and validation entirely. 4.x supports Meteor 2.3+ and wraps the async methods. Until this lands, converting writes to async would silently drop schema checks. The handful of async writes already in the code (`organizeMethods.js`, `parentingFunctions.ts` `updateAsync`, `writeActionResults.ts` `CreatureLogs.insertAsync`) are unvalidated today for this reason. 4.x bundles `aldeed:simple-schema` in place of the npm `simpl-schema`, so imports may need to change. This needs `meteor` to resolve `.meteor/versions`, so it has to be run on a machine with Meteor installed.
 - About 300 synchronous collection calls in `app/imports` and `app/server` (rough grep), and 4 files using `Fiber` / `wrapAsync` / `Promise.await` (`authenticateUserByToken.js`, `archiveCreatureToFile.js`, `updatePatreonDetails.js`, `dbv3.ts`).
 - Convert one area at a time (engine, creature methods, library, publications, REST), each as its own `ra/async-<area>` PR.
 - Swap packages that have Meteor 3 versions and also run on 2.16 where possible (for example `littledata:synced-cron` → `quave:synced-cron`, as upstream did).
