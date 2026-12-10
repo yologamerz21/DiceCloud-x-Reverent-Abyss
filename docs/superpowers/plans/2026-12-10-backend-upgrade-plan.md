@@ -54,10 +54,10 @@ Meteor 2.16 already has `findOneAsync`, `insertAsync`, `updateAsync`, `fetchAsyn
 ### Phase 2: Meteor 3 + Node 22 (on `ra-upgrade`, high risk)
 - `meteor update --release 3.5.x`, Node 22 in all Dockerfiles (`deploy/production`, `deploy/dev`, `deploy/arm-poc`), rebuild `sharp` / `bcrypt` native modules for ARM (`verify-native.js` already checks this).
 - Replace or drop packages with no Meteor 3 version: `peerlibrary:reactive-publish`, `peerlibrary:subscription-data`, `simple:rest*`, `zodern:fix-async-stubs`, the `lmieulet` coverage packages. Upstream's branch shows which replacements it chose.
-- **The blocker:** `akryum:vue-component` (the Vue 2 `.vue` compiler) does not work on Meteor 3. Either build Vue 2 through Meteor's rspack integration with `vue-loader` 15, or do Phase 3 at the same time. This decision drives the whole schedule; see "Decision" below.
+- **The blocker:** `akryum:vue-component` (the Vue 2 `.vue` compiler) is unmaintained and not built for Meteor 3; upstream dropped it for rspack. Needs a quick spike to confirm it cannot be made to work. Either build Vue 2 through Meteor's rspack integration with `vue-loader` 15, or do Phase 3 at the same time. This decision drives the whole schedule; see "Decision" below.
 
 ### Phase 3: Vue 3 + Vuetify 3 (on `ra-upgrade`, highest effort)
-- About 400 `.vue` files. Vuetify 3 renames or reworks many components (`v-list-item` content slots, `v-data-table`, dialogs, theme API), so `DialogStack.vue`, the roll prompts and the character sheet need hands-on checking.
+- About 350 `.vue` files. Vuetify 3 renames or reworks many components (`v-list-item` content slots, `v-data-table`, dialogs, theme API), so `DialogStack.vue`, the roll prompts and the character sheet need hands-on checking.
 - Keep DiceCloud's editable, modular style: no RA rules move into Vue or engine code during the port; formulas and values stay in libraries and properties.
 
 ## Decision: how to get to Meteor 3
