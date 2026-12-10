@@ -6,7 +6,11 @@ Accounts.onLogin(({ user }) => {
   if (patreon) {
     const timeSinceIdentityUpdate = new Date() - patreon.lastUpdatedIdentity;
     if (timeSinceIdentityUpdate > ONE_DAY) {
-      updatePatreonDetails(user);
+      // RA: async now. Don't hold up the login; a failed refresh used to throw
+      // into the login hook, now it is logged instead
+      updatePatreonDetails(user).catch(error => {
+        console.warn('Patreon details update failed on login', error);
+      });
     }
   }
 });

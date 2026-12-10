@@ -173,6 +173,12 @@ The app is branded **The Abyssal Codex** (TAC), the web app for Reverent Abyss.
   - `server/appVersionMethod.js` serves the label to the app.
   - `components/AppVersion.vue` shows it, with the commit only in a tooltip, at the bottom of `Sidebar.vue` and on `About.vue`.
 
+### Meteor 3 prep
+
+Server code moved to Meteor's async APIs while still on Meteor 2.16, so it runs unchanged after the upgrade. The plan is `docs/superpowers/plans/2026-12-10-backend-upgrade-plan.md`; the upgrade itself happens on the `ra-upgrade` branch, which `ra-main` is merged into after each fix.
+
+- `api/users/patreon/updatePatreonDetails.js`: async, using Meteor's `fetch` instead of the `request` npm package and `Meteor.wrapAsync`. `updatePatreonOnLogin.js` no longer blocks the login and logs a failed refresh. `fetch` is now listed in `.meteor/packages` (it was already in `versions`). The `request` npm package is no longer imported anywhere; it comes out of `package.json` when the lockfile is regenerated for Node 22.
+
 ### Docs
 
 - `private/docs/defaultDocs.json`: every "DiceCloud" that meant this app now says "TAC" (so the RA page is "Rules in TAC"), and the link to DiceCloud's Discord is gone.
