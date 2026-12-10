@@ -9,6 +9,7 @@ underscore@1.6.1
 dburles:mongo-collection-instances
 accounts-google@1.4.0
 email@2.2.6
+fetch@0.1.4
 meteor-base@1.5.1
 mobile-experience@1.1.1
 mongo@1.16.10
