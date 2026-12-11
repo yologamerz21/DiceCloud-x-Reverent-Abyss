@@ -4,7 +4,7 @@ import CreatureProperties from '/imports/api/creature/creatureProperties/Creatur
 import LibraryNodes from '/imports/api/library/LibraryNodes';
 import Libraries, { removeLibaryWork } from '/imports/api/library/Libraries';
 import { rebuildNestedSets } from '/imports/api/parenting/parentingFunctions';
-import { insertPropertyFromNode } from '/imports/api/creature/creatureProperties/methods/insertPropertyFromLibraryNode';
+import { insertPropertyFromNode, insertPropertyFromNodeAsync } from '/imports/api/creature/creatureProperties/methods/insertPropertyFromLibraryNode';
 
 // RA: library content inserted into a slot must land on the creature, under the slot
 if (Meteor.isServer) {
@@ -41,16 +41,19 @@ if (Meteor.isServer) {
       CreatureProperties.remove({ 'root.id': creatureId });
     });
 
-    function insertBase(parentId) {
+    // RA: the server inserts with the async version; the sync one is the browser's copy.
+    // Both are run so they stay in step.
+    async function insertBase(parentId, { sync = false } = {}) {
       const baseNode = LibraryNodes.findOne({ 'root.id': libraryId, name: 'Base' });
-      insertPropertyFromNode(baseNode._id, root, parentId);
+      if (sync) insertPropertyFromNode(baseNode._id, root, parentId);
+      else await insertPropertyFromNodeAsync(baseNode._id, root, parentId);
       const base = CreatureProperties.findOne({ 'root.id': creatureId, name: 'Base' }, { sort: { _id: -1 } });
       return base;
     }
 
-    it('roots every copy in the creature and puts the top one under the slot', function () {
+    it('roots every copy in the creature and puts the top one under the slot', async function () {
       const slotId = Random.id();
-      const base = insertBase(slotId);
+      const base = await insertBase(slotId);
       assert.exists(base, 'the copied folder is on the creature');
       assert.deepEqual(base.root, root);
       assert.equal(base.parentId, slotId);
@@ -65,11 +68,22 @@ if (Meteor.isServer) {
         'nothing is left rooted in the library');
     });
 
-    it('leaves the top copy without a parent when inserted at the creature root', function () {
+    it('leaves the top copy without a parent when inserted at the creature root', async function () {
       CreatureProperties.remove({ 'root.id': creatureId });
-      const base = insertBase(undefined);
+      const base = await insertBase(undefined);
       assert.exists(base);
       assert.notExists(base.parentId);
+    });
+
+    it('does the same with the sync copy the browser runs', async function () {
+      CreatureProperties.remove({ 'root.id': creatureId });
+      const slotId = Random.id();
+      const base = await insertBase(slotId, { sync: true });
+      assert.exists(base);
+      assert.deepEqual(base.root, root);
+      assert.equal(base.parentId, slotId);
+      const speed = CreatureProperties.findOne({ 'root.id': creatureId, name: 'Speed' });
+      assert.equal(speed?.parentId, base._id);
     });
   });
 }

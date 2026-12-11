@@ -692,6 +692,23 @@ export function rebuildNestedSets(collection: Mongo.Collection<TreeDoc>, rootId:
   return writeBulkOperations(collection, operations);
 }
 
+// RA: async twin for server code moving off Fibers (Meteor 3 prep). Resolves once the new
+// positions are written.
+export async function rebuildNestedSetsAsync(collection: Mongo.Collection<TreeDoc>, rootId: string) {
+  const docs = await collection.find({
+    'root.id': rootId,
+    removed: { $ne: true }
+  }, {
+    fields: treeDocFields,
+    sort: {
+      left: 1,
+    },
+  }).fetchAsync();
+
+  const operations = calculateNestedSetOperations(docs);
+  return writeBulkOperations(collection, operations);
+}
+
 export function rebuildCreatureNestedSets(creatureId) {
   const docs = getProperties(creatureId);
   const operations = calculateNestedSetOperations(docs);
