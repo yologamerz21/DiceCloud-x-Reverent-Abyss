@@ -64,6 +64,24 @@ const insertExperienceForCreature = function ({ experience, creatureId }) {
   return id;
 };
 
+// RA: async twin for server code moving off Fibers (Meteor 3 prep)
+const insertExperienceForCreatureAsync = async function ({ experience, creatureId }) {
+  if (experience.xp) {
+    await Creatures.updateAsync(creatureId, {
+      $inc: { 'denormalizedStats.xp': experience.xp },
+      $set: { dirty: true },
+    });
+  }
+  if (experience.levels) {
+    await Creatures.updateAsync(creatureId, {
+      $inc: { 'denormalizedStats.milestoneLevels': experience.levels },
+      $set: { dirty: true },
+    });
+  }
+  experience.creatureId = creatureId;
+  return Experiences.insertAsync(experience);
+};
+
 const insertExperience = new ValidatedMethod({
   name: 'experiences.insert',
   validate: new SimpleSchema({
@@ -183,4 +201,4 @@ const recomputeExperiences = new ValidatedMethod({
 });
 
 export default Experiences;
-export { ExperienceSchema, insertExperience, insertExperienceForCreature, removeExperience, recomputeExperiences };
+export { ExperienceSchema, insertExperience, insertExperienceForCreature, insertExperienceForCreatureAsync, removeExperience, recomputeExperiences };

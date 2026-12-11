@@ -1,4 +1,4 @@
-import { getUserTier } from '/imports/api/users/patreon/tiers';
+import { getUserTier, getUserTierAsync } from '/imports/api/users/patreon/tiers';
 import Creatures from '/imports/api/creature/creatures/Creatures';
 
 export default function assertHasCharactersSlots(userId) {
@@ -15,6 +15,27 @@ export function characterSlotsRemaining(userId) {
   }, {
     fields: { _id: 1 },
   }).count();
+  if (tier.characterSlots === -1) {
+    return Number.POSITIVE_INFINITY;
+  }
+  return tier.characterSlots - currentCharacterCount;
+}
+
+// RA: async twins for server code moving off Fibers (Meteor 3 prep)
+export async function assertHasCharactersSlotsAsync(userId) {
+  if (await characterSlotsRemainingAsync(userId) <= 0) {
+    throw new Meteor.Error('characterSlotLimit',
+      'No character slots left')
+  }
+}
+
+export async function characterSlotsRemainingAsync(userId) {
+  const tier = await getUserTierAsync(userId);
+  const currentCharacterCount = await Creatures.find({
+    owner: userId,
+  }, {
+    fields: { _id: 1 },
+  }).countAsync();
   if (tier.characterSlots === -1) {
     return Number.POSITIVE_INFINITY;
   }

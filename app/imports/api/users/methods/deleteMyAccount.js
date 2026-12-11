@@ -1,9 +1,9 @@
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import { Accounts } from 'meteor/accounts-base';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
-import Libraries, { removeLibaryWork } from '/imports/api/library/Libraries';
+import Libraries, { removeLibaryWorkAsync } from '/imports/api/library/Libraries';
 import Creatures from '/imports/api/creature/creatures/Creatures';
-import { removeCreatureWork } from '/imports/api/creature/creatures/methods/removeCreature';
+import { removeCreatureWorkAsync } from '/imports/api/creature/creatures/methods/removeCreature';
 
 Meteor.users.deleteMyAccount = new ValidatedMethod({
   name: 'users.deleteMyAccount',
@@ -13,17 +13,24 @@ Meteor.users.deleteMyAccount = new ValidatedMethod({
     numRequests: 1,
     timeInterval: 5000,
   },
-  run() {
-    let userId = Meteor.userId();
+  async run() {
+    // RA: this.userId, not Meteor.userId(), so it doesn't depend on the method context surviving
+    // an await
+    const userId = this.userId;
     if (!userId) throw new Meteor.Error('No user',
       'You must be logged in to delete your account');
 
+    // RA: server only; on Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
+
     // Delete all creatures
-    let creatures = Creatures.find({ owner: userId }, { fields: { _id: 1 } }).fetch();
-    creatures.forEach(creature => removeCreatureWork(creature._id));
+    const creatures = await Creatures.find({ owner: userId }, { fields: { _id: 1 } }).fetchAsync();
+    for (const creature of creatures) {
+      await removeCreatureWorkAsync(creature._id);
+    }
 
     // Remove permissions from all creatures
-    Creatures.update({
+    await Creatures.updateAsync({
       $or: [
         { writers: userId },
         { readers: userId },
@@ -38,11 +45,13 @@ Meteor.users.deleteMyAccount = new ValidatedMethod({
     });
 
     // Delete all libraries
-    let libraries = Libraries.find({ owner: userId }, { fields: { _id: 1 } }).fetch();
-    libraries.forEach(library => removeLibaryWork(library._id));
+    const libraries = await Libraries.find({ owner: userId }, { fields: { _id: 1 } }).fetchAsync();
+    for (const library of libraries) {
+      await removeLibaryWorkAsync(library._id);
+    }
 
-    // Remove permissions from all creatures
-    Libraries.update({
+    // Remove permissions from all libraries
+    await Libraries.updateAsync({
       $or: [
         { writers: userId },
         { readers: userId },
@@ -66,6 +75,6 @@ Meteor.users.deleteMyAccount = new ValidatedMethod({
     }
 
     // delete the account
-    Meteor.users.remove(userId);
+    await Meteor.users.removeAsync(userId);
   }
 });

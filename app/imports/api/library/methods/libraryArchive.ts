@@ -8,12 +8,12 @@ import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
 import SimpleSchema from 'simpl-schema';
 import SCHEMA_VERSION from '/imports/constants/SCHEMA_VERSION';
 import STORAGE_LIMITS from '/imports/constants/STORAGE_LIMITS';
-import Libraries, { removeLibaryWork } from '/imports/api/library/Libraries';
+import Libraries, { removeLibaryWorkAsync } from '/imports/api/library/Libraries';
 import LibraryNodes from '/imports/api/library/LibraryNodes';
 import propertySchemasIndex from '/imports/api/properties/propertySchemasIndex';
-import { assertCopyPermission } from '/imports/api/sharing/sharingPermissions';
-import { rebuildNestedSets } from '/imports/api/parenting/parentingFunctions';
-import { getUserTier } from '/imports/api/users/patreon/tiers';
+import { assertCopyPermissionAsync } from '/imports/api/sharing/sharingPermissions';
+import { rebuildNestedSetsAsync } from '/imports/api/parenting/parentingFunctions';
+import { getUserTierAsync } from '/imports/api/users/patreon/tiers';
 
 export const LIBRARY_ARCHIVE_TYPE = 'TAC Library Archive';
 export const LIBRARY_ARCHIVE_MAX_NODES = 10000;
@@ -40,15 +40,17 @@ export interface LibraryArchive {
  * isn't soft-removed, in tree order. Nodes keep their _id and parentId so the
  * tree can be rebuilt; a parentId left unset means the node sits at the top.
  */
-export function getLibraryArchive(libraryId: string): LibraryArchive {
-  const library = Libraries.findOne(libraryId);
+// RA: async since the Meteor 3 prep
+export async function getLibraryArchive(libraryId: string): Promise<LibraryArchive> {
+  const library = await Libraries.findOneAsync(libraryId);
   if (!library) throw new Meteor.Error('library-not-found', 'Library not found');
-  const nodes = LibraryNodes.find({
+  const nodeDocs = await LibraryNodes.find({
     'root.id': libraryId,
     removed: { $ne: true },
   }, {
     sort: { left: 1 },
-  }).map(node => {
+  }).fetchAsync();
+  const nodes = nodeDocs.map(node => {
     const copy: Record<string, any> = { ...node };
     PLACEMENT_FIELDS.forEach(field => delete copy[field]);
     return copy;
@@ -131,10 +133,11 @@ export function assertValidLibraryArchive(archive: any): asserts archive is Libr
  * property schema, nothing is kept.
  * Returns the new library's _id.
  */
-export function importLibraryArchive(archive: unknown, userId: string): string {
+// RA: async since the Meteor 3 prep
+export async function importLibraryArchive(archive: unknown, userId: string): Promise<string> {
   assertValidLibraryArchive(archive);
 
-  const libraryId = Libraries.insert({
+  const libraryId = await Libraries.insertAsync({
     name: archive.library.name.trim(),
     description: archive.library.description || undefined,
     owner: userId,
@@ -147,7 +150,7 @@ export function importLibraryArchive(archive: unknown, userId: string): string {
   archive.nodes.forEach(node => newIds.set(node._id, Random.id()));
 
   try {
-    archive.nodes.forEach((node, index) => {
+    for (const [index, node] of archive.nodes.entries()) {
       const doc: Record<string, any> = { ...node };
       PLACEMENT_FIELDS.forEach(field => delete doc[field]);
       doc._id = newIds.get(node._id);
@@ -160,11 +163,11 @@ export function importLibraryArchive(archive: unknown, userId: string): string {
       // Keep the file's order until the nested sets are rebuilt
       doc.left = index * 2 + 1;
       doc.right = index * 2 + 2;
-      LibraryNodes.insert(doc as any);
-    });
-    rebuildNestedSets(LibraryNodes, libraryId);
+      await LibraryNodes.insertAsync(doc as any);
+    }
+    await rebuildNestedSetsAsync(LibraryNodes, libraryId);
   } catch (e: any) {
-    removeLibaryWork(libraryId);
+    await removeLibaryWorkAsync(libraryId);
     throw new Meteor.Error('library-import-failed',
       `The library could not be imported: ${e?.reason || e?.message || e}`);
   }
@@ -184,10 +187,10 @@ export const exportLibraryArchive = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ libraryId }: { libraryId: string }) {
+  async run({ libraryId }: { libraryId: string }) {
     if (this.isSimulation) return;
-    const library = Libraries.findOne(libraryId);
-    assertCopyPermission(library, this.userId);
+    const library: any = await Libraries.findOneAsync(libraryId);
+    await assertCopyPermissionAsync(library, this.userId);
     return getLibraryArchive(libraryId);
   },
 });
@@ -205,13 +208,13 @@ export const importLibraryArchiveMethod = new ValidatedMethod({
     numRequests: 2,
     timeInterval: 10000,
   },
-  run({ archive }: { archive: unknown }) {
+  async run({ archive }: { archive: unknown }) {
     if (this.isSimulation) return;
     if (!this.userId) {
       throw new Meteor.Error('Libraries.methods.importArchive.denied',
         'You need to be logged in to import a library');
     }
-    const tier = getUserTier(this.userId);
+    const tier = await getUserTierAsync(this.userId);
     if (!tier.paidBenefits) {
       throw new Meteor.Error('Libraries.methods.importArchive.denied',
         `The ${tier.name} tier does not allow you to import a library`);

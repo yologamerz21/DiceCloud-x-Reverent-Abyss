@@ -5,17 +5,17 @@ import Creatures from '/imports/api/creature/creatures/Creatures';
 import CreatureProperties from '/imports/api/creature/creatureProperties/CreatureProperties';
 import CreatureLogs from '/imports/api/creature/log/CreatureLogs';
 import Experiences from '/imports/api/creature/experience/Experiences';
-import { removeCreatureWork } from '/imports/api/creature/creatures/methods/removeCreature';
-import assertHasCharactersSlots from '/imports/api/creature/creatures/methods/assertHasCharacterSlots';
+import { removeCreatureWorkAsync } from '/imports/api/creature/creatures/methods/removeCreature';
+import { assertHasCharactersSlotsAsync } from '/imports/api/creature/creatures/methods/assertHasCharacterSlots';
 import verifyArchiveSafety from '/imports/api/creature/archive/methods/verifyArchiveSafety';
-import { rebuildNestedSets } from '/imports/api/parenting/parentingFunctions';
+import { rebuildNestedSetsAsync } from '/imports/api/parenting/parentingFunctions';
 
 let migrateApiCreature;
 if (Meteor.isServer) {
   migrateApiCreature = require('/imports/migrations/apiCreature/migrateApiCreature.js').default;
 }
 
-function importApiCreature(apiCreature, userId) {
+async function importApiCreature(apiCreature, userId) {
   const apiVersion = apiCreature.meta?.schemaVersion ?? 2;
   const creature = apiCreature.creatures[0];
   const creatureId = creature._id;
@@ -37,7 +37,7 @@ function importApiCreature(apiCreature, userId) {
   });
 
   // Don't upload creatures twice
-  const existingCreature = Creatures.findOne(creature._id, {
+  const existingCreature = await Creatures.findOneAsync(creature._id, {
     fields: { _id: 1 }
   });
 
@@ -62,14 +62,15 @@ function importApiCreature(apiCreature, userId) {
 
   // Insert the creature sub documents
   // They still have their original _id's
-  Creatures.insert(creature);
+  await Creatures.insertAsync(creature);
   try {
     // Add all the properties
     if (apiCreature.creatureProperties && apiCreature.creatureProperties.length) {
+      // mikowals:batch-insert is still sync; it needs replacing before Meteor 3
       CreatureProperties.batchInsert(apiCreature.creatureProperties);
       // RA: a version 2 archive's `order` seeded left and right alike, so the
       // tree has to be rebuilt from the parents once they are in
-      rebuildNestedSets(CreatureProperties, creatureId);
+      await rebuildNestedSetsAsync(CreatureProperties, creatureId);
     }
     if (apiCreature.experiences && apiCreature.experiences.length) {
       Experiences.batchInsert(apiCreature.experiences);
@@ -79,7 +80,7 @@ function importApiCreature(apiCreature, userId) {
     }
   } catch (e) {
     // If the above fails, delete the inserted creature
-    removeCreatureWork(creatureId);
+    await removeCreatureWorkAsync(creatureId);
     throw e;
   }
   return creatureId;
@@ -101,10 +102,10 @@ const importCharacterFromDiceCloudInstance = new ValidatedMethod({
       throw new Meteor.Error('no-input',
         'No character data was provided');
     }
-    assertHasCharactersSlots(this.userId);
-    if (Meteor.isServer) {
-      return importApiCreature(characterData, this.userId)
-    }
+    // RA: server only; on Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
+    await assertHasCharactersSlotsAsync(this.userId);
+    return importApiCreature(characterData, this.userId);
   },
 });
 

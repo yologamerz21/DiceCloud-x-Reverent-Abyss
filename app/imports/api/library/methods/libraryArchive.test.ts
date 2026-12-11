@@ -53,8 +53,8 @@ if (Meteor.isServer) {
       created.forEach(id => removeLibaryWork(id));
     });
 
-    it('imports a tree as a new library owned by the importer', function () {
-      const libraryId = importLibraryArchive(makeArchive(sampleNodes()), userId);
+    it('imports a tree as a new library owned by the importer', async function () {
+      const libraryId = await importLibraryArchive(makeArchive(sampleNodes()), userId);
       created.push(libraryId);
 
       const library = Libraries.findOne(libraryId);
@@ -81,19 +81,19 @@ if (Meteor.isServer) {
       assert.isAbove(note.left, folder.right);
     });
 
-    it('can import the same file twice', function () {
-      const first = importLibraryArchive(makeArchive(sampleNodes()), userId);
-      const second = importLibraryArchive(makeArchive(sampleNodes()), userId);
+    it('can import the same file twice', async function () {
+      const first = await importLibraryArchive(makeArchive(sampleNodes()), userId);
+      const second = await importLibraryArchive(makeArchive(sampleNodes()), userId);
       created.push(first, second);
       assert.notEqual(first, second);
       assert.lengthOf(nodesOf(first), 4);
       assert.lengthOf(nodesOf(second), 4);
     });
 
-    it('exports what it imports', function () {
-      const libraryId = importLibraryArchive(makeArchive(sampleNodes()), userId);
+    it('exports what it imports', async function () {
+      const libraryId = await importLibraryArchive(makeArchive(sampleNodes()), userId);
       created.push(libraryId);
-      const archive = getLibraryArchive(libraryId);
+      const archive = await getLibraryArchive(libraryId);
 
       assert.equal(archive.meta.type, LIBRARY_ARCHIVE_TYPE);
       assert.equal(archive.meta.schemaVersion, SCHEMA_VERSION);
@@ -106,20 +106,20 @@ if (Meteor.isServer) {
       });
 
       // Round trip into a third library
-      const copyId = importLibraryArchive(archive, userId);
+      const copyId = await importLibraryArchive(archive, userId);
       created.push(copyId);
       const copy = nodesOf(copyId) as any[];
       assert.deepEqual(copy.map(n => n.name), ['Base System', 'Evasion', 'Bonus', 'Read me']);
       assert.equal(copy[2].parentId, copy[1]._id);
     });
 
-    it('leaves soft-removed nodes out of the export', function () {
-      const libraryId = importLibraryArchive(makeArchive(sampleNodes()), userId);
+    it('leaves soft-removed nodes out of the export', async function () {
+      const libraryId = await importLibraryArchive(makeArchive(sampleNodes()), userId);
       created.push(libraryId);
       const note = LibraryNodes.findOne({ 'root.id': libraryId, name: 'Read me' });
       LibraryNodes.update(note!._id, { $set: { removed: true, removedAt: new Date() } }, { selector: { type: 'note' } });
       rebuildNestedSets(LibraryNodes, libraryId);
-      const archive = getLibraryArchive(libraryId);
+      const archive = await getLibraryArchive(libraryId);
       assert.deepEqual(archive.nodes.map(n => n.name), ['Base System', 'Evasion', 'Bonus']);
     });
 
@@ -158,12 +158,18 @@ if (Meteor.isServer) {
       assert.throws(() => assertValidLibraryArchive(makeArchive([], { library: { name: '  ' } })), /no library name/);
     });
 
-    it('keeps nothing when a node fails the property schema', function () {
+    it('keeps nothing when a node fails the property schema', async function () {
       const before = Libraries.find({ owner: userId }).count();
       const bad = sampleNodes();
       // An attribute type that isn't allowed fails the attribute schema
       bad[1].attributeType = 'notAnAttributeType';
-      assert.throws(() => importLibraryArchive(makeArchive(bad), userId), /could not be imported/);
+      let error: any;
+      try {
+        await importLibraryArchive(makeArchive(bad), userId);
+      } catch (e) {
+        error = e;
+      }
+      assert.match(error?.message ?? '', /could not be imported/);
       assert.equal(Libraries.find({ owner: userId }).count(), before);
       assert.equal(LibraryNodes.find({ name: 'Base System', 'root.id': { $nin: created } }).count(), 0);
     });
