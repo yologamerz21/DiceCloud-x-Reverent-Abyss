@@ -51,19 +51,24 @@ const equipItem = new ValidatedMethod({
     timeInterval: 5000,
   },
   async run({ _id, equipped }) {
+    // RA: the browser's copy of this method writes straight away, before any await. On Meteor
+    // 2.16 the simulation ends at the first await, so a write after it would be sent to the
+    // server as a plain collection write and refused. The server does the checks and the real
+    // write below.
+    // The sheet's copy only marks the item; the server moves it, since the move rewrites the
+    // positions of much of the sheet
+    if (this.isSimulation) {
+      const item = CreatureProperties.findOne(_id, { fields: { type: 1 } });
+      if (item?.type !== 'item') return;
+      CreatureProperties.update(_id, { $set: { equipped, dirty: true } }, { selector: { type: 'item' } });
+      return;
+    }
     let item = await CreatureProperties.findOneAsync(_id);
     if (!item) throw new Meteor.Error('not-found', 'Item not found');
     if (item.type !== 'item') throw new Meteor.Error('wrong type',
       'Equip and unequip can only be performed on items');
     let creature = await getRootCreatureAncestorAsync(item);
     await assertEditPermissionAsync(creature, this.userId);
-
-    // The sheet's copy only marks the item; the server moves it, since the move rewrites the
-    // positions of much of the sheet
-    if (this.isSimulation) {
-      await markEquipped(_id, equipped);
-      return;
-    }
 
     // Move the item to the end of the Equipment or Carried folder. This used to call
     // organizeDoc, which organizeMethods no longer exports: the method failed at this point after

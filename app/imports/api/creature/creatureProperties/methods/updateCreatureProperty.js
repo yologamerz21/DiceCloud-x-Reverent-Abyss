@@ -24,6 +24,20 @@ const updateCreatureProperty = new ValidatedMethod({
     timeInterval: 5000,
   },
   async run({ _id, path, value }) {
+    // RA: the browser's copy of this method writes straight away, before any await. On Meteor
+    // 2.16 the simulation ends at the first await, so a write after it would be sent to the
+    // server as a plain collection write and refused. The server does the checks and the real
+    // write below.
+    if (this.isSimulation) {
+      const property = CreatureProperties.findOne(_id, { fields: { type: 1 } });
+      if (!property) return;
+      const pathString = path.join('.');
+      const modifier = (value === null || value === undefined)
+        ? { $unset: { [pathString]: 1 }, $set: { dirty: true } }
+        : { $set: { [pathString]: value, dirty: true } };
+      CreatureProperties.update(_id, modifier, { selector: { type: property.type } });
+      return;
+    }
     // Permission
     const property = await CreatureProperties.findOneAsync(_id, {
       fields: { type: 1, root: 1 }
