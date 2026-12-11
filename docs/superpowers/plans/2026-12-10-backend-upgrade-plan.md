@@ -61,6 +61,23 @@ Meteor 2.16 already has `findOneAsync`, `insertAsync`, `updateAsync`, `fetchAsyn
 - About 350 `.vue` files. Vuetify 3 renames or reworks many components (`v-list-item` content slots, `v-data-table`, dialogs, theme API), so `DialogStack.vue`, the roll prompts and the character sheet need hands-on checking.
 - Keep DiceCloud's editable, modular style: no RA rules move into Vue or engine code during the port; formulas and values stay in libraries and properties.
 
+## What we take from upstream's Meteor 3 branch
+
+Surveyed 2026-12-12 at upstream `2a1011de` (10 Nov 2026, "Zod schemas WIP"). We use it as a parts list, not a merge: it bundles Meteor 3.5 with Vue 3, Vuetify 3, rspack and an unfinished TypeScript/Zod rewrite. Each item is its own step; "ra-main" items work on 2.16 and ship live, "ra-upgrade" items need Meteor 3.
+
+| Step | Where | From upstream | Notes |
+| --- | --- | --- | --- |
+| Replace `batchInsert` with sequential `await insertAsync` loops, bulk updates via a `bulkWrite` helper | ra-main | `engine/shared/bulkWrite.ts`, the insert loops in restore/import/duplicate/insertFromLibrary/copy methods | Removes `mikowals:batch-insert`, the last Fibers-only package in our insert code |
+| Publications off `peerlibrary:reactive-publish` / `subscription-data` | ra-main where possible | `server/publications/*.ts` | Two patterns: async read-once returning cursors (stops updating live, e.g. library subscriptions, lost access) or manual `observeChanges` with `added/changed/removed`. Use `observeChanges` wherever the sheet relies on live updates |
+| `littledata:synced-cron` → `quave:synced-cron` | ra-main if it runs on 2.16, else ra-upgrade | `.meteor/packages` | Same `SyncedCron` API, only the import changes |
+| REST: drop `simple:rest*`, keep `simple:json-routes` + `rest-json-error-handler` | ra-upgrade | `server/rest/middleware/parseBearerToken.js` | |
+| `aldeed:collection2` 5 + `aldeed:simple-schema` 3, drop `aldeed:schema-index` | ra-upgrade, with the Meteor 3 bump | `.meteor/packages` | Avoids the schema-index crash seen with collection2 4. Upstream keeps npm `simpl-schema` imports alongside |
+| **Admin and docs permissions on the `roles` package** | ra-upgrade | `api/users/Users.ts` (creates `admin`, `contributor`, `DOCS_EDIT`), `sharingPermissions.ts`, `Docs.ts` | Upstream's switch is half done; we finish it: (1) publish the user's own role assignments to the browser; (2) switch `client/ui/router.js` admin checks and `DocToolbar.vue` to `Roles.userIsInRole`; (3) one name for the docs role (`DOCS_EDIT` replaces our `docsWriter`, also in `server/publications/docs.js`); (4) make upstream's remaining sync `Roles.userIsInRole` in `sharingPermissions.ts` async; (5) one-off migration moving `user.roles` into the package (Darryn is the only admin today), then drop the `roles` field from the user schema and publications; (6) check Darryn still has admin and docs rights afterwards. Until the migration runs, admin checks refuse him |
+| Node 22 Dockerfiles, `mongo:7`, `MONGO_URL` with `authSource=admin`, `engines` node 22 / npm 10 | ra-upgrade | `Dockerfile`, `docker-compose.yml`, `package.json` | Adapt to our `deploy/production` (A1, ARM) and `deploy/dev` |
+| Cross-check our async conversions | reference only | 18 server files with mostly-async diffs (tabletop methods, `addEmail`/`removeEmail`, `insertAction`/`runAction`/`updateAction`, `writeErrorsAndPropCount.js`, `assertUserHasFileSpace.ts`, `limitLoginTokens.js`, REST `creature.js`) | Ours are already converted (PRs 30 to 36); use theirs to spot misses |
+
+Not taken: Vue 3 / Vuetify 3 / rspack (Phase 3, its own decision), the Zod schema rewrite, `Docs.ts` startup seeding (disabled upstream with a TODO), and upstream's `tabletopUsers` publication, which still lists any tabletop's usernames to any caller (fix ours separately).
+
 ## Decision: how to get to Meteor 3
 
 - **A. Port RA onto upstream's `DC-16-migrate-to-meteor-3`** once it is further along. Least front-end work for us, but we re-apply ~100 files of RA changes by hand, and we depend on an unfinished, unmerged branch.
