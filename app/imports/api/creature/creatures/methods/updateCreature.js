@@ -1,7 +1,7 @@
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
 import Creatures from '/imports/api/creature/creatures/Creatures';
-import { assertEditPermission } from '/imports/api/sharing/sharingPermissions';
+import { assertEditPermissionAsync } from '/imports/api/sharing/sharingPermissions';
 
 const updateCreature = new ValidatedMethod({
   name: 'creatures.update',
@@ -27,18 +27,19 @@ const updateCreature = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ _id, path, value }) {
-    let creature = Creatures.findOne(_id);
-    assertEditPermission(creature, this.userId);
-    if (value === undefined || value === null) {
-      Creatures.update(_id, {
-        $unset: { [path.join('.')]: 1 },
-      });
-    } else {
-      Creatures.update(_id, {
-        $set: { [path.join('.')]: value },
-      });
+  async run({ _id, path, value }) {
+    const modifier = (value === undefined || value === null)
+      ? { $unset: { [path.join('.')]: 1 } }
+      : { $set: { [path.join('.')]: value } };
+    // RA: the browser's copy writes before any await; on Meteor 2.16 its simulation ends at the
+    // first await. The server does the checks and the real write below.
+    if (this.isSimulation) {
+      Creatures.update(_id, modifier);
+      return;
     }
+    const creature = await Creatures.findOneAsync(_id);
+    await assertEditPermissionAsync(creature, this.userId);
+    await Creatures.updateAsync(_id, modifier);
   },
 });
 
