@@ -318,7 +318,10 @@ class LoadedCreature {
         },
         changed(id, fields) {
           self.changeProperty(id, fields);
-          if (fields.dirty) compute();
+          // RA: soft removing or restoring a property changes what the
+          // creature is made of (a slot's filled count, for one), but those
+          // writes don't mark anything dirty, so recompute when `removed` flips
+          if (fields.dirty || 'removed' in fields) compute();
         },
         removed(id) {
           self.removeProperty(id);
