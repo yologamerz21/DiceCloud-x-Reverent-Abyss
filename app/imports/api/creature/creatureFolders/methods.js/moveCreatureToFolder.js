@@ -10,23 +10,29 @@ const moveCreatureToFolder = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ creatureId, folderId }) {
+  async run({ creatureId, folderId }) {
     // Ensure logged in
     let userId = this.userId;
     if (!userId) {
       throw new Meteor.Error('creatureFolders.methods.updateName.denied',
         'You need to be logged in to remove a folder');
     }
+    // RA: the browser moves it straight away, before any await (Meteor 2.16 simulation)
+    if (this.isSimulation) {
+      CreatureFolders.update({ owner: userId }, { $pull: { creatures: creatureId } }, { multi: true });
+      if (folderId) CreatureFolders.update(folderId, { $addToSet: { creatures: creatureId } });
+      return;
+    }
     // Check that this folder is owned by the user
     if (folderId) {
-      let existingFolder = CreatureFolders.findOne(folderId);
-      if (existingFolder.owner !== userId) {
+      let existingFolder = await CreatureFolders.findOneAsync(folderId);
+      if (existingFolder?.owner !== userId) {
         throw new Meteor.Error('creatureFolders.methods.updateName.denied',
           'This folder does not belong to you');
       }
     }
     // Remove from other folders
-    CreatureFolders.update({
+    await CreatureFolders.updateAsync({
       owner: userId
     }, {
       $pull: { creatures: creatureId },
@@ -35,7 +41,7 @@ const moveCreatureToFolder = new ValidatedMethod({
     });
     if (folderId) {
       // Add to this folder
-      CreatureFolders.update(folderId, {
+      await CreatureFolders.updateAsync(folderId, {
         $addToSet: { creatures: creatureId },
       });
     }

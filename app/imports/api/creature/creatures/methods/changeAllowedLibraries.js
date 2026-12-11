@@ -1,7 +1,7 @@
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
 import Creatures from '/imports/api/creature/creatures/Creatures';
-import { assertEditPermission } from '/imports/api/sharing/sharingPermissions';
+import { assertEditPermissionAsync } from '/imports/api/sharing/sharingPermissions';
 import SimpleSchema from 'simpl-schema';
 import simpleSchemaMixin from '/imports/api/creature/mixins/simpleSchemaMixin';
 
@@ -36,9 +36,7 @@ const changeAllowedLibraries = new ValidatedMethod({
     numRequests: 10,
     timeInterval: 5000,
   },
-  run({ _id, allowedLibraries, allowedLibraryCollections }) {
-    let creature = Creatures.findOne(_id);
-    assertEditPermission(creature, this.userId);
+  async run({ _id, allowedLibraries, allowedLibraryCollections }) {
     let $set;
     if (allowedLibraries) {
       $set = { allowedLibraries }
@@ -48,7 +46,15 @@ const changeAllowedLibraries = new ValidatedMethod({
       $set.allowedLibraryCollections = allowedLibraryCollections;
     }
     if (!$set) return;
-    Creatures.update(_id, { $set });
+    // RA: the browser's copy writes before any await; on Meteor 2.16 its simulation ends at the
+    // first await. The server does the checks and the real write below.
+    if (this.isSimulation) {
+      Creatures.update(_id, { $set });
+      return;
+    }
+    const creature = await Creatures.findOneAsync(_id);
+    await assertEditPermissionAsync(creature, this.userId);
+    await Creatures.updateAsync(_id, { $set });
   },
 });
 
@@ -68,22 +74,29 @@ const toggleAllUserLibraries = new ValidatedMethod({
     numRequests: 10,
     timeInterval: 5000,
   },
-  run({ _id, value }) {
-    if (value) {
-      Creatures.update(_id, {
-        $unset: {
-          allowedLibraryCollections: 1,
-          allowedLibraries: 1,
-        },
-      });
-    } else {
-      Creatures.update(_id, {
-        $set: {
-          allowedLibraryCollections: [],
-          allowedLibraries: [],
-        },
-      });
+  async run({ _id, value }) {
+    const modifier = value ? {
+      $unset: {
+        allowedLibraryCollections: 1,
+        allowedLibraries: 1,
+      },
+    } : {
+      $set: {
+        allowedLibraryCollections: [],
+        allowedLibraries: [],
+      },
+    };
+    // RA: the browser's copy writes before any await; on Meteor 2.16 its simulation ends at the
+    // first await. The server does the checks and the real write below.
+    if (this.isSimulation) {
+      Creatures.update(_id, modifier);
+      return;
     }
+    // RA: upstream had no permission check here, so anyone could change any creature's
+    // library limits
+    const creature = await Creatures.findOneAsync(_id);
+    await assertEditPermissionAsync(creature, this.userId);
+    await Creatures.updateAsync(_id, modifier);
   },
 });
 
