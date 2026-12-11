@@ -1,8 +1,8 @@
 import SimpleSchema from 'simpl-schema';
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
-import { assertUserInTabletop } from './shared/tabletopPermissions';
-import { assertUserHasPaidBenefits } from '/imports/api/users/patreon/tiers';
+import { assertUserInTabletopAsync } from './shared/tabletopPermissions';
+import { assertUserHasPaidBenefitsAsync } from '/imports/api/users/patreon/tiers';
 import Creatures from '/imports/api/creature/creatures/Creatures';
 import Tabletops from '/imports/api/tabletop/Tabletops';
 import { assertTabletopHasPropSpace } from '/imports/api/tabletop/methods/shared/tabletopLimits';
@@ -32,17 +32,19 @@ const addCreaturesToTabletop = new ValidatedMethod({
     timeInterval: 5000,
   },
 
-  run({ tabletopId, creatureIds }) {
+  async run({ tabletopId, creatureIds }) {
     if (!this.userId) {
       throw new Meteor.Error('tabletops.addCreatures.denied',
-        'You need to be logged in to remove a tabletop');
+        'You need to be logged in to add creatures to a tabletop');
     }
-    assertUserHasPaidBenefits(this.userId);
-    const tabletop = Tabletops.findOne(tabletopId);
-    assertUserInTabletop(tabletop, this.userId);
+    // RA: server only. On Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
+    await assertUserHasPaidBenefitsAsync(this.userId);
+    const tabletop = await Tabletops.findOneAsync(tabletopId);
+    await assertUserInTabletopAsync(tabletop, this.userId);
     assertTabletopHasPropSpace(tabletop);
 
-    Creatures.update({
+    await Creatures.updateAsync({
       _id: { $in: creatureIds },
       // You must have write permission for the creatures you
       $or: [

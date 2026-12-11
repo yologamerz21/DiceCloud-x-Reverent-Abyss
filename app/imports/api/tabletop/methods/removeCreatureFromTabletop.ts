@@ -1,13 +1,13 @@
 import SimpleSchema from 'simpl-schema';
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
-import { assertUserInTabletop } from './shared/tabletopPermissions';
-import { assertUserHasPaidBenefits } from '/imports/api/users/patreon/tiers';
+import { assertUserInTabletopAsync } from './shared/tabletopPermissions';
+import { assertUserHasPaidBenefitsAsync } from '/imports/api/users/patreon/tiers';
 import Creatures from '/imports/api/creature/creatures/Creatures';
 import updateTabletopPropCount from '/imports/api/tabletop/functions/denormalizeTabletopPropCount';
-import { getCreature } from '/imports/api/engine/loadCreatures';
-import { removeCreatureWork } from '/imports/api/creature/creatures/methods/removeCreature';
-import { assertOwnership } from '/imports/api/creature/creatures/creaturePermissions';
+import { getCreatureAsync } from '/imports/api/engine/loadCreatures';
+import { removeCreatureWorkAsync } from '/imports/api/creature/creatures/methods/removeCreature';
+import { assertOwnershipAsync } from '/imports/api/creature/creatures/creaturePermissions';
 
 const removeCreatureFromTabletop = new ValidatedMethod({
 
@@ -33,19 +33,21 @@ const removeCreatureFromTabletop = new ValidatedMethod({
     timeInterval: 5000,
   },
 
-  run({ tabletopId, creatureIds }) {
+  async run({ tabletopId, creatureIds }) {
     if (!this.userId) {
       throw new Meteor.Error('tabletops.removeCreature.denied',
         'You need to be logged in to remove creatures from tabletop');
     }
-    assertUserHasPaidBenefits(this.userId);
-    assertUserInTabletop(tabletopId, this.userId);
+    // RA: server only. On Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
+    await assertUserHasPaidBenefitsAsync(this.userId);
+    await assertUserInTabletopAsync(tabletopId, this.userId);
 
     const creaturesToRemove: any[] = [];
     const creatureIdsToClearTabletopId: string[] = [];
 
     for (const creatureId of creatureIds) {
-      const creature = getCreature(creatureId);
+      const creature = await getCreatureAsync(creatureId);
       // Make sure the creature exists and is in this tabletop
       if (!creature || creature.tabletopId !== tabletopId) continue;
       switch (creature.type) {
@@ -62,7 +64,7 @@ const removeCreatureFromTabletop = new ValidatedMethod({
     }
 
     // Clear tabletopId from all player characters
-    if (creatureIdsToClearTabletopId.length) Creatures.update({
+    if (creatureIdsToClearTabletopId.length) await Creatures.updateAsync({
       _id: { $in: creatureIdsToClearTabletopId },
       $or: [
         { writers: this.userId },
@@ -76,13 +78,11 @@ const removeCreatureFromTabletop = new ValidatedMethod({
 
     // Remove all non player characters and monsters
     for (const creature of creaturesToRemove) {
-      assertOwnership(creature, this.userId)
-      removeCreatureWork(creature._id);
+      await assertOwnershipAsync(creature, this.userId);
+      await removeCreatureWorkAsync(creature._id);
     }
 
-    if (Meteor.isServer) {
-      updateTabletopPropCount(tabletopId);
-    }
+    updateTabletopPropCount(tabletopId);
   },
 });
 

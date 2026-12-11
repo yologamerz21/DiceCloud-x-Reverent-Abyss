@@ -15,9 +15,11 @@ const removeEmail = new ValidatedMethod({
     numRequests: 1,
     timeInterval: 5000,
   },
-  run({ email }) {
-    const userId = Meteor.userId();
-    const user = Meteor.users.findOne(userId);
+  async run({ email }) {
+    const userId = this.userId;
+    // RA: server only. On Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
+    const user = userId && await Meteor.users.findOneAsync(userId);
     if (!user) throw new Meteor.Error('No user',
       'You must be logged in to remove an email address');
     if (!user.emails) {
@@ -28,9 +30,8 @@ const removeEmail = new ValidatedMethod({
       throw new Meteor.Error('Can\'t remove last email',
         'You may not remove the last email address from your account');
     }
-    if (Meteor.isServer) {
-      Accounts.removeEmail(userId, email);
-    }
+    // RA: await works on Meteor 2.16 (sync) and 3 (async) Accounts functions
+    await Accounts.removeEmail(userId, email);
   }
 });
 

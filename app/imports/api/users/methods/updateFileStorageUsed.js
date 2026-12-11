@@ -12,47 +12,51 @@ const updateFileStorageUsed = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run() {
-    const userId = Meteor.userId();
+  async run() {
+    const userId = this.userId;
     if (!userId) throw new Meteor.Error('No user',
       'You must be logged in to recalculate your file use');
-    const user = Meteor.users.findOne(userId);
+    // RA: server only. On Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
+    const user = await Meteor.users.findOneAsync(userId);
     if (!user) {
       throw new Meteor.Error('noUser', 'User not found');
     }
-    updateFileStorageUsedWork(userId);
+    await updateFileStorageUsedWorkAsync(userId);
   }
 });
 
 export default updateFileStorageUsed;
 
-export function updateFileStorageUsedWork(userId) {
+// RA: async (Meteor 3 prep); the sync versions are gone. ostrio:files keeps its docs in a plain
+// Mongo collection (`.collection`), so they can be read with the async API.
+export async function updateFileStorageUsedWorkAsync(userId) {
   if (!userId) {
     throw new Meteor.Error('idRequired',
       'No user ID was provided to update file storage used')
   }
 
   let sum = 0;
-  fileCollections.forEach(collection => {
-    collection.find({ userId }, { fields: { size: 1 } }).forEach(file => {
+  for (const files of fileCollections) {
+    await files.collection.find({ userId }, { fields: { size: 1 } }).forEachAsync(file => {
       sum += file.size;
     });
-  });
+  }
 
-  Meteor.users.update(userId, {
+  await Meteor.users.updateAsync(userId, {
     $set: {
       fileStorageUsed: sum,
     }
   });
 }
 
-export function incrementFileStorageUsed(userId, amount) {
+export async function incrementFileStorageUsedAsync(userId, amount) {
   if (!userId) {
     throw new Meteor.Error('idRequired',
       'No user ID was provided to update file storage used')
   }
 
-  const user = Meteor.users.findOne(userId);
+  const user = await Meteor.users.findOneAsync(userId, { fields: { fileStorageUsed: 1 } });
   if (!user) {
     throw new Meteor.Error('noUser', 'User not found');
   }
@@ -60,9 +64,9 @@ export function incrementFileStorageUsed(userId, amount) {
   if (user.fileStorageUsed === undefined) {
     // The user doesn't have a current value for storage used, calculate it
     // from scratch
-    updateFileStorageUsedWork(userId);
+    await updateFileStorageUsedWorkAsync(userId);
   } else {
-    Meteor.users.update(userId, {
+    await Meteor.users.updateAsync(userId, {
       $inc: {
         fileStorageUsed: amount,
       }
