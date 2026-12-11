@@ -246,3 +246,39 @@ export async function assertDocEditPermissionAsync(doc: TreeDoc | Shared | undef
   const root = await getRootAsync(doc);
   await assertEditPermissionAsync(root, userId);
 }
+
+export async function assertCopyPermissionAsync(doc: Shared, userId): Promise<void> {
+  assertIdValid(userId);
+  assertDocExists(doc);
+  const user = await Meteor.users.findOneAsync(userId, {
+    fields: {
+      'roles': 1,
+    }
+  });
+
+  if (!user) {
+    throw new Meteor.Error('Edit permission denied',
+      'No such user exists');
+  }
+
+  // Admin override
+  if (user.roles && user.roles.includes('admin')) {
+    return;
+  }
+
+  // Ensure the user is authorized for this specific document
+  if (
+    doc.owner === userId ||
+    includes(doc.writers, userId)
+  ) {
+    return;
+  } else if (
+    (includes(doc.readers, userId) || doc.public) &&
+    doc.readersCanCopy
+  ) {
+    return;
+  } else {
+    throw new Meteor.Error('Copy permission denied',
+      'You do not have permission to copy this document');
+  }
+}
