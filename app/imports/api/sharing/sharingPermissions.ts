@@ -282,3 +282,8 @@ export async function assertCopyPermissionAsync(doc: Shared, userId): Promise<vo
       'You do not have permission to copy this document');
   }
 }
+
+export async function assertDocCopyPermissionAsync(doc, userId): Promise<void> {
+  const root = await getRootAsync(doc);
+  await assertCopyPermissionAsync(root, userId);
+}

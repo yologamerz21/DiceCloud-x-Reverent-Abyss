@@ -26,6 +26,16 @@ export function getUserTier(user) {
   return TAC_TIER;
 }
 
+// RA: async twin for server code moving off Fibers (Meteor 3 prep)
+export async function getUserTierAsync(user) {
+  if (!user) throw 'user must be provided';
+  if (typeof user === 'string') {
+    user = await Meteor.users.findOneAsync(user, { fields: { _id: 1 } });
+    if (!user) throw 'User not found';
+  }
+  return TAC_TIER;
+}
+
 export function assertUserHasPaidBenefits(user) {
   let tier = getUserTier(user);
   if (!tier.paidBenefits) {
