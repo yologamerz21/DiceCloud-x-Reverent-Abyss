@@ -14,6 +14,7 @@ import {
 } from '/imports/api/parenting/parentingFunctions';
 import { rebuildNestedSetsAsync } from '/imports/api/parenting/parentingFunctions';
 import { fetchDocByRefAsync } from '/imports/api/parenting/parentingFunctions';
+import { insertManyAsync } from '/imports/api/utility/insertMany';
 
 var snackbar;
 if (Meteor.isClient) {
@@ -110,8 +111,7 @@ const copyLibraryNodeTo = new ValidatedMethod({
     libraryNode.left = Number.MAX_SAFE_INTEGER - 1;
     libraryNode.right = Number.MAX_SAFE_INTEGER;
 
-    // mikowals:batch-insert is still sync; it needs replacing before Meteor 3
-    LibraryNodes.batchInsert(nodes);
+    await insertManyAsync(LibraryNodes, nodes);
 
     // Tree structure changed by inserts, reorder the tree
     await rebuildNestedSetsAsync(LibraryNodes, destinationLibraryId);

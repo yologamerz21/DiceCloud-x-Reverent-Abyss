@@ -8,7 +8,8 @@ import {
   getFilter,
   renewDocIds
 } from '/imports/api/parenting/parentingFunctions';
-import { rebuildNestedSets } from '/imports/api/parenting/parentingFunctions';
+import { rebuildNestedSetsAsync } from '/imports/api/parenting/parentingFunctions';
+import { insertManyAsync } from '/imports/api/utility/insertMany';
 var snackbar;
 if (Meteor.isClient) {
   snackbar = require(
@@ -101,10 +102,10 @@ const duplicateProperty = new ValidatedMethod({
     property.dirty = true;
 
     // Insert the properties
-    CreatureProperties.batchInsert(allNodes);
+    await insertManyAsync(CreatureProperties, allNodes);
 
     // Tree structure changed by inserts, reorder the tree
-    rebuildNestedSets(CreatureProperties, property.root.id);
+    await rebuildNestedSetsAsync(CreatureProperties, property.root.id);
 
     return propertyId;
   },

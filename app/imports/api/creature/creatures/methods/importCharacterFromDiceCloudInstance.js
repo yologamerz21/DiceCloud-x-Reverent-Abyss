@@ -9,6 +9,7 @@ import { removeCreatureWorkAsync } from '/imports/api/creature/creatures/methods
 import { assertHasCharactersSlotsAsync } from '/imports/api/creature/creatures/methods/assertHasCharacterSlots';
 import verifyArchiveSafety from '/imports/api/creature/archive/methods/verifyArchiveSafety';
 import { rebuildNestedSetsAsync } from '/imports/api/parenting/parentingFunctions';
+import { insertManyAsync } from '/imports/api/utility/insertMany';
 
 let migrateApiCreature;
 if (Meteor.isServer) {
@@ -66,17 +67,16 @@ async function importApiCreature(apiCreature, userId) {
   try {
     // Add all the properties
     if (apiCreature.creatureProperties && apiCreature.creatureProperties.length) {
-      // mikowals:batch-insert is still sync; it needs replacing before Meteor 3
-      CreatureProperties.batchInsert(apiCreature.creatureProperties);
+      await insertManyAsync(CreatureProperties, apiCreature.creatureProperties);
       // RA: a version 2 archive's `order` seeded left and right alike, so the
       // tree has to be rebuilt from the parents once they are in
       await rebuildNestedSetsAsync(CreatureProperties, creatureId);
     }
     if (apiCreature.experiences && apiCreature.experiences.length) {
-      Experiences.batchInsert(apiCreature.experiences);
+      await insertManyAsync(Experiences, apiCreature.experiences);
     }
     if (apiCreature.logs && apiCreature.logs.length) {
-      CreatureLogs.batchInsert(apiCreature.logs);
+      await insertManyAsync(CreatureLogs, apiCreature.logs);
     }
   } catch (e) {
     // If the above fails, delete the inserted creature

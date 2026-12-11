@@ -8,6 +8,7 @@ import {
   getFilter
 } from '/imports/api/parenting/parentingFunctions';
 import { rebuildNestedSetsAsync } from '/imports/api/parenting/parentingFunctions';
+import { insertManyAsync } from '/imports/api/utility/insertMany';
 
 var snackbar;
 if (Meteor.isClient) {
@@ -74,8 +75,7 @@ const duplicateLibraryNode = new ValidatedMethod({
     // Order the root node
     libraryNode.left += 0.5;
 
-    // mikowals:batch-insert is still sync; it needs replacing before Meteor 3
-    LibraryNodes.batchInsert(allNodes);
+    await insertManyAsync(LibraryNodes, allNodes);
 
     // Tree structure changed by inserts, reorder the tree
     await rebuildNestedSetsAsync(LibraryNodes, libraryNode.root.id);

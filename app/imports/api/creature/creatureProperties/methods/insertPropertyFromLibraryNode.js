@@ -17,6 +17,7 @@ import {
   getFilter
 } from '/imports/api/parenting/parentingFunctions';
 import { union } from 'lodash';
+import { insertManyAsync, insertManySync } from '/imports/api/utility/insertMany';
 
 const insertPropertyFromLibraryNode = new ValidatedMethod({
   name: 'creatureProperties.insertPropertyFromLibraryNode',
@@ -175,7 +176,7 @@ export function insertPropertyFromNode(nodeId, root, parentId) {
   node.left = Number.MAX_SAFE_INTEGER;
 
   // Insert the creature properties
-  CreatureProperties.batchInsert(nodes);
+  insertManySync(CreatureProperties, nodes);
   return node;
 }
 
@@ -231,9 +232,8 @@ export async function insertPropertyFromNodeAsync(nodeId, root, parentId) {
   // Move the root node to the end of the order
   node.left = Number.MAX_SAFE_INTEGER;
 
-  // Insert the creature properties. mikowals:batch-insert is still sync; it needs replacing
-  // before Meteor 3
-  CreatureProperties.batchInsert(nodes);
+  // Insert the creature properties
+  await insertManyAsync(CreatureProperties, nodes);
   return node;
 }
 
