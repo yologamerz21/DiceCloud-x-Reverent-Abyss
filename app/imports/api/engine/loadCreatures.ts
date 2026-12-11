@@ -168,6 +168,16 @@ export function getCreature(creatureId: string) {
   return creature;
 }
 
+// RA: async twin of getCreature for server code moving off Fibers (Meteor 3 prep)
+export async function getCreatureAsync(creatureId: string) {
+  const loadedCreature = loadedCreatures.get(creatureId);
+  const loadedCreatureDoc = loadedCreature?.creature;
+  if (loadedCreatureDoc) {
+    return EJSON.clone(loadedCreatureDoc);
+  }
+  return Creatures.findOneAsync(creatureId);
+}
+
 export function getVariables(creatureId: string) {
   const loadedCreature = loadedCreatures.get(creatureId);
   const loadedVariables = loadedCreature?.variables;

@@ -2,8 +2,8 @@ import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
 import SimpleSchema from 'simpl-schema';
 import CreatureProperties from '/imports/api/creature/creatureProperties/CreatureProperties';
-import getRootCreatureAncestor from '/imports/api/creature/creatureProperties/getRootCreatureAncestor';
-import { assertEditPermission } from '/imports/api/sharing/sharingPermissions';
+import { getRootCreatureAncestorAsync } from '/imports/api/creature/creatureProperties/getRootCreatureAncestor';
+import { assertEditPermissionAsync } from '/imports/api/sharing/sharingPermissions';
 
 const adjustQuantity = new ValidatedMethod({
   name: 'creatureProperties.adjustQuantity',
@@ -20,18 +20,33 @@ const adjustQuantity = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ _id, operation, value }) {
+  async run({ _id, operation, value }) {
+    // RA: the browser's copy of this method writes straight away, before any await. On Meteor
+    // 2.16 the simulation ends at the first await, so a write after it would be sent to the
+    // server as a plain collection write and refused. The server does the checks and the real
+    // write below.
+    if (this.isSimulation) {
+      const property = CreatureProperties.findOne(_id);
+      if (!property) return;
+      if (operation === 'set') {
+        CreatureProperties.update(_id, { $set: { quantity: value, dirty: true } }, { selector: property });
+      } else if (operation === 'increment') {
+        const change = Math.max(-value, -(property.quantity || 0));
+        CreatureProperties.update(_id, { $inc: { quantity: change }, $set: { dirty: true } }, { selector: property });
+      }
+      return;
+    }
     // Permissions
-    let property = CreatureProperties.findOne(_id);
-    let rootCreature = getRootCreatureAncestor(property);
-    assertEditPermission(rootCreature, this.userId);
+    let property = await CreatureProperties.findOneAsync(_id);
+    let rootCreature = await getRootCreatureAncestorAsync(property);
+    await assertEditPermissionAsync(rootCreature, this.userId);
 
     // Do work
-    adjustQuantityWork({ property, operation, value });
+    await adjustQuantityWork({ property, operation, value });
   },
 });
 
-export function adjustQuantityWork({ property, operation, value }) {
+export async function adjustQuantityWork({ property, operation, value }) {
   // Check if property has quantity
   let schema = CreatureProperties.simpleSchema(property);
   if (!schema.allowsKey('quantity')) {
@@ -41,7 +56,7 @@ export function adjustQuantityWork({ property, operation, value }) {
     );
   }
   if (operation === 'set') {
-    CreatureProperties.update(property._id, {
+    await CreatureProperties.updateAsync(property._id, {
       $set: { quantity: value, dirty: true }
     }, {
       selector: property
@@ -51,7 +66,7 @@ export function adjustQuantityWork({ property, operation, value }) {
     value = -value;
     let currentQuantity = property.quantity;
     if (currentQuantity + value < 0) value = -currentQuantity;
-    CreatureProperties.update(property._id, {
+    await CreatureProperties.updateAsync(property._id, {
       $inc: { quantity: value },
       $set: { dirty: true }
     }, {

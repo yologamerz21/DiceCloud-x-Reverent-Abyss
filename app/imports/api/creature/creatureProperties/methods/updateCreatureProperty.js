@@ -1,7 +1,7 @@
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
 import CreatureProperties from '/imports/api/creature/creatureProperties/CreatureProperties';
-import { assertDocEditPermission } from '/imports/api/sharing/sharingPermissions';
+import { assertDocEditPermissionAsync } from '/imports/api/sharing/sharingPermissions';
 
 const updateCreatureProperty = new ValidatedMethod({
   name: 'creatureProperties.update',
@@ -23,12 +23,26 @@ const updateCreatureProperty = new ValidatedMethod({
     numRequests: 12,
     timeInterval: 5000,
   },
-  run({ _id, path, value }) {
+  async run({ _id, path, value }) {
+    // RA: the browser's copy of this method writes straight away, before any await. On Meteor
+    // 2.16 the simulation ends at the first await, so a write after it would be sent to the
+    // server as a plain collection write and refused. The server does the checks and the real
+    // write below.
+    if (this.isSimulation) {
+      const property = CreatureProperties.findOne(_id, { fields: { type: 1 } });
+      if (!property) return;
+      const pathString = path.join('.');
+      const modifier = (value === null || value === undefined)
+        ? { $unset: { [pathString]: 1 }, $set: { dirty: true } }
+        : { $set: { [pathString]: value, dirty: true } };
+      CreatureProperties.update(_id, modifier, { selector: { type: property.type } });
+      return;
+    }
     // Permission
-    const property = CreatureProperties.findOne(_id, {
+    const property = await CreatureProperties.findOneAsync(_id, {
       fields: { type: 1, root: 1 }
     });
-    assertDocEditPermission(property, this.userId);
+    await assertDocEditPermissionAsync(property, this.userId);
 
     const pathString = path.join('.');
     let modifier;
@@ -38,7 +52,7 @@ const updateCreatureProperty = new ValidatedMethod({
     } else {
       modifier = { $set: { [pathString]: value, dirty: true } };
     }
-    CreatureProperties.update(_id, modifier, {
+    await CreatureProperties.updateAsync(_id, modifier, {
       selector: { type: property.type },
     });
   },
