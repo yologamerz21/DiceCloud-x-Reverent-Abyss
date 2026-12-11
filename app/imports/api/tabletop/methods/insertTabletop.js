@@ -1,7 +1,7 @@
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
 import Tabletops from '../Tabletops';
-import { assertUserHasPaidBenefits, getUserTier } from '/imports/api/users/patreon/tiers';
+import { assertUserHasPaidBenefitsAsync, getUserTierAsync } from '/imports/api/users/patreon/tiers';
 
 const insertTabletop = new ValidatedMethod({
 
@@ -16,20 +16,22 @@ const insertTabletop = new ValidatedMethod({
     timeInterval: 5000,
   },
 
-  run() {
+  async run() {
     if (!this.userId) {
       throw new Meteor.Error('tabletops.insert.denied',
         'You need to be logged in to insert a tabletop');
     }
-    assertUserHasPaidBenefits(this.userId);
-    let tier = getUserTier(this.userId);
-    const currentTabletopCount = Tabletops.find({ owner: this.userId }).count();
+    // RA: server only. On Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
+    await assertUserHasPaidBenefitsAsync(this.userId);
+    const tier = await getUserTierAsync(this.userId);
+    const currentTabletopCount = await Tabletops.find({ owner: this.userId }).countAsync();
 
     if (tier.tabletopSlots !== -1 && tier.tabletopSlots <= currentTabletopCount) {
       throw new Meteor.Error('limit-reached', 'You have reached your maximum number of tabletops');
     }
 
-    return Tabletops.insert({
+    return Tabletops.insertAsync({
       owner: this.userId,
       gameMasters: [this.userId],
       players: [],

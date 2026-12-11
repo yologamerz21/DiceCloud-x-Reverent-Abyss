@@ -1,7 +1,7 @@
 import SimpleSchema from 'simpl-schema';
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
-import { getUserTier } from '/imports/api/users/patreon/tiers';
+import { getUserTierAsync } from '/imports/api/users/patreon/tiers';
 
 let Invites = new Mongo.Collection('invites');
 
@@ -35,19 +35,22 @@ let InviteSchema = new SimpleSchema({
 });
 
 if (Meteor.isServer) {
+  // RA: don't hold up the login; log a failure instead
   Accounts.onLogin(function ({ user }) {
-    alignInvitesWithPatreonTier(user);
+    alignInvitesWithPatreonTier(user).catch(error => {
+      console.error('Failed to align invites with tier', error);
+    });
   });
 }
 
-function alignInvitesWithPatreonTier(user) {
-  const tier = getUserTier(user);
+async function alignInvitesWithPatreonTier(user) {
+  const tier = await getUserTierAsync(user);
   let availableInvites = tier.invites;
   let currentlyFundedInvites = [];
   let currenltyUnfundedInvites = [];
-  Invites.find({
+  await Invites.find({
     inviter: user._id
-  }).forEach(invite => {
+  }).forEachAsync(invite => {
     if (invite.isFunded) {
       currentlyFundedInvites.push(invite);
     } else {
@@ -66,9 +69,9 @@ function alignInvitesWithPatreonTier(user) {
   while (currentlyFundedInvites.length > availableInvites) {
     let inviteToDefund = currentlyFundedInvites.pop();
     if (inviteToDefund.invitee) {
-      Invites.update(inviteToDefund._id, { $set: { isFunded: false } });
+      await Invites.updateAsync(inviteToDefund._id, { $set: { isFunded: false } });
     } else {
-      Invites.remove(inviteToDefund._id);
+      await Invites.removeAsync(inviteToDefund._id);
     }
   }
   // Fund unfunded invites or insert new ones
@@ -76,9 +79,9 @@ function alignInvitesWithPatreonTier(user) {
     if (currenltyUnfundedInvites.length) {
       let inviteToFund = currenltyUnfundedInvites.pop();
       currentlyFundedInvites.push(inviteToFund);
-      Invites.update(inviteToFund._id, { $set: { isFunded: true } });
+      await Invites.updateAsync(inviteToFund._id, { $set: { isFunded: true } });
     } else {
-      let inviteId = Invites.insert({ inviter: user._id, isFunded: true });
+      const inviteId = await Invites.insertAsync({ inviter: user._id, isFunded: true });
       currentlyFundedInvites.push({ _id: inviteId });
     }
   }
@@ -97,17 +100,20 @@ const getInviteToken = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ inviteId }) {
-    let invite = Invites.findOne(inviteId);
-    if (this.userId !== invite.inviter) {
+  async run({ inviteId }) {
+    // RA: server only. On Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
+    const invite = await Invites.findOneAsync(inviteId);
+    // RA: a missing invite used to throw a TypeError
+    if (!invite || !this.userId || this.userId !== invite.inviter) {
       throw new Meteor.Error('Invites.methods.getToken.denied',
         'You need to be the inviter of the invite to create a token');
     }
     if (invite.inviteToken) {
       return invite.inviteToken;
     } else {
-      let inviteToken = Random.id(5);
-      Invites.update(inviteId, { $set: { inviteToken } })
+      const inviteToken = Random.id(5);
+      await Invites.updateAsync(inviteId, { $set: { inviteToken } })
       return inviteToken;
     }
   },
@@ -125,20 +131,20 @@ const acceptInviteToken = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ inviteToken }) {
+  async run({ inviteToken }) {
     if (!this.userId) {
       throw new Meteor.Error('Invites.methods.acceptToken.denied',
         'You need to be the logged in to accept a token');
     }
-    if (Meteor.isClient) return;
-    let invite = Invites.findOne({ inviteToken });
+    if (this.isSimulation) return;
+    const invite = await Invites.findOneAsync({ inviteToken });
     if (!invite) {
       throw new Meteor.Error('Invites.methods.acceptToken.notFound',
         'No invite could be found for this link, maybe it has already been claimed');
     }
     // If the invitee is already filled, fix unexpected case by deleting the token
     if (invite.invitee) {
-      Invites.update(invite._id, {
+      await Invites.updateAsync(invite._id, {
         $unset: { inviteToken: 1 }
       });
       throw new Meteor.Error('Invites.methods.acceptToken.alreadyAccepted',
@@ -148,7 +154,7 @@ const acceptInviteToken = new ValidatedMethod({
       throw new Meteor.Error('Invites.methods.acceptToken.ownToken',
         'You can\'t accept your own invite');
     }
-    Invites.update(invite._id, {
+    await Invites.updateAsync(invite._id, {
       $set: { invitee: this.userId },
       $unset: { inviteToken: 1 },
     });
@@ -168,13 +174,13 @@ const revokeInvite = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ inviteId }) {
+  async run({ inviteId }) {
     if (!this.userId) {
       throw new Meteor.Error('Invites.methods.revokeInvite.denied',
         'You need to be the logged in to revoke a token');
     }
-    if (Meteor.isClient) return;
-    let invite = Invites.findOne(inviteId);
+    if (this.isSimulation) return;
+    const invite = await Invites.findOneAsync(inviteId);
     if (!invite) {
       throw new Meteor.Error('Invites.methods.revokeInvite.notFound',
         'No invite could be found for this id');
@@ -188,7 +194,7 @@ const revokeInvite = new ValidatedMethod({
     if (!invite.invitee) {
       return;
     }
-    Invites.update(invite._id, {
+    await Invites.updateAsync(invite._id, {
       $unset: { invitee: 1, dateConfirmed: 1 },
     });
   },

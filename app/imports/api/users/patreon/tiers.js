@@ -44,5 +44,14 @@ export function assertUserHasPaidBenefits(user) {
   }
 }
 
+// RA: async twin (Meteor 3 prep)
+export async function assertUserHasPaidBenefitsAsync(user) {
+  const tier = await getUserTierAsync(user);
+  if (!tier.paidBenefits) {
+    throw new Meteor.Error('no paid benefits',
+      `The ${tier.name} tier does not have the required benefits`);
+  }
+}
+
 export default TIERS;
 export { TAC_TIER };

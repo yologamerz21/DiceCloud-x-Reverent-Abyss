@@ -9,7 +9,7 @@ import Experiences from '/imports/api/creature/experience/Experiences';
 import { removeCreatureWorkAsync } from '/imports/api/creature/creatures/methods/removeCreature';
 import ArchiveCreatureFiles from '/imports/api/creature/archive/ArchiveCreatureFiles';
 import { assertHasCharactersSlotsAsync } from '/imports/api/creature/creatures/methods/assertHasCharacterSlots';
-import { incrementFileStorageUsed } from '/imports/api/users/methods/updateFileStorageUsed';
+import { incrementFileStorageUsedAsync } from '/imports/api/users/methods/updateFileStorageUsed';
 import verifyArchiveSafety from '/imports/api/creature/archive/methods/verifyArchiveSafety';
 import { rebuildNestedSetsAsync } from '/imports/api/parenting/parentingFunctions';
 
@@ -80,7 +80,7 @@ const restoreCreaturefromFile = new ValidatedMethod({
   },
   async run({ fileId }) {
     // RA: server only; on Meteor 2.16 a browser simulation would end at the first await. The
-    // ostrio:files calls (findOne, remove) and incrementFileStorageUsed are still sync.
+    // ostrio:files calls (findOne, remove) are still sync.
     if (this.isSimulation) return;
     // fetch the file
     const file = ArchiveCreatureFiles.findOne({ _id: fileId }).get();
@@ -103,7 +103,7 @@ const restoreCreaturefromFile = new ValidatedMethod({
     //Remove the archive once the restore succeeded
     ArchiveCreatureFiles.remove({ _id: fileId });
     // Update the user's file storage limits
-    incrementFileStorageUsed(userId, -file.size);
+    await incrementFileStorageUsedAsync(userId, -file.size);
   },
 });
 

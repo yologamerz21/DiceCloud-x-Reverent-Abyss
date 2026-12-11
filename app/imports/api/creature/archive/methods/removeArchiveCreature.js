@@ -2,7 +2,7 @@ import SimpleSchema from 'simpl-schema';
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
 import ArchiveCreatureFiles from '/imports/api/creature/archive/ArchiveCreatureFiles';
-import { incrementFileStorageUsed } from '/imports/api/users/methods/updateFileStorageUsed';
+import { incrementFileStorageUsedAsync } from '/imports/api/users/methods/updateFileStorageUsed';
 
 const removeArchiveCreature = new ValidatedMethod({
   name: 'ArchiveCreatureFiles.methods.removeArchiveCreature',
@@ -18,6 +18,8 @@ const removeArchiveCreature = new ValidatedMethod({
     timeInterval: 5000,
   },
   async run({ fileId }) {
+    // RA: server only. On Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
     // fetch the file
     const file = ArchiveCreatureFiles.findOne({ _id: fileId }).get();
     if (!file) {
@@ -33,7 +35,7 @@ const removeArchiveCreature = new ValidatedMethod({
     //Remove the archive once the restore succeeded
     ArchiveCreatureFiles.remove({ _id: fileId });
     // Update the user's file storage limits
-    incrementFileStorageUsed(userId, -file.size);
+    await incrementFileStorageUsedAsync(userId, -file.size);
   },
 });
 

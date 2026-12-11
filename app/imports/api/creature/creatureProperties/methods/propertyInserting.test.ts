@@ -34,7 +34,7 @@ describe('Insert property', function () {
     await createTestCreature(creature);
     userId = (await Creatures.findOneAsync(creatureId))?.owner;
     // The permission check needs the owner to be a user
-    if (!Meteor.users.findOne(userId)) Meteor.users.insert({ _id: userId, username: `owner-${userId}` } as any);
+    if (!Meteor.users.findOne(userId)) Meteor.users.insert({ createdAt: new Date(), _id: userId, username: `owner-${userId}` } as any);
   });
 
   it('inserts under a property and returns the new id', async function () {
@@ -63,7 +63,7 @@ describe('Insert property', function () {
 
   it('refuses a user who cannot edit the creature', async function () {
     const strangerId = getRandomIds(1)[0];
-    Meteor.users.insert({ _id: strangerId, username: `stranger-${strangerId}` } as any);
+    Meteor.users.insert({ createdAt: new Date(), _id: strangerId, username: `stranger-${strangerId}` } as any);
     let error;
     try {
       await (insertProperty as any)._execute({ userId: strangerId }, {

@@ -28,8 +28,8 @@ if (Meteor.isServer) describe('Library methods (async)', function () {
   let libraryId: string, otherLibraryId: string, folderId: string;
 
   before(async function () {
-    ownerId = Meteor.users.insert({ username: `owner-${Random.id()}` } as any);
-    otherId = Meteor.users.insert({ username: `other-${Random.id()}` } as any);
+    ownerId = Meteor.users.insert({ createdAt: new Date(), username: `owner-${Random.id()}` } as any);
+    otherId = Meteor.users.insert({ createdAt: new Date(), username: `other-${Random.id()}` } as any);
     libraryId = await call(insertLibrary, ownerId, { name: 'Source' });
     otherLibraryId = await call(insertLibrary, otherId, { name: 'Not yours' });
     folderId = await call(insertNode, ownerId, {

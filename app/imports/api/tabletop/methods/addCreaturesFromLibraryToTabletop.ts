@@ -1,12 +1,12 @@
 import SimpleSchema from 'simpl-schema';
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
-import { assertUserInTabletop } from './shared/tabletopPermissions';
-import { assertUserHasPaidBenefits } from '/imports/api/users/patreon/tiers';
+import { assertUserInTabletopAsync } from './shared/tabletopPermissions';
+import { assertUserHasPaidBenefitsAsync } from '/imports/api/users/patreon/tiers';
 import Creatures from '/imports/api/creature/creatures/Creatures';
 import LibraryNodes from '/imports/api/library/LibraryNodes';
 import { getFilter, renewDocIds } from '/imports/api/parenting/parentingFunctions';
-import { reifyNodeReferences, storeLibraryNodeReferences } from '/imports/api/creature/creatureProperties/methods/insertPropertyFromLibraryNode';
+import { reifyNodeReferencesAsync, storeLibraryNodeReferences } from '/imports/api/creature/creatureProperties/methods/insertPropertyFromLibraryNode';
 import CreatureProperties from '/imports/api/creature/creatureProperties/CreatureProperties';
 import CreatureVariables from '/imports/api/creature/creatures/CreatureVariables';
 import Tabletops from '/imports/api/tabletop/Tabletops';
@@ -36,35 +36,34 @@ const addCreaturesFromLibraryToTabletop = new ValidatedMethod({
     timeInterval: 5_000,
   },
 
-  run({ libraryNodeIds, tabletopId }) {
+  async run({ libraryNodeIds, tabletopId }) {
     if (!this.userId) {
       throw new Meteor.Error('tabletops.addCreatures.denied',
-        'You need to be logged in to remove a tabletop');
+        'You need to be logged in to add creatures to a tabletop');
     }
-    assertUserHasPaidBenefits(this.userId);
-    const tabletop = Tabletops.findOne(tabletopId);
-    assertUserInTabletop(tabletop, this.userId);
+    // RA: server only. On Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
+    await assertUserHasPaidBenefitsAsync(this.userId);
+    const tabletop = await Tabletops.findOneAsync(tabletopId);
+    await assertUserInTabletopAsync(tabletop, this.userId);
     assertTabletopHasPropSpace(tabletop);
 
     for (const nodeId of libraryNodeIds) {
-      const creatureNode = LibraryNodes.findOne({
+      const creatureNode = await LibraryNodes.findOneAsync({
         _id: nodeId,
         type: 'creature',
         removed: { $ne: true },
       });
 
       if (!creatureNode) {
-        if (Meteor.isClient) return {};
-        else {
-          throw new Meteor.Error(
-            'Insert property from library failed',
-            `No library creature with id '${nodeId}' was found`
-          );
-        }
+        throw new Meteor.Error(
+          'Insert property from library failed',
+          `No library creature with id '${nodeId}' was found`
+        );
       }
 
       // Insert the creature
-      const creatureId = Creatures.insert({
+      const creatureId = await Creatures.insertAsync({
         ...creatureNode,
         _id: Random.id(),
         type: 'monster',
@@ -78,20 +77,20 @@ const addCreaturesFromLibraryToTabletop = new ValidatedMethod({
       });
 
       // Insert the creature variables
-      CreatureVariables.insert({
+      await CreatureVariables.insertAsync({
         _creatureId: creatureId,
       });
 
-      insertSubProperties(creatureNode, creatureId);
+      await insertSubProperties(creatureNode, creatureId);
     }
   },
 });
 
-function insertSubProperties(node, creatureId: string) {
-  let nodes = LibraryNodes.find({
+async function insertSubProperties(node, creatureId: string) {
+  let nodes = await LibraryNodes.find({
     ...getFilter.descendants(node),
     removed: { $ne: true },
-  }).fetch();
+  }).fetchAsync();
 
   for (const node of nodes) {
     node.root = {
@@ -101,7 +100,7 @@ function insertSubProperties(node, creatureId: string) {
   }
 
   // Convert all references into actual nodes
-  nodes = reifyNodeReferences(nodes);
+  nodes = await reifyNodeReferencesAsync(nodes);
 
   // set libraryNodeIds
   storeLibraryNodeReferences(nodes);
@@ -112,7 +111,8 @@ function insertSubProperties(node, creatureId: string) {
     collectionMap: { 'libraryNodes': 'creatureProperties' }
   });
 
-  // Insert the creature properties
+  // Insert the creature properties. mikowals:batch-insert is still sync; it needs replacing
+  // before Meteor 3
   // @ts-expect-error Batch insert not defined
   if (nodes.length) CreatureProperties.batchInsert(nodes);
   return node;

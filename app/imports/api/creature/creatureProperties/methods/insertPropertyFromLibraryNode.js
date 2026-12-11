@@ -327,7 +327,7 @@ export function reifyNodeReferences(nodes, visitedRefs = new Set(), depth = 0) {
 }
 
 // RA: async twin of reifyNodeReferences for the server. Same steps; keep the two in step.
-// The sync one stays for the browser and for addCreaturesFromLibraryToTabletop until it moves.
+// The sync one stays for the browser.
 export async function reifyNodeReferencesAsync(nodes, visitedRefs = new Set(), depth = 0) {
   depth += 1;
   const newNodes = [];

@@ -1,7 +1,7 @@
 import SimpleSchema from 'simpl-schema';
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
-import { incrementFileStorageUsed } from '/imports/api/users/methods/updateFileStorageUsed';
+import { incrementFileStorageUsedAsync } from '/imports/api/users/methods/updateFileStorageUsed';
 import UserImages from '/imports/api/files/userImages/UserImages';
 
 const removeUserImage = new ValidatedMethod({
@@ -18,6 +18,8 @@ const removeUserImage = new ValidatedMethod({
     timeInterval: 5000,
   },
   async run({ fileId }) {
+    // RA: server only. On Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
     if (!this.userId) {
       throw new Meteor.Error('logged-out',
         'The user must be logged in to remove a file');
@@ -37,7 +39,7 @@ const removeUserImage = new ValidatedMethod({
     //Remove the archive once the restore succeeded
     UserImages.remove({ _id: fileId });
     // Update the user's file storage limits
-    incrementFileStorageUsed(userId, -file.size);
+    await incrementFileStorageUsedAsync(userId, -file.size);
   },
 });
 

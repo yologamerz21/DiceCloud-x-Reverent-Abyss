@@ -130,13 +130,15 @@ Meteor.users.generateApiKey = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run() {
-    if (Meteor.isClient) return;
-    var user = Meteor.users.findOne(this.userId);
+  async run() {
+    // RA: server only. On Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
+    if (!this.userId) return;
+    const user = await Meteor.users.findOneAsync(this.userId, { fields: { apiKey: 1 } });
     if (!user) return;
-    if (user && user.apiKey) return;
-    var apiKey = Random.id(30);
-    Meteor.users.update(this.userId, { $set: { apiKey } });
+    if (user.apiKey) return;
+    const apiKey = Random.id(30);
+    await Meteor.users.updateAsync(this.userId, { $set: { apiKey } });
   },
 });
 
@@ -150,9 +152,14 @@ Meteor.users.setDarkMode = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 2000,
   },
-  run({ darkMode }) {
+  async run({ darkMode }) {
     if (!this.userId) return;
-    Meteor.users.update(this.userId, { $set: { darkMode } });
+    // RA: write in the browser first; on Meteor 2.16 a simulation ends at the first await
+    if (this.isSimulation) {
+      Meteor.users.update(this.userId, { $set: { darkMode } });
+      return;
+    }
+    await Meteor.users.updateAsync(this.userId, { $set: { darkMode } });
   },
 });
 
@@ -172,9 +179,11 @@ Meteor.users.sendVerificationEmail = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ userId, address }) {
+  async run({ userId, address }) {
+    // RA: server only. On Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
     userId = this.userId || userId;
-    let user = Meteor.users.findOne(userId);
+    const user = await Meteor.users.findOneAsync(userId, { fields: { emails: 1 } });
     if (!user) {
       throw new Meteor.Error('User not found',
         'Can\'t send a validation email to a user that does not exist');
@@ -183,7 +192,8 @@ Meteor.users.sendVerificationEmail = new ValidatedMethod({
       throw new Meteor.Error('Email address not found',
         'The specified email address wasn\'t found on this user account');
     }
-    Accounts.sendVerificationEmail(userId, address);
+    // RA: await works on Meteor 2.16 (sync) and 3 (async) Accounts functions
+    await Accounts.sendVerificationEmail(userId, address);
   }
 });
 
@@ -195,9 +205,10 @@ Meteor.users.canPickUsername = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ username }) {
-    if (Meteor.isClient) return;
-    let user = Accounts.findUserByUsername(username);
+  async run({ username }) {
+    // RA: server only. On Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
+    const user = await Accounts.findUserByUsername(username);
     // You can pick your own username
     if (user && user._id === this.userId) {
       return false;
@@ -214,9 +225,10 @@ Meteor.users.setUsername = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ username }) {
+  async run({ username }) {
     if (!this.userId) throw 'Can only set your username if logged in';
-    if (Meteor.isClient) return;
+    // RA: server only. On Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
     return Accounts.setUsername(this.userId, username)
   }
 });
@@ -236,40 +248,38 @@ Meteor.users.setPreference = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ preference, value }) {
+  async run({ preference, value }) {
     if (!this.userId) throw 'You can only set preferences once logged in';
-    let prefPath = `preferences.${preference}`
-    if (value == true) {
-      return Meteor.users.update(this.userId, {
-        $set: { [prefPath]: true },
-      });
-    } else {
-      return Meteor.users.update(this.userId, {
-        $unset: { [prefPath]: 1 },
-      });
-    }
+    const prefPath = `preferences.${preference}`
+    const modifier = value == true
+      ? { $set: { [prefPath]: true } }
+      : { $unset: { [prefPath]: 1 } };
+    // RA: write in the browser first; on Meteor 2.16 a simulation ends at the first await
+    if (this.isSimulation) return Meteor.users.update(this.userId, modifier);
+    return Meteor.users.updateAsync(this.userId, modifier);
   },
 });
 
 if (Meteor.isServer) {
   Accounts.onCreateUser((options, user) => {
+    // RA: counts are bumped in the background so creating the user doesn't wait on them
     if (defaultLibraries?.length) {
-      Libraries.update({
+      Libraries.updateAsync({
         _id: { $in: defaultLibraries }
       }, {
         $inc: { subscriberCount: 1 }
       }, {
         multi: true,
-      }, () => {/**/ });
+      }).catch(error => console.error('Failed to count library subscribers', error));
     }
     if (defaultLibraryCollections?.length) {
-      LibraryCollections.update({
+      LibraryCollections.updateAsync({
         _id: { $in: defaultLibraryCollections }
       }, {
         $inc: { subscriberCount: 1 }
       }, {
         multi: true,
-      }, () => {/**/ });
+      }).catch(error => console.error('Failed to count library collection subscribers', error));
     }
     return user;
   });
@@ -291,19 +301,17 @@ Meteor.users.subscribeToLibrary = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 2000,
   },
-  run({ libraryId, subscribe }) {
+  async run({ libraryId, subscribe }) {
     if (!this.userId) throw 'Can only subscribe if logged in';
-    if (subscribe) {
-      Libraries.update({ _id: libraryId }, { $inc: { subscriberCount: 1 } }, () => {/**/ });
-      return Meteor.users.update(this.userId, {
-        $addToSet: { subscribedLibraries: libraryId },
-      });
-    } else {
-      Libraries.update({ _id: libraryId }, { $inc: { subscriberCount: -1 } }, () => {/**/ });
-      return Meteor.users.update(this.userId, {
-        $pullAll: { subscribedLibraries: libraryId },
-      });
-    }
+    // RA: `$pull` for a single id. Upstream passed a string to `$pullAll`, which expects an array
+    // and only worked if the schema clean wrapped it
+    const modifier = subscribe
+      ? { $addToSet: { subscribedLibraries: libraryId } }
+      : { $pull: { subscribedLibraries: libraryId } };
+    // RA: write in the browser first; on Meteor 2.16 a simulation ends at the first await
+    if (this.isSimulation) return Meteor.users.update(this.userId, modifier);
+    await Libraries.updateAsync({ _id: libraryId }, { $inc: { subscriberCount: subscribe ? 1 : -1 } });
+    return Meteor.users.updateAsync(this.userId, modifier);
   }
 });
 
@@ -323,19 +331,16 @@ Meteor.users.subscribeToLibraryCollection = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ libraryCollectionId, subscribe }) {
+  async run({ libraryCollectionId, subscribe }) {
     if (!this.userId) throw 'Can only subscribe if logged in';
-    if (subscribe) {
-      LibraryCollections.update({ _id: libraryCollectionId }, { $inc: { subscriberCount: 1 } }, () => {/**/ });
-      return Meteor.users.update(this.userId, {
-        $addToSet: { subscribedLibraryCollections: libraryCollectionId },
-      });
-    } else {
-      LibraryCollections.update({ _id: libraryCollectionId }, { $inc: { subscriberCount: -1 } }, () => {/**/ });
-      return Meteor.users.update(this.userId, {
-        $pullAll: { subscribedLibraryCollections: libraryCollectionId },
-      });
-    }
+    // RA: `$pull`, not `$pullAll` with a string (see subscribeToLibrary)
+    const modifier = subscribe
+      ? { $addToSet: { subscribedLibraryCollections: libraryCollectionId } }
+      : { $pull: { subscribedLibraryCollections: libraryCollectionId } };
+    // RA: write in the browser first; on Meteor 2.16 a simulation ends at the first await
+    if (this.isSimulation) return Meteor.users.update(this.userId, modifier);
+    await LibraryCollections.updateAsync({ _id: libraryCollectionId }, { $inc: { subscriberCount: subscribe ? 1 : -1 } });
+    return Meteor.users.updateAsync(this.userId, modifier);
   }
 });
 
@@ -351,10 +356,11 @@ Meteor.users.findUserByUsernameOrEmail = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ usernameOrEmail }) {
-    if (Meteor.isClient) return;
-    let user = Accounts.findUserByUsername(usernameOrEmail) ||
-      Accounts.findUserByEmail(usernameOrEmail);
+  async run({ usernameOrEmail }) {
+    // RA: server only. On Meteor 2.16 a browser simulation would end at the first await
+    if (this.isSimulation) return;
+    const user = await Accounts.findUserByUsername(usernameOrEmail) ||
+      await Accounts.findUserByEmail(usernameOrEmail);
     return user && user._id;
   }
 });

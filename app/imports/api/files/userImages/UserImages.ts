@@ -1,5 +1,5 @@
 
-import { incrementFileStorageUsed } from '/imports/api/users/methods/updateFileStorageUsed';
+import { incrementFileStorageUsedAsync } from '/imports/api/users/methods/updateFileStorageUsed';
 import assertUserHasFileSpace from '/imports/api/files/assertUserHasFileSpace';
 import { fileStoragePath } from '/imports/constants/RA_FILE_STORAGE';
 let createS3FilesCollection;
@@ -27,7 +27,11 @@ const UserImages = createS3FilesCollection({
     return true
   },
   onAfterUpload(file) {
-    if (Meteor.isServer) incrementFileStorageUsed(file.userId, file.size);
+    if (Meteor.isServer) {
+      incrementFileStorageUsedAsync(file.userId, file.size).catch(error => {
+        console.error('Failed to update file storage used', error);
+      });
+    }
   }
 });
 
