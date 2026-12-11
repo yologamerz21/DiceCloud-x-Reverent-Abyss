@@ -50,7 +50,7 @@ const duplicateProperty = new ValidatedMethod({
     }
 
     // Get all the descendants
-    const nodes = CreatureProperties.find({
+    const nodes = await CreatureProperties.find({
       ...getFilter.descendants(property),
       removed: { $ne: true },
     }, {
