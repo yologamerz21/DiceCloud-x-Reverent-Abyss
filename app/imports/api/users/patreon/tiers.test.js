@@ -29,7 +29,7 @@ describe('TAC account tier', function () {
 
   const userIds = [];
   const insertUser = (doc = {}) => {
-    const id = Meteor.users.insert({ username: `tier-test-${Random.id()}`, ...doc });
+    const id = Meteor.users.insert({ createdAt: new Date(), username: `tier-test-${Random.id()}`, ...doc });
     userIds.push(id);
     return id;
   };

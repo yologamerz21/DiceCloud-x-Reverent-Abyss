@@ -41,8 +41,8 @@ describe('Creature methods', function () {
     await createTestCreature(creature);
     userId = (await Creatures.findOneAsync(creatureId))?.owner;
     // The permission checks need real users
-    if (!Meteor.users.findOne(userId)) Meteor.users.insert({ _id: userId, username: `owner-${userId}` } as any);
-    if (!Meteor.users.findOne(strangerId)) Meteor.users.insert({ _id: strangerId, username: `stranger-${strangerId}` } as any);
+    if (!Meteor.users.findOne(userId)) Meteor.users.insert({ createdAt: new Date(), _id: userId, username: `owner-${userId}` } as any);
+    if (!Meteor.users.findOne(strangerId)) Meteor.users.insert({ createdAt: new Date(), _id: strangerId, username: `stranger-${strangerId}` } as any);
   });
 
   it('updates an allowed field for the owner', async function () {

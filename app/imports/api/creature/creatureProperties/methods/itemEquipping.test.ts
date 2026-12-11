@@ -43,7 +43,7 @@ describe('Equip item', function () {
     await createTestCreature(creature);
     userId = (await Creatures.findOneAsync(creatureId))?.owner;
     // The permission check needs the owner to be a user
-    if (!Meteor.users.findOne(userId)) Meteor.users.insert({ _id: userId, username: `owner-${userId}` } as any);
+    if (!Meteor.users.findOne(userId)) Meteor.users.insert({ createdAt: new Date(), _id: userId, username: `owner-${userId}` } as any);
   });
 
   it('moves an equipped item into the Equipment folder', async function () {

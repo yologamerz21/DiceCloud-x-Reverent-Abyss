@@ -83,7 +83,7 @@ if (Meteor.isServer) describe('Library methods', function () {
 
   let userId: string;
   before(function () {
-    userId = Meteor.users.insert({ username: `librarian-${Random.id()}` } as any);
+    userId = Meteor.users.insert({ createdAt: new Date(), username: `librarian-${Random.id()}` } as any);
   });
 
   it('libraries.insert ignores fields other than the name and description', async function () {
