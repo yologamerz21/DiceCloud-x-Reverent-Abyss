@@ -3,8 +3,8 @@ import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
 import SimpleSchema from 'simpl-schema';
 import SharingSchema from '/imports/api/sharing/SharingSchema';
 import simpleSchemaMixin from '/imports/api/creature/mixins/simpleSchemaMixin';
-import { assertEditPermission, assertOwnership } from '/imports/api/sharing/sharingPermissions';
-import { getUserTier } from '/imports/api/users/patreon/tiers'
+import { assertEditPermissionAsync, assertOwnership } from '/imports/api/sharing/sharingPermissions';
+import { getUserTier, getUserTierAsync } from '/imports/api/users/patreon/tiers'
 import STORAGE_LIMITS from '/imports/constants/STORAGE_LIMITS';
 
 /**
@@ -57,19 +57,31 @@ const insertLibraryCollection = new ValidatedMethod({
   // RA: only the name, description and libraries, as for libraries.insert
   schema: LibraryCollectionSchema.pick('name', 'description', 'libraries', 'libraries.$'),
   schemaValidatorOptions: { clean: true, filter: true },
+  // RA: sync in the browser, async on the server (Meteor 3 prep). The list reads the new id
+  // straight from `.call()`, so the browser's copy stays sync; both draw the same id.
   run({ name, description, libraries }) {
     if (!this.userId) {
       throw new Meteor.Error('LibraryCollections.methods.insert.denied',
         'You need to be logged in to insert a library');
     }
-    let tier = getUserTier(this.userId);
-    if (!tier.paidBenefits) {
-      throw new Meteor.Error('LibraryCollections.methods.insert.denied',
-        `The ${tier.name} tier does not allow you to insert a library collection`);
+    const doc = { name, description, libraries, owner: this.userId };
+    if (this.isSimulation) {
+      assertTierAllowsCollections(getUserTier(this.userId));
+      return LibraryCollections.insert(doc);
     }
-    return LibraryCollections.insert({ name, description, libraries, owner: this.userId });
+    return (async () => {
+      assertTierAllowsCollections(await getUserTierAsync(this.userId));
+      return LibraryCollections.insertAsync(doc);
+    })();
   },
 });
+
+function assertTierAllowsCollections(tier) {
+  if (!tier.paidBenefits) {
+    throw new Meteor.Error('LibraryCollections.methods.insert.denied',
+      `The ${tier.name} tier does not allow you to insert a library collection`);
+  }
+}
 
 const updateLibraryCollection = new ValidatedMethod({
   name: 'libraryCollections.update',
@@ -96,15 +108,20 @@ const updateLibraryCollection = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ _id, update }) {
-    const libraryCollection = LibraryCollections.findOne(_id, {
+  async run({ _id, update }) {
+    // RA: the browser's copy writes before any await; on Meteor 2.16 its simulation ends at the
+    // first await. The server does the checks and the real write below.
+    if (this.isSimulation) {
+      return LibraryCollections.update(_id, { $set: update });
+    }
+    const libraryCollection = await LibraryCollections.findOneAsync(_id, {
       fields: {
         owner: 1,
         writers: 1,
       }
     });
-    assertEditPermission(libraryCollection, this.userId);
-    return LibraryCollections.update(_id, { $set: update });
+    await assertEditPermissionAsync(libraryCollection, this.userId);
+    return LibraryCollections.updateAsync(_id, { $set: update });
   },
 });
 
@@ -121,14 +138,19 @@ const removeLibraryCollection = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ _id }) {
-    const libraryCollection = LibraryCollections.findOne(_id, {
+  async run({ _id }) {
+    // RA: the browser's copy writes before any await; on Meteor 2.16 its simulation ends at the
+    // first await. The server does the checks and the real write below.
+    if (this.isSimulation) {
+      return LibraryCollections.remove(_id);
+    }
+    const libraryCollection = await LibraryCollections.findOneAsync(_id, {
       fields: {
         owner: 1,
       }
     });
     assertOwnership(libraryCollection, this.userId);
-    return LibraryCollections.remove(_id);
+    return LibraryCollections.removeAsync(_id);
   }
 });
 

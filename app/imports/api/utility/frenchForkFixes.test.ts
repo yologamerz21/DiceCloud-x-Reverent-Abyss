@@ -86,10 +86,11 @@ if (Meteor.isServer) describe('Library methods', function () {
     userId = Meteor.users.insert({ username: `librarian-${Random.id()}` } as any);
   });
 
-  it('libraries.insert ignores fields other than the name and description', function () {
+  it('libraries.insert ignores fields other than the name and description', async function () {
     let libraryId;
     try {
-      libraryId = (insertLibrary as any)._execute({ userId }, {
+      // RA: the insert is async on the server now
+      libraryId = await (insertLibrary as any)._execute({ userId }, {
         name: 'Mine',
         description: 'Mine too',
         showInMarket: true,

@@ -2,12 +2,12 @@ import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import SimpleSchema from 'simpl-schema';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
 import LibraryNodes from '/imports/api/library/LibraryNodes';
-import { assertDocEditPermission } from '/imports/api/sharing/sharingPermissions';
+import { assertDocEditPermissionAsync } from '/imports/api/sharing/sharingPermissions';
 import {
   renewDocIds,
   getFilter
 } from '/imports/api/parenting/parentingFunctions';
-import { rebuildNestedSets } from '/imports/api/parenting/parentingFunctions';
+import { rebuildNestedSetsAsync } from '/imports/api/parenting/parentingFunctions';
 
 var snackbar;
 if (Meteor.isClient) {
@@ -31,27 +31,40 @@ const duplicateLibraryNode = new ValidatedMethod({
     numRequests: 4,
     timeInterval: 6000,
   },
-  run({ _id }) {
-    let libraryNode = LibraryNodes.findOne(_id);
+  async run({ _id }) {
+    // RA: the browser only warns when the copy will be cut short; the server makes the copies
+    // (on Meteor 2.16 a simulation ends at its first await)
+    if (this.isSimulation) {
+      const node = LibraryNodes.findOne(_id);
+      if (!node) return;
+      const count = LibraryNodes.find({
+        ...getFilter.descendants(node),
+        removed: { $ne: true },
+      }, { limit: DUPLICATE_CHILDREN_LIMIT + 1, fields: { _id: 1 } }).count();
+      if (count > DUPLICATE_CHILDREN_LIMIT) {
+        snackbar({
+          text: `Only the first ${DUPLICATE_CHILDREN_LIMIT} children were duplicated`,
+        });
+      }
+      return;
+    }
+
+    let libraryNode = await LibraryNodes.findOneAsync(_id);
     if (!libraryNode) throw new Meteor.Error('not-found', 'Library node was not found');
 
-    assertDocEditPermission(libraryNode, this.userId);
+    await assertDocEditPermissionAsync(libraryNode, this.userId);
 
-    let nodes = LibraryNodes.find({
+    let nodes = await LibraryNodes.find({
       ...getFilter.descendants(libraryNode),
       removed: { $ne: true },
     }, {
       limit: DUPLICATE_CHILDREN_LIMIT + 1,
       sort: { left: 1 },
-    }).fetch();
+    }).fetchAsync();
 
+    // Too many descendants: copy only the first ones
     if (nodes.length > DUPLICATE_CHILDREN_LIMIT) {
       nodes.pop();
-      if (Meteor.isClient) {
-        snackbar({
-          text: `Only the first ${DUPLICATE_CHILDREN_LIMIT} children were duplicated`,
-        });
-      }
     }
 
     // Give the docs new IDs without breaking internal references
@@ -61,10 +74,11 @@ const duplicateLibraryNode = new ValidatedMethod({
     // Order the root node
     libraryNode.left += 0.5;
 
+    // mikowals:batch-insert is still sync; it needs replacing before Meteor 3
     LibraryNodes.batchInsert(allNodes);
 
     // Tree structure changed by inserts, reorder the tree
-    rebuildNestedSets(LibraryNodes, libraryNode.root.id);
+    await rebuildNestedSetsAsync(LibraryNodes, libraryNode.root.id);
 
     return libraryNode._id;
   },

@@ -3,10 +3,10 @@ import SimpleSchema from 'simpl-schema';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
 import LibraryNodes from '/imports/api/library/LibraryNodes';
 import {
-  assertDocEditPermission,
+  assertDocEditPermissionAsync,
   assertViewPermission,
 } from '/imports/api/sharing/sharingPermissions';
-import { fetchDocByRef } from '/imports/api/parenting/parentingFunctions';
+import { fetchDocByRef, fetchDocByRefAsync } from '/imports/api/parenting/parentingFunctions';
 
 const updateReferenceNode = new ValidatedMethod({
   name: 'libraryNodes.updateReferenceNode',
@@ -21,11 +21,13 @@ const updateReferenceNode = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ _id }) {
-    let userId = this.userId;
-    let node = LibraryNodes.findOne(_id);
-    assertDocEditPermission(node, userId);
-    updateReferenceNodeWork(node, userId);
+  async run({ _id }) {
+    // RA: the cache is the server's to fill; the browser shows it when it arrives
+    if (this.isSimulation) return;
+    const userId = this.userId;
+    const node = await LibraryNodes.findOneAsync(_id);
+    await assertDocEditPermissionAsync(node, userId);
+    await updateReferenceNodeWorkAsync(node, userId);
   },
 });
 
@@ -66,5 +68,40 @@ function updateReferenceNodeWork(node, userId) {
   writeCache(node._id, cache);
 }
 
+// RA: async twin of updateReferenceNodeWork for the server. Same steps; keep the two in step.
+// assertViewPermission does no lookups when the library is public or shared with the user, and
+// only reads the user's roles otherwise, which is still sync until it gets a twin.
+async function updateReferenceNodeWorkAsync(node, userId) {
+  const write = cache => LibraryNodes.updateAsync(node._id, { $set: { cache } }, {
+    selector: { type: 'reference' },
+  });
+  if (!node.ref?.collection || !node.ref?.id) {
+    await write({});
+    return;
+  }
+  let doc, library;
+  try {
+    doc = await fetchDocByRefAsync(node.ref);
+    if (doc.removed) throw 'Property has been deleted';
+    if (doc.root.id !== node.root.id) {
+      library = await fetchDocByRefAsync(doc.root);
+      assertViewPermission(library, userId)
+    }
+  } catch (e) {
+    await write({ error: e.reason || e.message || e.toString() });
+    return;
+  }
+  const cache = {
+    node: doc,
+  };
+  if (library) {
+    cache.library = {
+      id: library._id,
+      name: library.name,
+    };
+  }
+  await write(cache);
+}
+
 export default updateReferenceNode;
-export { updateReferenceNodeWork }
+export { updateReferenceNodeWork, updateReferenceNodeWorkAsync }

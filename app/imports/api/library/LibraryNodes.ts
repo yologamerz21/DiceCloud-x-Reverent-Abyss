@@ -6,17 +6,19 @@ import ColorSchema from '/imports/api/properties/subSchemas/ColorSchema';
 import ChildSchema, { RefSchema } from '/imports/api/parenting/ChildSchema';
 import propertySchemasIndex from '/imports/api/properties/propertySchemasIndex';
 import Libraries from '/imports/api/library/Libraries';
-import { assertDocEditPermission, assertEditPermission } from '/imports/api/sharing/sharingPermissions';
+import {
+  assertDocEditPermissionAsync, assertEditPermission, assertEditPermissionAsync,
+} from '/imports/api/sharing/sharingPermissions';
 import { softRemove } from '/imports/api/parenting/softRemove';
 import SoftRemovableSchema from '/imports/api/parenting/SoftRemovableSchema';
 import { storedIconsSchema } from '/imports/api/icons/Icons';
 import '/imports/api/library/methods/index';
-import { updateReferenceNodeWork } from '/imports/api/library/methods/updateReferenceNode';
+import { updateReferenceNodeWork, updateReferenceNodeWorkAsync } from '/imports/api/library/methods/updateReferenceNode';
 import STORAGE_LIMITS from '/imports/constants/STORAGE_LIMITS';
 import { checkId, checkPath } from '/imports/api/utility/methodArguments';
 import { restore } from '/imports/api/parenting/softRemove';
-import { fetchDocByRef } from '/imports/api/parenting/parentingFunctions';
-import { rebuildNestedSets } from '/imports/api/parenting/parentingFunctions';
+import { fetchDocByRef, fetchDocByRefAsync } from '/imports/api/parenting/parentingFunctions';
+import { rebuildNestedSets, rebuildNestedSetsAsync } from '/imports/api/parenting/parentingFunctions';
 import { ConvertToUnion, InferType, TypedSimpleSchema } from '/imports/api/utility/TypedSimpleSchema';
 import type { PropertyType } from '/imports/api/properties/PropertyType.type';
 import { Simplify } from 'type-fest';
@@ -157,7 +159,10 @@ const insertNode = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
+  // RA: sync in the browser, async on the server (Meteor 3 prep). The library reads the new id
+  // straight from `.call()`, so the browser's copy stays sync; both draw the same id.
   run({ libraryNode, parentRef }) {
+    if (!this.isSimulation) return insertNodeOnServer.call(this, { libraryNode, parentRef });
     // get the new ancestry
     const parentDoc = fetchDocByRef(parentRef);
 
@@ -197,18 +202,61 @@ const insertNode = new ValidatedMethod({
   },
 });
 
+async function insertNodeOnServer(this: any, { libraryNode, parentRef }) {
+  // get the new ancestry
+  const parentDoc: any = await fetchDocByRefAsync(parentRef);
+
+  // Check permission to edit
+  let rootLibrary;
+  if (parentRef.collection === 'libraries') {
+    rootLibrary = parentDoc;
+  } else if (parentRef.collection === 'libraryNodes') {
+    rootLibrary = await Libraries.findOneAsync(parentDoc.root.id);
+    libraryNode.parentId = parentRef.id;
+  } else {
+    throw new Meteor.Error('invalid-parent', `${parentRef.collection} is not a valid parent collection`);
+  }
+  await assertEditPermissionAsync(rootLibrary, this.userId);
+
+  // Set the root of the node we are inserting
+  libraryNode.root = { collection: 'libraries', id: rootLibrary._id };
+
+  // Remove its ID if it came with one to force a random one to be generated
+  // server-side
+  delete libraryNode._id;
+
+  // Insert the node
+  const nodeId = await LibraryNodes.insertAsync(libraryNode);
+
+  // Update the node if it was a reference node
+  if (libraryNode.type == 'reference') {
+    libraryNode._id = nodeId;
+    await updateReferenceNodeWorkAsync(libraryNode, this.userId);
+  }
+
+  // Tree structure changed by insert, reorder the tree
+  await rebuildNestedSetsAsync(LibraryNodes, rootLibrary._id);
+
+  // Return the id of the inserted node
+  return nodeId;
+}
+
 const updateLibraryNode = new ValidatedMethod({
   name: 'libraryNodes.update',
   validate({ _id, path }) {
-    if (!_id) return false;
+    // RA: these used to `return false`, which ValidatedMethod ignores, so the "blocked" fields
+    // could be set. Setting `root` moved a node into a library the user can't edit.
+    if (!_id) throw new Meteor.Error('No _id', '_id is required');
     // We cannot change these fields with a simple update
-    switch (path[0]) {
+    switch (path?.[0]) {
+      case undefined:
       case 'type':
       case 'root':
       case 'left':
       case 'right':
       case 'parentId':
-        return false;
+        throw new Meteor.Error('Permission denied',
+          'This field can\'t be updated directly');
     }
   },
   mixins: [RateLimiterMixin],
@@ -216,9 +264,7 @@ const updateLibraryNode = new ValidatedMethod({
     numRequests: 15,
     timeInterval: 5000,
   },
-  run({ _id, path, value }) {
-    let node = LibraryNodes.findOne(_id);
-    assertDocEditPermission(node, this.userId);
+  async run({ _id, path, value }) {
     const pathString = path.join('.');
     let modifier;
     // unset empty values
@@ -227,12 +273,21 @@ const updateLibraryNode = new ValidatedMethod({
     } else {
       modifier = { $set: { [pathString]: value } };
     }
-    const numUpdated = LibraryNodes.update(_id, modifier, {
+    // RA: the browser's copy writes before any await; on Meteor 2.16 its simulation ends at the
+    // first await. The server does the checks and the real write below.
+    if (this.isSimulation) {
+      const node = LibraryNodes.findOne(_id, { fields: { type: 1 } });
+      if (!node) return;
+      return LibraryNodes.update(_id, modifier, { selector: { type: node.type } });
+    }
+    let node: any = await LibraryNodes.findOneAsync(_id);
+    await assertDocEditPermissionAsync(node, this.userId);
+    const numUpdated = await LibraryNodes.updateAsync(_id, modifier, {
       selector: { type: node.type },
     });
     if (node.type == 'reference') {
-      node = LibraryNodes.findOne(_id);
-      updateReferenceNodeWork(node, this.userId);
+      node = await LibraryNodes.findOneAsync(_id);
+      await updateReferenceNodeWorkAsync(node, this.userId);
     }
     return numUpdated;
   },
@@ -250,12 +305,18 @@ const pushToLibraryNode = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ _id, path, value }) {
-    const node = LibraryNodes.findOne(_id);
-    assertDocEditPermission(node, this.userId);
-    return LibraryNodes.update(node._id, {
-      $push: { [path.join('.')]: value },
-    }, {
+  async run({ _id, path, value }) {
+    const modifier = { $push: { [path.join('.')]: value } };
+    // RA: the browser's copy writes before any await; on Meteor 2.16 its simulation ends at the
+    // first await. The server does the checks and the real write below.
+    if (this.isSimulation) {
+      const node = LibraryNodes.findOne(_id, { fields: { type: 1 } });
+      if (!node) return;
+      return LibraryNodes.update(_id, modifier, { selector: { type: node.type } });
+    }
+    const node: any = await LibraryNodes.findOneAsync(_id);
+    await assertDocEditPermissionAsync(node, this.userId);
+    return LibraryNodes.updateAsync(node._id, modifier, {
       selector: { type: node.type },
     });
   }
@@ -273,12 +334,18 @@ const pullFromLibraryNode = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ _id, path, itemId }) {
-    const node = LibraryNodes.findOne(_id);
-    assertDocEditPermission(node, this.userId);
-    return LibraryNodes.update(node._id, {
-      $pull: { [path.join('.')]: { _id: itemId } },
-    }, {
+  async run({ _id, path, itemId }) {
+    const modifier = { $pull: { [path.join('.')]: { _id: itemId } } };
+    // RA: the browser's copy writes before any await; on Meteor 2.16 its simulation ends at the
+    // first await. The server does the checks and the real write below.
+    if (this.isSimulation) {
+      const node = LibraryNodes.findOne(_id, { fields: { type: 1 } });
+      if (!node) return;
+      return LibraryNodes.update(_id, modifier, { selector: { type: node.type }, getAutoValues: false });
+    }
+    const node: any = await LibraryNodes.findOneAsync(_id);
+    await assertDocEditPermissionAsync(node, this.userId);
+    return LibraryNodes.updateAsync(node._id, modifier, {
       selector: { type: node.type },
       getAutoValues: false,
     });
@@ -295,9 +362,17 @@ const softRemoveLibraryNode = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ _id }) {
-    const node = LibraryNodes.findOne(_id);
-    assertDocEditPermission(node, this.userId);
+  async run({ _id }) {
+    // RA: the browser's copy writes before any await; on Meteor 2.16 its simulation ends at the
+    // first await. The server does the checks and the real write below.
+    if (this.isSimulation) {
+      const node = LibraryNodes.findOne(_id);
+      if (node) softRemove(LibraryNodes, node);
+      return;
+    }
+    const node: any = await LibraryNodes.findOneAsync(_id);
+    await assertDocEditPermissionAsync(node, this.userId);
+    // RA: the removal itself still runs sync; it moves with the rest of parenting/softRemove.ts
     softRemove(LibraryNodes, node);
   }
 });
@@ -312,12 +387,19 @@ const restoreLibraryNode = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ _id }) {
+  async run({ _id }) {
+    // RA: the browser's copy writes before any await; on Meteor 2.16 its simulation ends at the
+    // first await. The server does the checks and the real write below.
+    if (this.isSimulation) {
+      const node = LibraryNodes.findOne(_id);
+      if (node) restore(LibraryNodes, node);
+      return;
+    }
     // Permissions
-    const node = LibraryNodes.findOne(_id);
+    const node: any = await LibraryNodes.findOneAsync(_id);
     if (!node) return;
-    assertDocEditPermission(node, this.userId);
-    // Do work
+    await assertDocEditPermissionAsync(node, this.userId);
+    // Do work; still sync, see softRemoveLibraryNode
     restore(LibraryNodes, node);
   }
 });
