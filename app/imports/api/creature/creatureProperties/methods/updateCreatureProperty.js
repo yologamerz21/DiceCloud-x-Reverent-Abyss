@@ -1,7 +1,7 @@
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
 import CreatureProperties from '/imports/api/creature/creatureProperties/CreatureProperties';
-import { assertDocEditPermission } from '/imports/api/sharing/sharingPermissions';
+import { assertDocEditPermissionAsync } from '/imports/api/sharing/sharingPermissions';
 
 const updateCreatureProperty = new ValidatedMethod({
   name: 'creatureProperties.update',
@@ -23,12 +23,12 @@ const updateCreatureProperty = new ValidatedMethod({
     numRequests: 12,
     timeInterval: 5000,
   },
-  run({ _id, path, value }) {
+  async run({ _id, path, value }) {
     // Permission
-    const property = CreatureProperties.findOne(_id, {
+    const property = await CreatureProperties.findOneAsync(_id, {
       fields: { type: 1, root: 1 }
     });
-    assertDocEditPermission(property, this.userId);
+    await assertDocEditPermissionAsync(property, this.userId);
 
     const pathString = path.join('.');
     let modifier;
@@ -38,7 +38,7 @@ const updateCreatureProperty = new ValidatedMethod({
     } else {
       modifier = { $set: { [pathString]: value, dirty: true } };
     }
-    CreatureProperties.update(_id, modifier, {
+    await CreatureProperties.updateAsync(_id, modifier, {
       selector: { type: property.type },
     });
   },

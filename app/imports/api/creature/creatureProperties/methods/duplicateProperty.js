@@ -2,8 +2,8 @@ import SimpleSchema from 'simpl-schema';
 import { ValidatedMethod } from 'meteor/mdg:validated-method';
 import { RateLimiterMixin } from 'ddp-rate-limiter-mixin';
 import CreatureProperties from '/imports/api/creature/creatureProperties/CreatureProperties';
-import { assertEditPermission } from '/imports/api/sharing/sharingPermissions';
-import getRootCreatureAncestor from '/imports/api/creature/creatureProperties/getRootCreatureAncestor';
+import { assertEditPermissionAsync } from '/imports/api/sharing/sharingPermissions';
+import { getRootCreatureAncestorAsync } from '/imports/api/creature/creatureProperties/getRootCreatureAncestor';
 import {
   getFilter,
   renewDocIds
@@ -31,13 +31,13 @@ const duplicateProperty = new ValidatedMethod({
     numRequests: 5,
     timeInterval: 5000,
   },
-  run({ _id }) {
-    let property = CreatureProperties.findOne(_id);
+  async run({ _id }) {
+    let property = await CreatureProperties.findOneAsync(_id);
     if (!property) throw new Meteor.Error('not-found', 'The source property was not found');
 
-    const creature = getRootCreatureAncestor(property);
+    const creature = await getRootCreatureAncestorAsync(property);
 
-    assertEditPermission(creature, this.userId);
+    await assertEditPermissionAsync(creature, this.userId);
 
     // Renew the doc ID
     const randomSrc = DDP.randomStream('duplicateProperty');
@@ -56,7 +56,7 @@ const duplicateProperty = new ValidatedMethod({
     }, {
       limit: DUPLICATE_CHILDREN_LIMIT + 1,
       sort: { left: 1 },
-    }).fetch();
+    }).fetchAsync();
 
     // Alert the user if the limit was hit
     if (nodes.length > DUPLICATE_CHILDREN_LIMIT) {

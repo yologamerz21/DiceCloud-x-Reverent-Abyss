@@ -1,5 +1,5 @@
 import { includes } from 'lodash';
-import { fetchDocByRef } from '/imports/api/parenting/parentingFunctions';
+import { fetchDocByRef, fetchDocByRefAsync } from '/imports/api/parenting/parentingFunctions';
 import type { Shared } from '/imports/api/sharing/SharingSchema';
 import type { TreeDoc } from '/imports/api/parenting/ChildSchema';
 
@@ -194,4 +194,55 @@ export function assertAdmin(userId): asserts userId {
     throw new Meteor.Error('Permission denied',
       'User does not have the admin role');
   }
+}
+
+// RA: async twins of the edit checks, for code moving off Fibers (Meteor 3 prep).
+// They make the same decisions as the sync versions above; only the user and root lookups await.
+
+async function assertUserCanEdit(doc: Shared, userId: string) {
+  const user = await Meteor.users.findOneAsync(userId, {
+    fields: {
+      'roles': 1,
+    }
+  });
+  if (!user) {
+    throw new Meteor.Error('Edit permission denied',
+      'No such user exists');
+  }
+
+  // Admin override
+  if (user.roles && user.roles.includes('admin')) {
+    return;
+  }
+
+  // Ensure the user is authorized for this specific document
+  if (
+    doc.owner === userId ||
+    includes(doc.writers, userId)
+  ) {
+    return;
+  } else {
+    throw new Meteor.Error('Edit permission denied',
+      'You do not have permission to edit this document');
+  }
+}
+
+export async function assertEditPermissionAsync(doc: Shared | undefined, userId: string | undefined | null): Promise<void> {
+  assertIdValid(userId);
+  assertDocExists(doc);
+  await assertUserCanEdit(doc, userId);
+}
+
+async function getRootAsync(doc: TreeDoc | Shared | undefined) {
+  assertDocExists(doc);
+  if ('root' in doc) {
+    return fetchDocByRefAsync<Shared>(doc.root);
+  } else {
+    return doc;
+  }
+}
+
+export async function assertDocEditPermissionAsync(doc: TreeDoc | Shared | undefined, userId: string | null): Promise<void> {
+  const root = await getRootAsync(doc);
+  await assertEditPermissionAsync(root, userId);
 }

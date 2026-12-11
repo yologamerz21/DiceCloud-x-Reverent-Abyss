@@ -21,8 +21,9 @@ function assertDocFound(doc, ref) {
   }
 }
 
-export function fetchDocByRefAsync(ref: Reference, options?: Mongo.Options<object>): Promise<TreeDoc> {
-  const doc = getCollectionByName(ref.collection).findOneAsync(ref.id, options);
+export async function fetchDocByRefAsync<T extends object = TreeDoc>(ref: Reference, options?: Mongo.Options<object>): Promise<T> {
+  // RA: await the doc before checking it; this used to check the promise, which is always truthy
+  const doc: T = await getCollectionByName<T>(ref.collection).findOneAsync(ref.id, options);
   assertDocFound(doc, ref);
   return doc;
 }
