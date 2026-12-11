@@ -1,6 +1,6 @@
 import LibraryCollections from '/imports/api/library/LibraryCollections';
 import Creatures from '/imports/api/creature/creatures/Creatures';
-import getUserLibraryIds from './getUserLibraryIds';
+import getUserLibraryIds, { getUserLibraryIdsAsync } from './getUserLibraryIds';
 import { intersection, union } from 'lodash';
 
 export default function getCreatureLibraryIds(creature, userId) {
@@ -35,5 +35,32 @@ export default function getCreatureLibraryIds(creature, userId) {
   });
 
   // return all the ids that the creature allows and the user can view
+  return intersection(userLibIds, creatureLibIds);
+}
+
+// RA: async twin for server code moving off Fibers (Meteor 3 prep). Same steps; keep in step.
+export async function getCreatureLibraryIdsAsync(creature, userId) {
+  if (!userId) return [];
+  const userLibIds = await getUserLibraryIdsAsync(userId);
+  if (typeof creature === 'string') {
+    creature = await Creatures.findOneAsync(creature, {
+      fields: {
+        allowedLibraries: 1,
+        allowedLibraryCollections: 1,
+      }
+    });
+    if (!creature) return userLibIds;
+  }
+  if (!creature.allowedLibraryCollections && !creature.allowedLibraries) {
+    return userLibIds;
+  }
+  const allowedCollections = creature.allowedLibraryCollections || [];
+  let creatureLibIds = creature.allowedLibraries || [];
+  const collections = await LibraryCollections.find({
+    _id: { $in: allowedCollections }
+  }, { fields: { libraries: 1 } }).fetchAsync();
+  collections.forEach(collection => {
+    creatureLibIds = union(creatureLibIds, collection.libraries);
+  });
   return intersection(userLibIds, creatureLibIds);
 }

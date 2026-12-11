@@ -4,12 +4,12 @@ import simpleSchemaMixin from '/imports/api/creature/mixins/simpleSchemaMixin';
 import Creatures, { CreatureSchema } from '/imports/api/creature/creatures/Creatures';
 import CreatureProperties from '/imports/api/creature/creatureProperties/CreatureProperties';
 import defaultCharacterProperties from '/imports/api/creature/creatures/defaultCharacterProperties';
-import insertPropertyFromLibraryNode from '/imports/api/creature/creatureProperties/methods/insertPropertyFromLibraryNode';
-import assertHasCharactersSlots from '/imports/api/creature/creatures/methods/assertHasCharacterSlots';
+import { insertFromLibraryNodeOnServer } from '/imports/api/creature/creatureProperties/methods/insertPropertyFromLibraryNode';
+import { assertHasCharactersSlotsAsync } from '/imports/api/creature/creatures/methods/assertHasCharacterSlots';
 import getSlotFillFilter from '/imports/api/creature/creatureProperties/methods/getSlotFillFilter';
-import getCreatureLibraryIds from '/imports/api/library/getCreatureLibraryIds';
+import { getCreatureLibraryIdsAsync } from '/imports/api/library/getCreatureLibraryIds';
 import LibraryNodes from '/imports/api/library/LibraryNodes';
-import { insertExperienceForCreature } from '/imports/api/creature/experience/Experiences';
+import { insertExperienceForCreatureAsync } from '/imports/api/creature/experience/Experiences';
 import SimpleSchema from 'simpl-schema';
 
 const insertCreature = new ValidatedMethod({
@@ -32,7 +32,7 @@ const insertCreature = new ValidatedMethod({
     timeInterval: 5000,
   },
 
-  run({ name, gender, alignment, startingLevel,
+  async run({ name, gender, alignment, startingLevel,
     allowedLibraries, allowedLibraryCollections }) {
     const userId = this.userId
     if (!userId) {
@@ -40,10 +40,14 @@ const insertCreature = new ValidatedMethod({
         'You need to be logged in to insert a creature');
     }
 
-    assertHasCharactersSlots(userId);
+    // RA: no browser copy. The new character opens from the id the server returns, and on Meteor
+    // 2.16 a simulation would end at the first await.
+    if (this.isSimulation) return;
+
+    await assertHasCharactersSlotsAsync(userId);
 
     // Create the creature document
-    let creatureId = Creatures.insert({
+    let creatureId = await Creatures.insertAsync({
       owner: userId,
       name,
       gender,
@@ -59,7 +63,7 @@ const insertCreature = new ValidatedMethod({
 
     // Insert experience to get character to starting level
     if (startingLevel) {
-      insertExperienceForCreature({
+      await insertExperienceForCreatureAsync({
         experience: {
           name: 'Starting level',
           levels: startingLevel,
@@ -71,33 +75,33 @@ const insertCreature = new ValidatedMethod({
 
     // Insert the default properties
     // Not batchInsert because we want the properties cleaned by the schema
+    // One at a time, in order
     let baseId, rulesetSlot;
-    defaultCharacterProperties(creatureId).forEach(prop => {
-      let id = CreatureProperties.insert(prop);
+    for (const prop of defaultCharacterProperties(creatureId)) {
+      const id = await CreatureProperties.insertAsync(prop);
       if (prop.name === 'Ruleset') {
         baseId = id;
         rulesetSlot = prop;
       }
-    });
+    }
 
     // If the user only has a single ruleset subscribed, use it by default
-    if (Meteor.isServer) {
-      insertDefaultRuleset(creatureId, baseId, userId, rulesetSlot);
-    }
+    await insertDefaultRuleset(creatureId, baseId, userId, rulesetSlot);
 
     return creatureId;
   },
 });
 
 // If the user only has a single ruleset subscribed, insert it by default
-function insertDefaultRuleset(creatureId, baseId, userId, slot) {
-  const libraryIds = getCreatureLibraryIds(creatureId, userId);
+async function insertDefaultRuleset(creatureId, baseId, userId, slot) {
+  const libraryIds = await getCreatureLibraryIdsAsync(creatureId, userId);
   const filter = getSlotFillFilter({ slot, libraryIds });
-  const fillCursor = LibraryNodes.find(filter, { fields: { _id: 1 } });
-  const numRulesets = fillCursor.count();
-  if (numRulesets === 1) {
-    const ruleset = fillCursor.fetch()[0]
-    insertPropertyFromLibraryNode.call({
+  const fillers = await LibraryNodes.find(filter, { fields: { _id: 1 }, limit: 2 }).fetchAsync();
+  if (fillers.length === 1) {
+    const ruleset = fillers[0];
+    // RA: straight to the server work, so the user id doesn't rely on a nested method call
+    // keeping its context across awaits
+    await insertFromLibraryNodeOnServer.call({ userId }, {
       nodeIds: [ruleset._id],
       parentRef: { id: baseId, collection: 'creatureProperties' },
     });

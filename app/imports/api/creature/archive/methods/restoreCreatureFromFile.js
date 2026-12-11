@@ -6,19 +6,19 @@ import Creatures from '/imports/api/creature/creatures/Creatures';
 import CreatureProperties from '/imports/api/creature/creatureProperties/CreatureProperties';
 import CreatureLogs from '/imports/api/creature/log/CreatureLogs';
 import Experiences from '/imports/api/creature/experience/Experiences';
-import { removeCreatureWork } from '/imports/api/creature/creatures/methods/removeCreature';
+import { removeCreatureWorkAsync } from '/imports/api/creature/creatures/methods/removeCreature';
 import ArchiveCreatureFiles from '/imports/api/creature/archive/ArchiveCreatureFiles';
-import assertHasCharactersSlots from '/imports/api/creature/creatures/methods/assertHasCharacterSlots';
+import { assertHasCharactersSlotsAsync } from '/imports/api/creature/creatures/methods/assertHasCharacterSlots';
 import { incrementFileStorageUsed } from '/imports/api/users/methods/updateFileStorageUsed';
 import verifyArchiveSafety from '/imports/api/creature/archive/methods/verifyArchiveSafety';
-import { rebuildNestedSets } from '/imports/api/parenting/parentingFunctions';
+import { rebuildNestedSetsAsync } from '/imports/api/parenting/parentingFunctions';
 
 let migrateArchive;
 if (Meteor.isServer) {
   migrateArchive = require('/imports/migrations/archive/migrateArchive').default;
 }
 
-function restoreCreature(archive, userId) {
+async function restoreCreature(archive, userId) {
   if (SCHEMA_VERSION < archive.meta.schemaVersion) {
     throw new Meteor.Error('Incompatible',
       'The archive file is from a newer version. Update required to read.')
@@ -31,7 +31,7 @@ function restoreCreature(archive, userId) {
   verifyArchiveSafety(archive);
 
   // Don't upload creatures twice
-  const existingCreature = Creatures.findOne(archive.creature._id, {
+  const existingCreature = await Creatures.findOneAsync(archive.creature._id, {
     fields: { _id: 1 }
   });
   if (existingCreature) throw new Meteor.Error('Already exists',
@@ -42,14 +42,15 @@ function restoreCreature(archive, userId) {
 
   // Insert the creature sub documents
   // They still have their original _id's
-  Creatures.insert(archive.creature);
+  await Creatures.insertAsync(archive.creature);
   try {
     // Add all the properties
     if (archive.properties && archive.properties.length) {
+      // mikowals:batch-insert is still sync; it needs replacing before Meteor 3
       CreatureProperties.batchInsert(archive.properties);
       // RA: a version 2 archive's `order` seeded left and right alike, so the
       // tree has to be rebuilt from the parents once they are in
-      rebuildNestedSets(CreatureProperties, archive.creature._id);
+      await rebuildNestedSetsAsync(CreatureProperties, archive.creature._id);
     }
     if (archive.experiences && archive.experiences.length) {
       Experiences.batchInsert(archive.experiences);
@@ -59,7 +60,7 @@ function restoreCreature(archive, userId) {
     }
   } catch (e) {
     // If the above fails, delete the inserted creature
-    removeCreatureWork(archive.creature._id);
+    await removeCreatureWorkAsync(archive.creature._id);
     throw e;
   }
 }
@@ -78,6 +79,9 @@ const restoreCreaturefromFile = new ValidatedMethod({
     timeInterval: 5000,
   },
   async run({ fileId }) {
+    // RA: server only; on Meteor 2.16 a browser simulation would end at the first await. The
+    // ostrio:files calls (findOne, remove) and incrementFileStorageUsed are still sync.
+    if (this.isSimulation) return;
     // fetch the file
     const file = ArchiveCreatureFiles.findOne({ _id: fileId }).get();
     if (!file) {
@@ -91,13 +95,11 @@ const restoreCreaturefromFile = new ValidatedMethod({
         'You can only restore creatures you own');
     }
 
-    assertHasCharactersSlots(this.userId);
+    await assertHasCharactersSlotsAsync(this.userId);
 
-    if (Meteor.isServer) {
-      // Read the file data
-      const archive = await ArchiveCreatureFiles.readJSONFile(file);
-      restoreCreature(archive, this.userId);
-    }
+    // Read the file data
+    const archive = await ArchiveCreatureFiles.readJSONFile(file);
+    await restoreCreature(archive, this.userId);
     //Remove the archive once the restore succeeded
     ArchiveCreatureFiles.remove({ _id: fileId });
     // Update the user's file storage limits

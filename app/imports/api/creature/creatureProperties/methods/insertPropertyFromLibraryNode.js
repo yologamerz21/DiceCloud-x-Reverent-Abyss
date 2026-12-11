@@ -80,7 +80,9 @@ function simulateInsertFromLibraryNode({ nodeIds, parentRef }) {
   return lastInsertedId;
 }
 
-async function insertFromLibraryNodeOnServer({ nodeIds, parentRef }) {
+// RA: exported so server code can insert from the library without a nested method call.
+// Call it with `this` set to `{ userId }`.
+export async function insertFromLibraryNodeOnServer({ nodeIds, parentRef }) {
   // get the new ancestry for the properties
   const parentDoc = await fetchDocByRefAsync(parentRef);
 
