@@ -109,7 +109,7 @@ if (Meteor.isServer) describe('Library methods', function () {
     assert.notInclude(library?.readers || [], 'someoneElse');
   });
 
-  it('copies a property and its children into the library', function () {
+  it('copies a property and its children into the library', async function () {
     const libraryId = Libraries.insert({ name: 'Copies', owner: userId } as any);
     const creatureId = Creatures.insert({ name: 'Source', owner: userId } as any);
     const root = { collection: 'creatures', id: creatureId };
@@ -119,9 +119,10 @@ if (Meteor.isServer) describe('Library methods', function () {
     CreatureProperties.insert({
       type: 'note', name: 'Inside', root, parentId: folderId, left: 2, right: 3,
     } as any);
-    rebuildNestedSets(CreatureProperties, creatureId);
+    await rebuildNestedSets(CreatureProperties, creatureId);
 
-    const copyId = (copyPropertyToLibrary as any)._execute({ userId }, {
+    // RA: the copy is async on the server now
+    const copyId = await (copyPropertyToLibrary as any)._execute({ userId }, {
       propId: folderId,
       parentRef: { collection: 'libraries', id: libraryId },
     });
