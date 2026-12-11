@@ -34,7 +34,6 @@ bozhao:link-accounts
 peerlibrary:reactive-publish
 simple:rest
 simple:rest-method-mixin
-mikowals:batch-insert
 peerlibrary:subscription-data
 zer0th:meteor-vuetify-loader
 akryum:vue-component@0.15.2

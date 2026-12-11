@@ -20,6 +20,7 @@ import {
 } from '/imports/api/parenting/parentingFunctions';
 import { rebuildNestedSets, rebuildNestedSetsAsync } from '/imports/api/parenting/parentingFunctions';
 import Libraries from '/imports/api/library/Libraries';
+import { insertManyAsync, insertManySync } from '/imports/api/utility/insertMany';
 const DUPLICATE_CHILDREN_LIMIT = 500;
 
 const copyPropertyToLibrary = new ValidatedMethod({
@@ -172,8 +173,8 @@ function insertNodeFromProperty(propId, root, parentId, method) {
   // Clean the props
   props = cleanProps(props);
 
-  // Insert the props as library nodes
-  LibraryNodes.batchInsert(props);
+  // Insert the props as library nodes (browser simulation, sync)
+  insertManySync(LibraryNodes, props);
   return prop;
 }
 
@@ -237,9 +238,8 @@ async function insertNodeFromPropertyAsync(propId, root, parentId, method) {
   // Clean the props
   props = cleanProps(props);
 
-  // Insert the props as library nodes. mikowals:batch-insert is still sync; it needs replacing
-  // before Meteor 3
-  LibraryNodes.batchInsert(props);
+  // Insert the props as library nodes
+  await insertManyAsync(LibraryNodes, props);
   return prop;
 }
 

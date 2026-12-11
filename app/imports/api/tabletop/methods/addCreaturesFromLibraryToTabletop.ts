@@ -11,6 +11,7 @@ import CreatureProperties from '/imports/api/creature/creatureProperties/Creatur
 import CreatureVariables from '/imports/api/creature/creatures/CreatureVariables';
 import Tabletops from '/imports/api/tabletop/Tabletops';
 import { assertTabletopHasPropSpace } from '/imports/api/tabletop/methods/shared/tabletopLimits'
+import { insertManyAsync } from '/imports/api/utility/insertMany';
 
 const addCreaturesFromLibraryToTabletop = new ValidatedMethod({
 
@@ -111,10 +112,8 @@ async function insertSubProperties(node, creatureId: string) {
     collectionMap: { 'libraryNodes': 'creatureProperties' }
   });
 
-  // Insert the creature properties. mikowals:batch-insert is still sync; it needs replacing
-  // before Meteor 3
-  // @ts-expect-error Batch insert not defined
-  if (nodes.length) CreatureProperties.batchInsert(nodes);
+  // Insert the creature properties
+  await insertManyAsync(CreatureProperties, nodes);
   return node;
 }
 
